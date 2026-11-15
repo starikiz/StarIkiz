@@ -366,8 +366,8 @@ const solve = (p: StariProps, frame: number, live: boolean): Solved => {
   // oturma = yerleşik, alçalmış duruş (poz geçişi poseMix ile yumuşar)
   const sitAmt =
     p.poseFrom !== undefined && p.poseMix !== undefined && p.poseMix < 1 ? lerp(sitW(p.poseFrom), sitW(pose), smooth(p.poseMix)) : sitW(pose);
-  emo.spread += 3 * sitAmt;
-  emo.stretch -= 0.2 * sitAmt;
+  emo.spread += 6 * sitAmt;
+  emo.stretch -= 0.3 * sitAmt;
   // Duruş eğimi (emo.tilt) ve headTilt: bacakların toplu yaslanmasına çevrilir (tepe yana kayar, iki ayak
   // yerde kalır; devrilme yok). Tüm gövdenin tek ayak üstünde dönmesi yalnızca sallanmada + headTilt'in %15'i.
   const headTilt = p.headTilt ?? 0;

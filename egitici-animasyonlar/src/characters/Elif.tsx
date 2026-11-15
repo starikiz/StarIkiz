@@ -1498,7 +1498,7 @@ export const Elif: React.FC<ElifProps> = (p) => {
   /**
    * Kenar ışığı: silüetin ışığa bakan kenarında yumuşatılmış bir bant; renk ÜSTÜNE BİNMEZ, alttaki yüzeyi
    * aydınlatır (arithmetic: kaynak + k3·rim) → teal'de açık teal, turuncuda sıcak açık turuncu olur.
-   * `k` gücü: gövde/baş 0.62, bacaklar 0.3 (ışık aşağı doğru söner).
+   * `k` gücü: gövde/baş 0.75, bacaklar 0.32 (ışık aşağı doğru söner).
    */
   const rimFilter = (id: string, k: number, y0: number, y1: number) => (
     <filter id={id} filterUnits="userSpaceOnUse" x={bx0} y={y0} width={bx1 - bx0} height={y1 - y0} colorInterpolationFilters="sRGB">
@@ -1537,8 +1537,8 @@ export const Elif: React.FC<ElifProps> = (p) => {
         <clipPath id={clipId}>
           <rect x={-400} y={-1200} width={800} height={1200} />
         </clipPath>
-        {rimOn ? rimFilter(upperRim, 0.62, upTop, pose === 'bust' ? 4 : 24) : null}
-        {rimOn && pose !== 'bust' ? rimFilter(lowerRim, 0.3, lowTop, 24) : null}
+        {rimOn ? rimFilter(upperRim, 0.75, upTop, pose === 'bust' ? 4 : 24) : null}
+        {rimOn && pose !== 'bust' ? rimFilter(lowerRim, 0.32, lowTop, 24) : null}
       </defs>
       <LightCtx.Provider value={light}>
         {pose !== 'bust' ? <ellipse cx={groundX} cy={0} rx={pose === 'sit' ? 112 : 96} ry={11} fill="#000" opacity={0.28} /> : null}
