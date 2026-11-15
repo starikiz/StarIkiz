@@ -1,14 +1,20 @@
 // Nermin Teyze — kat maliki (64). Meraklı, sıcakkanlı, biraz endişeli.
 // İmza öğeler: gümüş topuz saç · zincirli yuvarlak gözlük · erik moru hırka (krem bluz, sıcak gri etek, düz ayakkabı).
 // Yerel koordinat: ayak tabanı (0,0), yukarısı negatif y. scale=1 -> ayakta boy ≈ 820 px.
+// 3/4 duruş: karakter ekran sağına döner. Yakın taraf = yerel -x (sol), uzak taraf = +x (sağ, daraltılmış).
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import type {Anchors, Arms, CharacterProps, Expr, MouthShape, Point} from './contracts';
+import {STAND_HEIGHT} from './contracts';
 import {blink, breathe, DEFAULT_RIM, seeded, shade, tint} from './shared';
 
-/** Nermin'e özel OPSİYONEL ek prop'lar (sözleşmeyi bozmaz). */
-export type NerminProps = CharacterProps & {
-  /** İfade geçişi: önceki ifade (exprMix 0 -> exprFrom, 1 -> expr). Yüz parametreleri sayısal olarak karışır. */
+/** Nermin'e özel kol durumu: sözleşmedeki Arms + 'clasp' (eller bel önünde kavuşmuş). */
+export type NerminArms = Arms | 'clasp';
+
+/** Nermin'e özel OPSİYONEL ek prop'lar (sözleşmeyi bozmaz: her CharacterProps geçerli bir NerminProps'tur). */
+export type NerminProps = Omit<CharacterProps, 'arms'> & {
+  arms?: NerminArms;
+  /** İfade geçişi: önceki ifade (exprMix 0 -> exprFrom, 1 -> expr). Yüz sayısal karışır, ağız/kapalı göz opaklıkla. */
   exprFrom?: Expr;
   exprMix?: number;
   /** Zemin gölgesi (varsayılan: ayakta/otururken açık, bust'ta kapalı) */
@@ -47,7 +53,7 @@ const C = {
   hairT: tri(BASE.hair),
   plumT: tri(BASE.plum),
   plumBand: shade(BASE.plum, 0.3),
-  creamT: tri(BASE.cream),
+  creamT: {b: BASE.cream, s: shade(BASE.cream, 0.1), t: tint(BASE.cream)},
   skirtT: tri(BASE.skirt),
   legsT: tri(BASE.legs),
   shoeT: tri(BASE.shoe),
@@ -58,31 +64,39 @@ const C = {
 };
 
 // ---------------------------------------------------------------- sabitler
-const HEAD_Y = -682; // baş merkezi (ayakta)
-const BUST_CUT = -470; // bust kesim çizgisi
-const BUST_MAG = 2.3; // bust büyütmesi (bust boyu ≈ 820 px)
+const BUN_TOP = 138; // baş merkezinden topuz tepesine (firkete hariç)
+const HEAD_Y = -(STAND_HEIGHT - BUN_TOP); // baş merkezi (ayakta) = -682
+const BUST_CUT = -470; // bust kesim çizgisi (taban buraya gelir)
+const BUST_MAG = 1; // kadro ortak kuralı: bust aynı ölçekte (Elif/Hasan gibi); yakın plan kamera ile
 const SIT_DY = 150; // otururken üst gövde kayması
-const T0 = 0.28; // 3/4 duruş için temel baş dönüşü
-const FC = 7; // gövde ön orta çizgisi kayması (3/4)
+const T0 = 0.45; // 3/4 duruş için temel baş dönüşü
+const FC = 18; // gövde ön orta çizgisi (3/4)
+const KR = 0.84; // 3/4: uzak (+x) taraf daralması
+const KN = 1.04; // 3/4: yakın (-x) taraf genişlemesi
+const SKIRT_DX = 10; // 3/4: etek merkezi kayması
 const L1 = 112; // üst kol
 const L2 = 104; // ön kol
-const SHOULDER = {x: 74, y: -562};
+const SHOULDER = {x: 74, y: -556};
+const HS = 1.55; // el ölçeği
+const WAIST_Y = -390;
+const PINCH_TIP = {x: 3, y: 33.5}; // 'pinch' elinin parmak ucu (el yereli, ölçeksiz)
 
 const deg = Math.PI / 180;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const r2 = (v: number) => Math.round(v * 100) / 100;
 
 // ---------------------------------------------------------------- ifadeler
-type Closed = 'smile' | 'bigsmile' | 'frown' | 'wavy' | 'o' | 'flat' | 'wobble' | 'laugh' | 'purse';
+type Closed = 'smile' | 'grin' | 'frown' | 'wavy' | 'o' | 'flat' | 'wobble' | 'laugh' | 'purse';
 type FaceP = {
   bi: number; // kaş iç ucu y (negatif = yukarı)
   bo: number; // kaş dış ucu y
-  ba: number; // kaş asimetrisi
+  ba: number; // kaş asimetrisi (+ yakın kaş yukarı)
   bk: number; // kaş çatma
   arch: number;
   up: number; // üst göz kapağı 0..1
   tilt: number; // kapak eğimi (derece, + dış köşe aşağı)
-  lo: number; // alt kapak 0..1
+  lo: number; // alt kapak 0..1 (yüksek = gülen göz)
   es: number; // göz açıklığı çarpanı
   ir: number; // iris çarpanı
   blush: number;
@@ -90,20 +104,23 @@ type FaceP = {
   lx: number;
   ly: number;
   bags: number;
+  closed: number; // 0..1 kapalı (gülme) göz
+  mside: number; // ağız yana kayması
+  mrot: number; // ağız eğimi (derece)
+  corner: number; // konuşurken ağız köşesi (derece, + yukarı)
   mouth: Closed;
-  closed: boolean;
 };
-const F0: FaceP = {bi: -1, bo: 0, ba: 0, bk: 0, arch: 4.5, up: 0.1, tilt: 0, lo: 0.08, es: 1, ir: 1, blush: 0.38, tears: 0, lx: 0, ly: 0, bags: 0, mouth: 'smile', closed: false};
+const F0: FaceP = {bi: -1, bo: 0, ba: 0, bk: 0, arch: 4.5, up: 0.26, tilt: 0, lo: 0.12, es: 1, ir: 1, blush: 0.5, tears: 0, lx: 0, ly: 0, bags: 0, closed: 0, mside: 0, mrot: 0, corner: 0, mouth: 'smile'};
 const FACES: Record<Expr, FaceP> = {
   neutral: F0,
-  happy: {...F0, bi: -5, bo: -3, arch: 6, up: 0.06, lo: 0.34, blush: 0.6, mouth: 'bigsmile'},
-  sad: {...F0, bi: -9, bo: 5, arch: 1, up: 0.3, tilt: 10, lo: 0.06, blush: 0.25, ly: 0.35, mouth: 'frown'},
-  surprised: {...F0, bi: -13, bo: -11, arch: 7, up: 0, lo: 0, es: 1.18, ir: 0.8, blush: 0.42, mouth: 'o'},
-  tired: {...F0, bi: 2, bo: 3, arch: 2, up: 0.5, tilt: 4, lo: 0.12, es: 0.96, blush: 0.2, bags: 1, ly: 0.2, mouth: 'flat'},
-  teary: {...F0, bi: -10, bo: 5, arch: 1, up: 0.2, tilt: 10, lo: 0.16, blush: 0.6, tears: 1, ly: 0.15, mouth: 'wobble'},
-  laugh: {...F0, bi: -7, bo: -5, arch: 6, blush: 0.68, closed: true, mouth: 'laugh'},
-  worried: {...F0, bi: -10, bo: 3, bk: 2.5, arch: 2, up: 0.12, tilt: -3, lo: 0.1, blush: 0.36, ly: -0.15, mouth: 'wavy'},
-  thinking: {...F0, ba: 5, bi: -2, up: 0.16, lo: 0.1, lx: 0.55, ly: -0.6, mouth: 'purse'},
+  happy: {...F0, bi: -5, bo: -3, arch: 6, up: 0.2, lo: 0.66, blush: 0.75, corner: 3, mouth: 'grin'},
+  sad: {...F0, bi: -7, bo: 6, arch: 1, up: 0.42, tilt: 10, lo: 0.08, blush: 0.28, ly: 0.5, corner: -5, mouth: 'frown'},
+  surprised: {...F0, bi: -13, bo: -11, arch: 7, up: 0, lo: 0, es: 1.16, ir: 0.8, blush: 0.45, mouth: 'o'},
+  tired: {...F0, bi: 2, bo: 3, arch: 2, up: 0.56, tilt: 4, lo: 0.16, es: 0.96, blush: 0.22, bags: 1, ly: 0.2, mouth: 'flat'},
+  teary: {...F0, bi: -10, bo: 5, arch: 1, up: 0.3, tilt: 10, lo: 0.2, blush: 0.65, tears: 1, ly: 0.15, corner: -4, mouth: 'wobble'},
+  laugh: {...F0, bi: -7, bo: -5, arch: 6, lo: 0.5, blush: 0.8, closed: 1, corner: 4, mouth: 'laugh'},
+  worried: {...F0, bi: -11, bo: -1, bk: 7, arch: 2, up: 0.16, tilt: -3, lo: 0.12, es: 1.06, blush: 0.4, lx: -0.35, ly: -0.15, mside: -3, mrot: -7, corner: -3, mouth: 'wavy'},
+  thinking: {...F0, ba: 5, bi: -2, up: 0.3, lo: 0.14, lx: 0.55, ly: -0.6, mside: 2, mouth: 'purse'},
 };
 const mixFace = (a: FaceP, b: FaceP, t: number): FaceP => {
   const o = {...b};
@@ -111,89 +128,37 @@ const mixFace = (a: FaceP, b: FaceP, t: number): FaceP => {
     const va = a[k];
     const vb = b[k];
     if (typeof va === 'number' && typeof vb === 'number') (o as Record<string, unknown>)[k] = lerp(va, vb, t);
-    else (o as Record<string, unknown>)[k] = t < 0.5 ? va : vb;
   });
   return o;
 };
 
-// ---------------------------------------------------------------- kollar
-type V = {x: number; y: number};
-type HandKind = 'relaxed' | 'point' | 'open' | 'cover' | 'pinch';
-type ArmGeo = {s: number; S: V; E: V; W: V; hand: HandKind; hdir: V};
-const dirA = (s: number, a: number): V => ({x: s * Math.sin(a * deg), y: Math.cos(a * deg)});
-const norm = (v: V): V => {
-  const l = Math.hypot(v.x, v.y) || 1;
-  return {x: v.x / l, y: v.y / l};
-};
-const KR = 0.92; // 3/4: uzak (sağ) taraf daralması
-const shX = (s: number, kr: number) => s * SHOULDER.x * (s > 0 ? kr : 1);
-const fkRaw = (s: number, ua: number, fa: number, hand: HandKind, hdir?: V, kr = 1): ArmGeo => {
-  const S = {x: shX(s, kr), y: SHOULDER.y};
-  const d1 = dirA(s, ua);
-  const E = {x: S.x + L1 * d1.x, y: S.y + L1 * d1.y};
-  const d2 = dirA(s, fa);
-  const W = {x: E.x + L2 * d2.x, y: E.y + L2 * d2.y};
-  return {s, S, E, W, hand, hdir: hdir ?? d2};
-};
-const ikRaw = (s: number, T: V, hand: HandKind, hdir: V, kr = 1): ArmGeo => {
-  const S = {x: shX(s, kr), y: SHOULDER.y};
-  const dx = T.x - S.x;
-  const dy = T.y - S.y;
-  const d = clamp(Math.hypot(dx, dy), 20, L1 + L2 - 0.5);
-  const base = Math.atan2(dy, dx);
-  const a = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
-  const e1 = {x: S.x + L1 * Math.cos(base + a), y: S.y + L1 * Math.sin(base + a)};
-  const e2 = {x: S.x + L1 * Math.cos(base - a), y: S.y + L1 * Math.sin(base - a)};
-  const E = s * e1.x > s * e2.x ? e1 : e2; // dirsek dışarı
-  const W = {x: S.x + d * Math.cos(base), y: S.y + d * Math.sin(base)};
-  return {s, S, E, W, hand, hdir: norm(hdir)};
+// ---------------------------------------------------------------- yüz geometrisi (3/4)
+type FaceGeo = {t: number; kP: number; kN: number; shift: number; exL: number; exR: number; sxL: number; sxR: number; nx: number; mX: number; bx: number; earX: (s: number) => number; glassR: number};
+const faceGeo = (t: number): FaceGeo => {
+  const at = Math.abs(t);
+  const kP = t >= 0 ? 1 - 0.16 * at : 1 + 0.03 * at;
+  const kN = t >= 0 ? 1 + 0.03 * at : 1 - 0.16 * at;
+  const shift = t * 16;
+  return {
+    t,
+    kP,
+    kN,
+    shift,
+    exL: -27 * (1 - 0.1 * Math.max(0, -t)) + shift,
+    exR: 27 * (1 - 0.1 * Math.max(0, t)) + shift,
+    sxL: 1 - 0.22 * Math.max(0, -t) + 0.05 * Math.max(0, t),
+    sxR: 1 - 0.22 * Math.max(0, t) + 0.05 * Math.max(0, -t),
+    nx: t * 30,
+    mX: t * 20,
+    bx: -t * 18,
+    earX: (s: number) => s * 62 * (s > 0 ? kP : kN) - (s * t > 0 ? 12 * at * s : 0),
+    glassR: 21,
+  };
 };
 
-/** Elle dirsek konumu (kısaltılmış/perspektifli kol pozları için) */
-const manRaw = (s: number, E: V, W: V, hand: HandKind, hdir: V, kr = 1): ArmGeo => ({s, S: {x: shX(s, kr), y: SHOULDER.y}, E, W, hand, hdir: norm(hdir)});
-
-/** Üst gövde (ayakta koordinatı) kol geometrisi. */
-const armGeo = (arms: Arms, pose: CharacterProps['pose'], frame: number, turn: number): [ArmGeo, ArmGeo] => {
-  const kr = pose === 'stand-back' ? 1 : KR;
-  const fk = (s: number, ua: number, fa: number, hand: HandKind, hdir?: V) => fkRaw(s, ua, fa, hand, hdir, kr);
-  const ik = (s: number, T: V, hand: HandKind, hdir: V) => ikRaw(s, T, hand, hdir, kr);
-  const man = (s: number, E: V, W: V, hand: HandKind, hdir: V) => manRaw(s, E, W, hand, hdir, kr);
-  const restL = fk(-1, 15, 6, 'relaxed');
-  const restR = fk(1, 15, 6, 'relaxed');
-  const lapL = ik(-1, {x: -24, y: -272 - SIT_DY}, 'relaxed', {x: 0.95, y: 0.32});
-  const lapR = ik(1, {x: 30, y: -266 - SIT_DY}, 'relaxed', {x: -0.95, y: 0.36});
-  const sit = pose === 'sit';
-  const rL = sit ? lapL : restL;
-  const rR = sit ? lapR : restR;
-  const mx = turn * 15 + turn * 8;
-  const my = HEAD_Y + 46;
-  switch (arms) {
-    case 'point':
-      return [rL, fk(1, 70, 84, 'point')];
-    case 'wave': {
-      const osc = Math.sin(frame * 0.32) * 13;
-      return [rL, fk(1, 55, 165 + osc, 'open')];
-    }
-    case 'explain':
-      return [fk(-1, 16, 112, 'open'), fk(1, 16, 112, 'open')];
-    case 'hands-mouth':
-      return [
-        man(-1, {x: -50, y: -500}, {x: mx - 12, y: my + 44}, 'cover', {x: 0.3, y: -1}),
-        man(1, {x: 58, y: -498}, {x: mx + 14, y: my + 46}, 'cover', {x: -0.3, y: -1}),
-      ];
-    case 'prop': {
-      const gx = 27 + turn * 12 + 21 * (1 - 0.22 * turn) + turn * 8;
-      return [rL, man(1, {x: 124, y: -520}, {x: gx + 12, y: HEAD_Y + 40}, 'pinch', {x: -0.3, y: -1})];
-    }
-    default:
-      return [rL, rR];
-  }
-};
-
-// ---------------------------------------------------------------- yol sabitleri
-/** 3/4 için: mutlak koordinatlı path'te pozitif x'leri kr ile daraltır (A komutu içermeyen path'ler). */
-const squashR = (d: string, kr: number) => {
-  if (kr === 1) return d;
+/** Mutlak koordinatlı path'te x'leri tarafına göre ölçekler (A komutu içermeyen path'ler). */
+const squash = (d: string, kr: number, kn = 1) => {
+  if (kr === 1 && kn === 1) return d;
   const tok = d.trim().split(/\s+/);
   const out: string[] = [];
   let i = 0;
@@ -204,153 +169,336 @@ const squashR = (d: string, kr: number) => {
       i++;
     } else {
       const x = parseFloat(t);
-      out.push(String(x > 0 ? x * kr : x), tok[i + 1]);
+      out.push(String(r2(x > 0 ? x * kr : x * kn)), tok[i + 1]);
       i += 2;
     }
   }
   return out.join(' ');
 };
+
+// ---------------------------------------------------------------- kollar
+type V = {x: number; y: number};
+type HandKind = 'relaxed' | 'point' | 'open' | 'cover' | 'pinch';
+type ArmGeo = {s: number; S: V; E: V; W: V; hand: HandKind; hdir: V; upperOnly?: boolean};
+const dirA = (s: number, a: number): V => ({x: s * Math.sin(a * deg), y: Math.cos(a * deg)});
+const norm = (v: V): V => {
+  const l = Math.hypot(v.x, v.y) || 1;
+  return {x: v.x / l, y: v.y / l};
+};
+const add = (a: V, b: V): V => ({x: a.x + b.x, y: a.y + b.y});
+const sub = (a: V, b: V): V => ({x: a.x - b.x, y: a.y - b.y});
+const mul = (a: V, k: number): V => ({x: a.x * k, y: a.y * k});
+const dot = (a: V, b: V) => a.x * b.x + a.y * b.y;
+const perp = (a: V): V => ({x: -a.y, y: a.x});
+const P = (v: V) => `${r2(v.x)} ${r2(v.y)}`;
+const rotP = (v: V, a: number, c: V): V => {
+  const cs = Math.cos(a * deg);
+  const sn = Math.sin(a * deg);
+  return {x: c.x + (v.x - c.x) * cs - (v.y - c.y) * sn, y: c.y + (v.x - c.x) * sn + (v.y - c.y) * cs};
+};
+
+type Layout = {mag: number; upperDy: number; turn: number; bustShift: number; lean: number; dip: number; back: boolean};
+/** Baş yereli -> üst gövde yereli (baş grubunun dönüşümüyle aynı) */
+const headToBody = (v: V, L: Layout, tilt: number, br: number): V => {
+  const r = rotP(v, tilt, {x: 0, y: 70});
+  return {x: r.x + (L.back ? 0 : L.turn * 8), y: r.y + HEAD_Y - br * 0.5};
+};
+/** El yereli nokta -> kol uzayı */
+const handPt = (s: number, W: V, hd: V, lp: V): V => {
+  const side = {x: hd.y, y: -hd.x}; // el yereli +x
+  return add(W, add(mul(side, -s * lp.x * HS), mul(hd, lp.y * HS)));
+};
+
+/** Üst gövde (ayakta koordinatı) kol geometrisi. Dönüş: [yakın/sol, uzak/sağ]. */
+const armGeo = (arms: NerminArms, p: NerminProps, frame: number, L: Layout, tilt: number, br: number): [ArmGeo, ArmGeo] => {
+  const pose = p.pose;
+  const back = pose === 'stand-back';
+  const kr = back ? 1 : KR;
+  const kn = back ? 1 : KN;
+  const raiseAll = (arms === 'hands-mouth' ? 7 : 0) + br * 0.8;
+  const pullIn = arms === 'hands-mouth' ? 2 : 0;
+  const Sof = (s: number, raise = 0): V => ({x: s * (SHOULDER.x - pullIn) * (s > 0 ? kr : kn), y: SHOULDER.y - raiseAll - raise});
+  const fk = (s: number, ua: number, fa: number, hand: HandKind, hdir?: V, raise = 0): ArmGeo => {
+    const S = Sof(s, raise);
+    const d1 = dirA(s, ua);
+    const E = {x: S.x + L1 * d1.x, y: S.y + L1 * d1.y};
+    const d2 = dirA(s, fa);
+    const W = {x: E.x + L2 * d2.x, y: E.y + L2 * d2.y};
+    return {s, S, E, W, hand, hdir: norm(hdir ?? d2)};
+  };
+  const ik = (s: number, T: V, hand: HandKind, hdir: V): ArmGeo => {
+    const S = Sof(s);
+    const dx = T.x - S.x;
+    const dy = T.y - S.y;
+    const d = clamp(Math.hypot(dx, dy), 20, L1 + L2 - 0.5);
+    const base = Math.atan2(dy, dx);
+    const a = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+    const e1 = {x: S.x + L1 * Math.cos(base + a), y: S.y + L1 * Math.sin(base + a)};
+    const e2 = {x: S.x + L1 * Math.cos(base - a), y: S.y + L1 * Math.sin(base - a)};
+    const E = s * e1.x > s * e2.x ? e1 : e2; // dirsek dışarı
+    const W = {x: S.x + d * Math.cos(base), y: S.y + d * Math.sin(base)};
+    return {s, S, E, W, hand, hdir: norm(hdir)};
+  };
+  const man = (s: number, E: V, W: V, hand: HandKind, hdir: V, upperOnly = false): ArmGeo => ({s, S: Sof(s), E, W, hand, hdir: norm(hdir), upperOnly});
+
+  const sit = pose === 'sit';
+  const restL = fk(-1, 12, -4, 'relaxed');
+  const restR = fk(1, 13, 3, 'relaxed');
+  const lapL = ik(-1, {x: -18, y: -268 - SIT_DY}, 'relaxed', {x: 0.95, y: 0.32});
+  const lapR = ik(1, {x: 42, y: -262 - SIT_DY}, 'relaxed', {x: -0.95, y: 0.36});
+  const rL = sit ? lapL : restL;
+  const rR = sit ? lapR : restR;
+
+  if (back && (arms === 'hands-mouth' || arms === 'prop')) {
+    const up = (s: number) => man(s, {x: s * 114, y: -522}, {x: s * 40, y: HEAD_Y + 70}, 'cover', {x: -s * 0.3, y: -1}, true);
+    return arms === 'hands-mouth' ? [up(-1), up(1)] : [rL, up(1)];
+  }
+  const fg = faceGeo(L.turn);
+  switch (arms) {
+    case 'point':
+      return [rL, fk(1, 62, 76, 'point', undefined, 6)];
+    case 'wave': {
+      const osc = Math.sin(frame * 0.32 + (p.seed ?? 0) * 1.7) * 13;
+      return [rL, fk(1, 118, 168 + osc, 'open')];
+    }
+    case 'explain':
+      return [fk(-1, 22, 98, 'open', {x: -0.85, y: -0.5}), fk(1, 22, 98, 'open', {x: 0.85, y: -0.5})];
+    case 'clasp':
+      return [ik(-1, {x: FC - 14, y: -432}, 'relaxed', {x: 1, y: 0.42}), ik(1, {x: FC + 18, y: -440}, 'relaxed', {x: -1, y: 0.3})];
+    case 'hands-mouth': {
+      const hl = {x: 0.25, y: -1};
+      const hr = {x: -0.3, y: -1};
+      const WL = headToBody({x: fg.mX - 12, y: 98}, L, tilt, br);
+      const WR = headToBody({x: fg.mX + 24, y: 102}, L, tilt, br);
+      return [man(-1, {x: -104, y: -520}, WL, 'cover', hl), man(1, {x: 108, y: -518}, WR, 'cover', hr)];
+    }
+    case 'prop': {
+      // Yakın el gözlüğün dış çerçevesini tutup kaldırır (gözlük de 3 px kalkar).
+      const rim = rotP({x: fg.exL - fg.glassR * fg.sxL + 1, y: -6}, 3, {x: fg.shift, y: -8});
+      const T = headToBody({x: rim.x, y: rim.y - 3}, L, tilt, br);
+      const hd = norm({x: 0.42, y: -1});
+      const W = sub(T, handPt(-1, {x: 0, y: 0}, hd, PINCH_TIP));
+      return [man(-1, {x: -120, y: -536}, W, 'pinch', hd), rR];
+    }
+    default:
+      return [rL, rR];
+  }
+};
+
+// ---------------------------------------------------------------- yol sabitleri
 const FACE = 'M 0 -84 C 38 -84 64 -58 65 -14 C 66 14 58 42 40 60 C 28 71 14 76 0 76 C -14 76 -28 71 -40 60 C -58 42 -66 14 -65 -14 C -64 -58 -38 -84 0 -84 Z';
 const BACKHAIR = 'M -70 8 C -76 -60 -46 -106 0 -106 C 46 -106 76 -60 70 8 C 60 -20 40 -40 0 -40 C -40 -40 -60 -20 -70 8 Z';
 const frontHair = (t: number) => {
   const p = -4 + t * 10;
   return `M -64 8 C -77 -30 -71 -88 -28 -101 C -8 -107 16 -107 36 -100 C 72 -87 78 -30 66 8 C 62 -4 59 -18 57 -30 C 52 -52 34 -67 ${10 + t * 6} -67 C ${p + 8} -67 ${p + 3} -64 ${p} -61 C ${p - 10} -69 -40 -69 -52 -51 C -58 -39 -60 -19 -58 2 Z`;
 };
-const HAIRBACK_FULL = 'M 0 -106 C 46 -106 78 -66 73 -12 C 71 26 58 54 38 66 Q 0 79 -38 66 C -58 54 -71 26 -73 -12 C -78 -66 -46 -106 0 -106 Z';
-const NECK = 'M -17 -642 L -18 -602 Q -19 -596 -26 -593 L 26 -593 Q 19 -596 18 -602 L 17 -642 Z';
+const HAIRBACK_FULL = 'M 0 -106 C 46 -106 76 -66 72 -16 C 70 10 62 28 48 36 C 36 42 26 34 15 38 Q 6 42 0 46 Q -6 42 -15 38 C -26 34 -36 42 -48 36 C -62 28 -70 10 -72 -16 C -76 -66 -46 -106 0 -106 Z';
+const BUN = (bx: number, r = 29) => `M ${bx - r} -112 A ${r} ${r - 1} 0 1 1 ${bx + r} -112 A ${r} ${r - 1} 0 1 1 ${bx - r} -112 Z`;
+const neckPath = (x: number, top: number, w = 17) => `M ${x - w} ${top} C ${x - w} ${top + 30} ${x - w - 1} -608 ${x - w - 2} -603 Q ${x - w - 3} -596 ${x - w - 10} -593 L ${x + w + 10} -593 Q ${x + w + 3} -596 ${x + w + 2} -603 C ${x + w + 1} -608 ${x + w} ${top + 30} ${x + w} ${top} Z`;
 const TORSO =
-  'M -26 -598 C -44 -596 -62 -592 -74 -584 C -86 -576 -92 -560 -92 -542 C -92 -520 -96 -500 -96 -482 C -96 -458 -102 -430 -104 -408 C -105 -396 -103 -386 -98 -383 C -40 -376 40 -376 98 -383 C 103 -386 105 -396 104 -408 C 102 -430 96 -458 96 -482 C 96 -500 92 -520 92 -542 C 92 -560 86 -576 74 -584 C 62 -592 44 -596 26 -598 Q 0 -592 -26 -598 Z';
+  'M -26 -598 C -46 -597 -64 -592 -76 -583 C -89 -573 -94 -556 -94 -538 C -94 -516 -98 -496 -100 -476 C -104 -452 -112 -430 -112 -410 C -112 -396 -108 -387 -100 -384 C -40 -376 40 -376 100 -384 C 108 -387 112 -396 112 -410 C 112 -430 104 -452 100 -476 C 98 -496 94 -516 94 -538 C 94 -556 89 -573 76 -583 C 64 -592 46 -597 26 -598 Q 0 -592 -26 -598 Z';
 const SKIRT =
-  'M -86 -462 C -30 -466 30 -466 86 -462 C 94 -390 104 -270 110 -180 Q 112 -170 102 -168 C 62 -163 30 -167 0 -164 C -30 -167 -62 -163 -102 -168 Q -112 -170 -110 -180 C -104 -270 -94 -390 -86 -462 Z';
+  'M -88 -462 C -30 -466 30 -466 88 -462 C 98 -390 110 -280 118 -184 Q 122 -166 110 -162 C 72 -150 36 -144 0 -143 C -36 -144 -72 -150 -110 -162 Q -122 -166 -118 -184 C -110 -280 -98 -390 -88 -462 Z';
+const HEM = 'M -112 -164 C -72 -152 -36 -146 0 -145 C 36 -146 72 -152 112 -164';
+const hemY = (x: number) => -143 - 21 * Math.pow((x - SKIRT_DX) / 116, 2);
 const SKIRT_SIT =
   'M -88 -318 C -100 -290 -112 -250 -116 -214 C -118 -196 -112 -182 -98 -178 C -70 -172 -50 -176 -36 -174 Q 0 -170 40 -174 C 54 -176 74 -172 100 -178 C 114 -182 120 -196 118 -214 C 114 -250 102 -290 90 -318 Z';
-const legPath = (cx: number, o: number, top = -180) =>
-  `M ${cx + o * 18} ${top} C ${cx + o * 21} -140 ${cx + o * 24} -110 ${cx + o * 18} -72 C ${cx + o * 14} -50 ${cx + o * 11} -38 ${cx + o * 11} -24 L ${cx - o * 11} -24 C ${cx - o * 11} -44 ${cx - o * 13} -76 ${cx - o * 15} -110 C ${cx - o * 17} -140 ${cx - o * 18} -160 ${cx - o * 18} ${top} Z`;
+const legPath = (cx: number, o: number, w: number, top: number) =>
+  `M ${cx + o * 19 * w} ${top} C ${cx + o * 25 * w} -138 ${cx + o * 28 * w} -106 ${cx + o * 20 * w} -70 C ${cx + o * 15 * w} -50 ${cx + o * 11 * w} -38 ${cx + o * 11 * w} -24 L ${cx - o * 11 * w} -24 C ${cx - o * 11 * w} -42 ${cx - o * 13 * w} -66 ${cx - o * 17 * w} -100 C ${cx - o * 19 * w} -128 ${cx - o * 18 * w} -150 ${cx - o * 18 * w} ${top} Z`;
 const shoePath = (cx: number) =>
   `M ${cx - 15} -30 C ${cx - 23} -24 ${cx - 27} -11 ${cx - 25} -3 Q ${cx - 23} 1 ${cx - 12} 1 L ${cx + 21} 1 Q ${cx + 32} 0 ${cx + 31} -8 C ${cx + 29} -19 ${cx + 19} -29 ${cx + 13} -30 Z`;
 const shoeBackPath = (cx: number) =>
   `M ${cx - 15} -30 C ${cx - 20} -18 ${cx - 19} -3 ${cx - 14} 1 L ${cx + 14} 1 C ${cx + 19} -3 ${cx + 20} -18 ${cx + 15} -30 Q ${cx} -23 ${cx - 15} -30 Z`;
 
 // ---------------------------------------------------------------- küçük yardımcı bileşenler
-type Ids = {u: string};
-const Grad: React.FC<{id: string; c: string}> = ({id, c}) => (
-  <linearGradient id={id} x1="0.8" y1="0" x2="0.2" y2="1">
+/** Işık yönü (yerel): +1 sağdan, -1 soldan. Cel gölge katmanları buna göre aynalanır. */
+const LightCtx = React.createContext(1);
+
+const Grad: React.FC<{id: string; c: string; ls: number}> = ({id, c, ls}) => (
+  <linearGradient id={id} x1={ls > 0 ? 0.8 : 0.2} y1="0" x2={ls > 0 ? 0.2 : 0.8} y2="1">
     <stop offset="0" stopColor={tint(c, 0.1)} />
     <stop offset="0.55" stopColor={c} />
     <stop offset="1" stopColor={shade(c, 0.07)} />
   </linearGradient>
 );
 
-/** Yüzey: degrade dolgu + kırpılmış cel gölge/ışık katmanları */
-const Surf: React.FC<{id: string; d: string; fill: string; children?: React.ReactNode}> = ({id, d, fill, children}) => (
-  <g>
-    <clipPath id={id}>
-      <path d={d} />
-    </clipPath>
-    <path d={d} fill={fill} />
-    {children ? <g clipPath={`url(#${id})`}>{children}</g> : null}
-  </g>
-);
-
-// ---------------------------------------------------------------- eller
-const Hand: React.FC<{g: ArmGeo; back?: boolean}> = ({g, back}) => {
-  const ang = (Math.atan2(g.hdir.y, g.hdir.x) * 180) / Math.PI - 90;
-  const sk = C.skinT;
-  let body: React.ReactNode;
-  if (g.hand === 'open') {
-    const fingers = [
-      {x: -7, a: 14, l: 17},
-      {x: -2.5, a: 4, l: 20},
-      {x: 2.5, a: -4, l: 19},
-      {x: 7, a: -13, l: 15},
-    ];
-    body = (
-      <>
-        {fingers.map((f, i) => {
-          const ex = f.x + Math.sin(-f.a * deg) * f.l;
-          const ey = 20 + Math.cos(f.a * deg) * f.l;
-          return (
-            <g key={i}>
-              <path d={`M ${f.x} 18 L ${ex} ${ey}`} stroke={sk.s} strokeWidth={6.6} strokeLinecap="round" />
-              <path d={`M ${f.x + 0.8} 18 L ${ex + 0.8} ${ey - 0.6}`} stroke={sk.b} strokeWidth={5} strokeLinecap="round" />
-            </g>
-          );
-        })}
-        <path d="M -11 -2 C -14 8 -13 18 -10 24 L 10 24 C 13 16 13 6 11 -2 Z" fill={sk.b} />
-        <path d="M -11 -2 C -14 8 -13 18 -10 24 L -6 24 C -8 16 -8 6 -6 -2 Z" fill={sk.s} />
-        {!back && <path d="M 10 6 L 20 16" stroke={sk.s} strokeWidth={7} strokeLinecap="round" />}
-        {!back && <path d="M 10.5 5.5 L 20 15.5" stroke={sk.b} strokeWidth={5.2} strokeLinecap="round" />}
-      </>
-    );
-  } else if (g.hand === 'point' || g.hand === 'pinch') {
-    const L = g.hand === 'point' ? 46 : 36;
-    body = (
-      <>
-        <path d={`M -3 18 L -3 ${L}`} stroke={sk.s} strokeWidth={8} strokeLinecap="round" />
-        <path d={`M -2.2 18 L -2.2 ${L - 0.6}`} stroke={sk.b} strokeWidth={6.2} strokeLinecap="round" />
-        <path d="M -11 -2 C -13 8 -12 20 -8 24 C -2 28 6 28 10 22 C 13 14 12 4 11 -2 Z" fill={sk.b} />
-        <path d="M -11 -2 C -13 8 -12 20 -8 24 C -6 25 -5 25 -4 25 C -6 18 -7 8 -6 -2 Z" fill={sk.s} />
-        <path d="M 1 24 Q 5 22 8 18" stroke={sk.s} strokeWidth={1.4} fill="none" opacity={0.7} />
-        {!back &&
-          (g.hand === 'pinch' ? (
-            <path d="M 9 8 C 14 16 10 28 3 34" stroke={sk.b} strokeWidth={6} strokeLinecap="round" fill="none" />
-          ) : (
-            <ellipse cx={9} cy={13} rx={4.5} ry={6.5} fill={sk.t} />
-          ))}
-      </>
-    );
-  } else if (g.hand === 'cover') {
-    body = (
-      <>
-        <path d="M -12 -2 C -14 12 -13 30 -9 40 C -6 46 4 47 8 41 C 12 32 13 14 11 -2 Z" fill={sk.b} />
-        <path d="M -12 -2 C -14 12 -13 30 -9 40 C -8 42 -6 44 -5 44 C -7 34 -8 14 -7 -2 Z" fill={sk.s} />
-        <path d="M -3 26 L -3.5 42 M 2 27 L 2 44 M 6.5 26 L 7 39" stroke={sk.s} strokeWidth={1.3} opacity={0.75} />
-        <path d="M 6 4 Q 10 2 11 6" stroke={sk.t} strokeWidth={2} fill="none" opacity={0.8} />
-        {!back && <path d="M 9 4 C 15 8 16 18 12 23 Z" fill={sk.s} />}
-      </>
-    );
-  } else {
-    body = (
-      <>
-        <path d="M -11 -2 C -13 10 -13 24 -9 33 C -6 40 3 42 7 36 C 11 29 12 14 11 -2 Z" fill={sk.b} />
-        <path d="M -11 -2 C -13 10 -13 24 -9 33 C -8 35 -6 37 -5 38 C -7 28 -7 10 -6 -2 Z" fill={sk.s} />
-        <path d="M -2 24 L -2.5 37 M 3 24 L 3 37" stroke={sk.s} strokeWidth={1.2} opacity={0.6} />
-        {!back && <path d="M 8 6 C 15 9 17 18 13 24 C 11 27 8 25 8 21 Z" fill={sk.t} />}
-      </>
-    );
-  }
-  return <g transform={`translate(${g.W.x} ${g.W.y}) rotate(${ang}) scale(${-g.s * 1.2} 1.2)`}>{body}</g>;
-};
-
-const Arm: React.FC<{g: ArmGeo; back?: boolean}> = ({g, back}) => {
-  const {S, E, W} = g;
-  const fd = norm({x: W.x - E.x, y: W.y - E.y});
-  const c0 = {x: W.x - fd.x * 15, y: W.y - fd.y * 15};
-  const seg = (a: V, b: V) => `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
-  const p = C.plumT;
-  const segs: [V, V, number][] = [
-    [S, E, 33],
-    [E, W, 29],
-  ];
+/** Yüzey: degrade dolgu + kırpılmış katmanlar. `sh` ışığa bağlı gölge/ışık (mx ekseninde aynalanır), `children` sabit detay. */
+const Surf: React.FC<{id: string; d: string; fill: string; sh?: React.ReactNode; mx?: number; children?: React.ReactNode}> = ({id, d, fill, sh, mx = 0, children}) => {
+  const ls = React.useContext(LightCtx);
   return (
     <g>
-      {segs.map(([a, b, w], i) => (
-        <path key={`s${i}`} d={seg(a, b)} stroke={p.s} strokeWidth={w} strokeLinecap="round" fill="none" />
-      ))}
-      {segs.map(([a, b, w], i) => (
-        <path key={`b${i}`} d={seg(a, b)} transform="translate(2.8 -1.8)" stroke={p.b} strokeWidth={w - 6} strokeLinecap="round" fill="none" />
-      ))}
-      <path d={seg(S, E)} transform="translate(7.5 -4)" stroke={p.t} strokeWidth={4} strokeLinecap="round" opacity={0.55} fill="none" />
-      <path d={`M ${E.x - fd.x * 3} ${E.y - fd.y * 3} q ${-6 * g.s} 4 ${-2 * g.s} 10`} stroke={p.s} strokeWidth={2} fill="none" opacity={0.6} />
-      <path d={seg(c0, W)} stroke={C.plumBand} strokeWidth={29} strokeLinecap="butt" fill="none" />
-      <path d={seg({x: c0.x + fd.x * 4, y: c0.y + fd.y * 4}, {x: c0.x + fd.x * 4.5, y: c0.y + fd.y * 4.5})} stroke={p.s} strokeWidth={29} fill="none" opacity={0.6} />
-      <Hand g={g} back={back} />
+      <clipPath id={id}>
+        <path d={d} />
+      </clipPath>
+      <path d={d} fill={fill} />
+      {sh || children ? (
+        <g clipPath={`url(#${id})`}>
+          {sh ? <g transform={ls < 0 ? `translate(${2 * mx} 0) scale(-1 1)` : undefined}>{sh}</g> : null}
+          {children}
+        </g>
+      ) : null}
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------- eller
+const HAND_PALM: Record<HandKind, string> = {
+  relaxed: 'M -10 -2 C -12.5 9 -12.5 22 -9.5 31 C -7 38 2 40.5 6.5 35 C 10 29.5 11 14 10 -2 Z',
+  cover: 'M -12 -2 C -14 12 -13 30 -9 40 C -6 46 4 47 8 41 C 12 32 13 14 11 -2 Z',
+  open: 'M -10.5 -2 C -12.5 8 -13 16 -12.5 23 C -13 29 -12 33 -10 33.5 C -7.8 34 -7 30 -7 26 C -7.2 32 -6 38.5 -3.5 38.5 C -1 38.5 -0.5 33 -0.8 27.5 C -0.5 34 1 40 3.5 40 C 6 40 6.3 34 5.8 27.5 C 6.5 32 8 36.5 10 36 C 12 35.5 12 30 11 23 L 11 13 C 13.5 15 17 19.5 19.5 21 C 22 22.5 23.5 19.5 21.5 16.5 C 18 11 14 4 11 -2 Z',
+  point: 'M -11 -2 C -13 8 -12.5 18 -8 23 L -5.4 24 L -5.4 44 C -5.4 48.4 1.2 48.4 1.2 44 L 1.2 26.5 C 5 27 8 25 10 22 C 13 14 12 4 11 -2 Z',
+  pinch: 'M -11 -2 C -13 8 -12.5 18 -8 23 C -6 27 -4.5 31 -1.5 34.5 C 0 36.5 3.5 36 3.5 33 C 2.5 30 1.5 27 1.5 25 C 5 26 8.5 24 10 21 C 13 13 12 4 11 -2 Z',
+};
+
+const Hand: React.FC<{g: ArmGeo; id: string; back?: boolean}> = ({g, id, back}) => {
+  const ls = React.useContext(LightCtx);
+  const ang = (Math.atan2(g.hdir.y, g.hdir.x) * 180) / Math.PI - 90;
+  const sk = C.skinT;
+  const k = g.hand;
+  const lines: Record<HandKind, string> = {
+    relaxed: 'M -3 26 L -3.5 37 M 2 26 L 2 38.5',
+    cover: 'M -4 27 L -4.5 43 M 1 28 L 1 45 M 5.5 27 L 6 41',
+    open: 'M -7 26 L -7 21 M -0.8 27.5 L -0.8 22 M 5.8 27.5 L 5.8 22',
+    point: 'M -8 22 Q -3 25.5 1 24.5',
+    pinch: 'M -8 22 Q -4 25 1 25',
+  };
+  const thumb: Partial<Record<HandKind, string>> = {
+    relaxed: 'M 8.5 4 C 15.5 8 17 18 12 24.5 C 10 27 7.5 25 8 21 Z',
+    cover: 'M 9 4 C 16 8 17 18 12 24 C 10 26 7 24 8 20 Z',
+    point: 'M 9 7 C 14 10 14.5 18 9.5 21.5 C 6.5 23 5 20 7 17.5 Z',
+    pinch: 'M 8 6 C 14 12 12 24 5.5 32.5 C 4 34.5 1.5 33 2.5 30.5 C 6 24 8 16 5 9 Z',
+  };
+  const th = thumb[k];
+  return (
+    <g transform={`translate(${r2(g.W.x)} ${r2(g.W.y)}) rotate(${r2(ang)}) scale(${-g.s * HS} ${HS})`}>
+      <LightCtx.Provider value={ls * -g.s}>
+        <Surf
+          id={id}
+          d={HAND_PALM[k]}
+          fill={sk.b}
+          sh={
+            <>
+              <path d="M -20 -6 L -6 -6 C -8.5 8 -8.5 26 -4 52 L -20 52 Z" fill={sk.s} />
+              <path d="M 5 2 C 8 10 8.5 20 6.5 30" stroke={sk.t} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.75} />
+            </>
+          }
+        >
+          <path d={lines[k]} stroke={sk.s} strokeWidth={1.2} fill="none" strokeLinecap="round" opacity={0.6} />
+          <path d="M -12 -2 L 12 -2 L 12 3 Q 0 6 -12 3 Z" fill={sk.s} opacity={0.6} />
+        </Surf>
+        {th && !back && (
+          <g>
+            <path d={th} fill={sk.b} />
+            <path d={th} fill="none" stroke={sk.s} strokeWidth={1.1} opacity={0.55} />
+          </g>
+        )}
+      </LightCtx.Provider>
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------- kol (dolgu bezier kol yeni)
+const sleeveGeo = (S: V, E: V, W: V) => {
+  const ws = 18;
+  const wm1 = 17.5;
+  const we = 15;
+  const wm2 = 16.5;
+  const wc = 15.5;
+  const u1 = norm(sub(E, S));
+  const u2 = norm(sub(W, E));
+  const n1 = perp(u1);
+  const n2 = perp(u2);
+  const ne = norm(add(n1, n2));
+  const cosh = Math.max(0.5, dot(ne, n1));
+  const r = Math.min(14, Math.hypot(E.x - S.x, E.y - S.y) * 0.3, Math.hypot(W.x - E.x, W.y - E.y) * 0.3);
+  const side = (sg: number) => {
+    const a = add(S, mul(n1, sg * ws));
+    const m1 = add(mul(add(S, sub(E, mul(u1, r))), 0.5), mul(n1, sg * wm1 * 1.06));
+    const b1 = add(sub(E, mul(u1, r)), mul(n1, sg * we));
+    const ec = add(E, mul(ne, (sg * we) / cosh));
+    const b2 = add(add(E, mul(u2, r)), mul(n2, sg * we));
+    const m2 = add(mul(add(add(E, mul(u2, r)), W), 0.5), mul(n2, sg * wm2 * 1.06));
+    const c = add(W, mul(n2, sg * wc));
+    return {a, m1, b1, ec, b2, m2, c};
+  };
+  const A = side(1);
+  const B = side(-1);
+  const capA = sub(A.a, mul(u1, ws * 1.33));
+  const capB = sub(B.a, mul(u1, ws * 1.33));
+  const d =
+    `M ${P(A.a)} Q ${P(A.m1)} ${P(A.b1)} Q ${P(A.ec)} ${P(A.b2)} Q ${P(A.m2)} ${P(A.c)} L ${P(B.c)} ` +
+    `Q ${P(B.m2)} ${P(B.b2)} Q ${P(B.ec)} ${P(B.b1)} Q ${P(B.m1)} ${P(B.a)} C ${P(capB)} ${P(capA)} ${P(A.a)} Z`;
+  return {d, u1, u2, n1, n2, ne, cosh, ws, we, wc};
+};
+
+/** Gövdenin önünden geçen ön kol: tam kol gövdenin arkasında çizilir, dirsekten sonrası burada yeniden çizilir. */
+const ForeArm: React.FC<{g: ArmGeo; id: string}> = ({g, id}) => {
+  const u2 = norm(sub(g.W, g.E));
+  const n2 = perp(u2);
+  const a = sub(g.E, mul(u2, 1));
+  const d = `M ${P(add(a, mul(n2, 200)))} L ${P(add(add(a, mul(n2, 200)), mul(u2, 400)))} L ${P(sub(add(a, mul(u2, 400)), mul(n2, 200)))} L ${P(sub(a, mul(n2, 200)))} Z`;
+  return (
+    <g>
+      <clipPath id={`${id}fc`}>
+        <path d={d} />
+      </clipPath>
+      <g clipPath={`url(#${id}fc)`}>
+        <Arm g={g} id={`${id}f`} />
+      </g>
+    </g>
+  );
+};
+
+const Arm: React.FC<{g: ArmGeo; id: string; back?: boolean}> = ({g, id, back}) => {
+  const ls = React.useContext(LightCtx);
+  const {S, E, W} = g;
+  const p = C.plumT;
+  const Lv = norm({x: ls * 0.55, y: -0.85});
+  if (g.upperOnly) {
+    // Arkadan, eller yüzdeyken: yalnızca üst kol (dirsek dışarıda) görünür.
+    const u = norm(sub(E, S));
+    const n = perp(u);
+    const d = `M ${P(add(S, mul(n, 18)))} L ${P(add(E, mul(n, 16)))} A 16 16 0 0 0 ${P(sub(E, mul(n, 16)))} L ${P(sub(S, mul(n, 18)))} A 18 18 0 0 0 ${P(add(S, mul(n, 18)))} Z`;
+    const sd = dot(n, Lv) < 0 ? 1 : -1;
+    return (
+      <Surf id={id} d={d} fill={p.b}>
+        <path d={`M ${P(sub(S, mul(u, 30)))} L ${P(add(E, mul(u, 30)))} L ${P(add(add(E, mul(u, 30)), mul(n, sd * 40)))} L ${P(add(sub(S, mul(u, 30)), mul(n, sd * 40)))} Z`} fill={p.s} />
+        <path d={`M ${P(add(S, mul(n, -sd * 9)))} L ${P(add(E, mul(n, -sd * 8)))}`} stroke={p.t} strokeWidth={3.5} strokeLinecap="round" opacity={0.5} />
+      </Surf>
+    );
+  }
+  const sg = sleeveGeo(S, E, W);
+  const {u1, u2, n1, n2, ne, cosh} = sg;
+  const sd1 = dot(n1, Lv) < 0 ? 1 : -1;
+  const sd2 = dot(n2, Lv) < 0 ? 1 : -1;
+  const s0 = sub(S, mul(u1, 40));
+  const w1 = add(W, mul(u2, 12));
+  const shUp = `M ${P(add(s0, mul(n1, sd1 * 2)))} L ${P(add(E, mul(ne, (sd1 * 2) / cosh)))} L ${P(add(E, mul(ne, (sd1 * 40) / cosh)))} L ${P(add(s0, mul(n1, sd1 * 40)))} Z`;
+  const shLo = `M ${P(add(E, mul(n2, sd2 * 2)))} L ${P(add(w1, mul(n2, sd2 * 2)))} L ${P(add(w1, mul(n2, sd2 * 40)))} L ${P(add(sub(E, mul(u2, 20)), mul(n2, sd2 * 40)))} Z`;
+  const cr = u1.x * u2.y - u1.y * u2.x;
+  const ins = mul(ne, cr >= 0 ? 1 : -1);
+  const bandA = sub(W, mul(u2, 13));
+  const band = `M ${P(add(bandA, mul(n2, 22)))} L ${P(add(W, mul(n2, 22)))} L ${P(sub(W, mul(n2, 22)))} L ${P(sub(bandA, mul(n2, 22)))} Z`;
+  return (
+    <g>
+      <Hand g={g} id={`${id}h`} back={back} />
+      <Surf id={id} d={sg.d} fill={p.b}>
+        <path d={shUp} fill={p.s} />
+        <path d={shLo} fill={p.s} />
+        <path d={`M ${P(add(S, mul(n1, -sd1 * 9)))} Q ${P(add(mul(add(S, E), 0.5), mul(n1, -sd1 * 11)))} ${P(add(E, mul(n1, -sd1 * 8)))}`} stroke={p.t} strokeWidth={3.5} fill="none" strokeLinecap="round" opacity={0.55} />
+        <path d={`M ${P(add(E, mul(n2, -sd2 * 8)))} L ${P(add(sub(W, mul(u2, 18)), mul(n2, -sd2 * 8)))}`} stroke={p.t} strokeWidth={2.6} strokeLinecap="round" opacity={0.35} />
+        <path d={`M ${P(sub(add(E, mul(ins, sg.we * 0.85)), mul(u1, 5)))} Q ${P(add(E, mul(ins, sg.we * 0.45)))} ${P(add(add(E, mul(ins, sg.we * 0.2)), mul(u2, 6)))}`} stroke={p.s} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.75} />
+        <path d={band} fill={C.plumBand} />
+        <path d={`M ${P(add(bandA, mul(n2, 20)))} L ${P(sub(bandA, mul(n2, 20)))}`} stroke={shade(C.plumBand, 0.2)} strokeWidth={1.4} />
+      </Surf>
     </g>
   );
 };
 
 // ---------------------------------------------------------------- ağız
-const Mouth: React.FC<{id: string; kind: MouthShape | Closed}> = ({id, kind}) => {
+type MouthKind = MouthShape | Closed;
+const VISEMES: MouthKind[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+const Mouth: React.FC<{id: string; kind: MouthKind}> = ({id, kind}) => {
   const open = (d: string, teethTop: number | null, tongue?: React.ReactNode, teethBottom?: number) => (
     <g>
       <clipPath id={id}>
@@ -378,9 +526,11 @@ const Mouth: React.FC<{id: string; kind: MouthShape | Closed}> = ({id, kind}) =>
         </g>
       );
     case 'B':
-      return open('M -15 -1 Q 0 -3.5 15 -1 Q 10 7.5 0 8 Q -10 7.5 -15 -1 Z', 2.2, undefined, 4.6);
+      // dişler kenetli, arada ince koyu aralık
+      return open('M -15 -1 Q 0 -3.5 15 -1 Q 10 7.5 0 8 Q -10 7.5 -15 -1 Z', 2.4, undefined, 3.9);
     case 'C':
-      return open('M -16 -2 Q 0 -6 16 -2 Q 12 12 0 13 Q -12 12 -16 -2 Z', 1.8, <ellipse cx={0} cy={13} rx={9} ry={5} fill={C.tongue} />);
+      // geniş ve yassı (e/i), iki diş sırası
+      return open('M -18 -2 Q 0 -5 18 -2 Q 13 9 0 10 Q -13 9 -18 -2 Z', 1.8, <ellipse cx={0} cy={9} rx={8} ry={3} fill={C.tongue} />, 6);
     case 'D':
       return open('M -15 -5 Q 0 -9.5 15 -5 Q 14 18 0 22 Q -14 18 -15 -5 Z', -0.5, <ellipse cx={0} cy={21} rx={10} ry={7} fill={C.tongue} />);
     case 'E':
@@ -394,17 +544,19 @@ const Mouth: React.FC<{id: string; kind: MouthShape | Closed}> = ({id, kind}) =>
         </g>
       );
     case 'G':
+      // üst dişler alt dudağın üstünde, alt dudak içe kıvrık
       return (
         <g>
-          <path d="M -12 -3 Q -6 -6 0 -4.5 Q 6 -6 12 -3 Q 6 -2 0 -2 Q -6 -2 -12 -3 Z" fill={C.lipDark} />
-          <path d="M -11 -2.5 Q 0 -1.5 11 -2.5 L 10 3.5 Q 0 4.5 -10 3.5 Z" fill={C.teeth} />
-          <path d="M -3.5 -2 L -3.5 3.8 M 3.5 -2 L 3.5 3.8" stroke={shade(C.teeth, 0.12)} strokeWidth={0.9} />
-          <path d="M -13 4 Q -6 1.5 0 2.5 Q 6 1.5 13 4 Q 9 11.5 0 12 Q -9 11.5 -13 4 Z" fill={C.lip} />
+          <path d="M -11 -3 Q 0 -4.5 11 -3 L 10 5 Q 0 6 -10 5 Z" fill={C.teeth} />
+          <path d="M -4 -3.5 L -4 5.6 M 4 -3.5 L 4 5.6" stroke={shade(C.teeth, 0.12)} strokeWidth={0.9} />
+          <path d="M -12 5 Q 0 3 12 5 Q 8 11 0 11.5 Q -8 11 -12 5 Z" fill={shade(C.lip, 0.12)} />
+          <path d="M -12.5 -3 Q -6 -6.5 0 -5 Q 6 -6.5 12.5 -3 Q 0 -2 -12.5 -3 Z" fill={C.lip} />
           <path d="M -4 8.5 Q 0 9.5 4 8.5" stroke={tint(C.lip, 0.3)} strokeWidth={1.4} fill="none" strokeLinecap="round" />
         </g>
       );
     case 'H':
-      return open('M -16 -2 Q 0 -6 16 -2 Q 12 12 0 13 Q -12 12 -16 -2 Z', 0.5, <path d="M -8 14 Q -7 1 0 0 Q 7 1 8 14 Z" fill={C.tongue} />);
+      // dar ve uzun açıklık, sivri dil ucu üst dişlere değer
+      return open('M -11 -2 Q 0 -5 11 -2 Q 9 14 0 15 Q -9 14 -11 -2 Z', 1.2, <path d="M -8 17 Q -7 6 0 2.4 Q 7 6 8 17 Z" fill={tint(C.tongue, 0.15)} />);
     case 'smile':
     case 'X':
       return (
@@ -414,12 +566,18 @@ const Mouth: React.FC<{id: string; kind: MouthShape | Closed}> = ({id, kind}) =>
           <path d="M -15.5 -2.5 Q -14 0 -15 1.5 M 15.5 -2.5 Q 14 0 15 1.5" stroke={C.lipDark} strokeWidth={1.4} fill="none" opacity={0.6} />
         </g>
       );
-    case 'bigsmile':
-      return open('M -17 -3 Q 0 1 17 -3 Q 13 13 0 14 Q -13 13 -17 -3 Z', 3, <ellipse cx={0} cy={14} rx={8} ry={4} fill={C.tongue} />);
+    case 'grin':
+      return (
+        <g>
+          <path d="M -18 -4 Q 0 13 18 -4 Q 0 6 -18 -4 Z" fill={C.lipDark} />
+          <path d="M -7 10 Q 0 12.5 7 10" fill="none" stroke={C.lip} strokeWidth={2.6} strokeLinecap="round" opacity={0.75} />
+          <path d="M -19.5 -6.5 Q -17.5 -3.5 -19 -0.5 M 19.5 -6.5 Q 17.5 -3.5 19 -0.5" stroke={C.lipDark} strokeWidth={1.5} fill="none" strokeLinecap="round" opacity={0.65} />
+        </g>
+      );
     case 'frown':
       return (
         <g>
-          {line('M -12 5 Q 0 -3 12 5')}
+          {line('M -13 6 Q 0 -5 13 6')}
           <path d="M -5 8 Q 0 9 5 8" fill="none" stroke={C.lip} strokeWidth={2.2} strokeLinecap="round" opacity={0.6} />
         </g>
       );
@@ -456,28 +614,57 @@ const Mouth: React.FC<{id: string; kind: MouthShape | Closed}> = ({id, kind}) =>
   }
 };
 
+/** Konuşurken ifadeye göre ağız köşesi: iki yarım ayrı döndürülür (+ yukarı). */
+const MouthC: React.FC<{id: string; kind: MouthKind; corner: number}> = ({id, kind, corner}) => {
+  if (!corner || !VISEMES.includes(kind)) return <Mouth id={id} kind={kind} />;
+  return (
+    <g>
+      <clipPath id={`${id}l`}>
+        <rect x={-40} y={-40} width={41} height={80} />
+      </clipPath>
+      <clipPath id={`${id}r`}>
+        <rect x={-1} y={-40} width={41} height={80} />
+      </clipPath>
+      <g clipPath={`url(#${id}l)`}>
+        <g transform={`rotate(${corner})`}>
+          <Mouth id={`${id}a`} kind={kind} />
+        </g>
+      </g>
+      <g clipPath={`url(#${id}r)`}>
+        <g transform={`rotate(${-corner})`}>
+          <Mouth id={`${id}b`} kind={kind} />
+        </g>
+      </g>
+    </g>
+  );
+};
+
 // ---------------------------------------------------------------- göz
 const Eye: React.FC<{id: string; cx: number; sx: number; s: number; f: FaceP; look: V; bl: number}> = ({id, cx, sx, s, f, look, bl}) => {
   const cy = -6;
-  if (f.closed) {
-    return (
-      <g transform={`translate(${cx} ${cy}) scale(${sx} 1)`}>
-        <path d="M -12 4 Q 0 -11 12 4" stroke={C.lash} strokeWidth={3.6} fill="none" strokeLinecap="round" />
-        <path d="M -7 9 Q 0 6 7 9" stroke={C.skinT.s} strokeWidth={1.5} fill="none" strokeLinecap="round" opacity={0.7} />
-      </g>
-    );
+  const closedArc = (
+    <g>
+      <path d="M -12.5 4 C -8 -8 8 -8 12.5 4" stroke={C.lash} strokeWidth={3.6} fill="none" strokeLinecap="round" />
+      <path d={`M ${s * 12.5} 4 q ${s * 3} -0.5 ${s * 5} -3.5`} stroke={C.lash} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+      <path d="M -7 9.5 Q 0 6.5 7 9.5" stroke={C.skinT.s} strokeWidth={1.5} fill="none" strokeLinecap="round" opacity={0.7} />
+    </g>
+  );
+  if (f.closed >= 0.999) {
+    return <g transform={`translate(${cx} ${cy}) scale(${sx} 1)`}>{closedArc}</g>;
   }
   const rx = 13.5;
   const ry = 15.5 * f.es;
-  const up = f.up + (1 - f.up) * bl;
+  const up0 = Math.max(f.up, f.closed);
+  const up = up0 + (1 - up0) * bl;
   const cu = lerp(-2 * ry, 0.6 * ry, up);
-  const cl = lerp(lerp(2 * ry, -0.1 * ry, f.lo), 0.62 * ry, bl); // kırpışta alt kapak üst kapağa kavuşur
+  const cl = lerp(lerp(2 * ry, -0.9 * ry, f.lo), 0.62 * ry, bl); // kırpışta alt kapak üst kapağa kavuşur
   const ix = look.x * 5.5;
   const iy = look.y * 5 + 1;
   const ir = 9.8 * f.ir;
+  const lid = (c: number, ext = 3) => `M ${-rx - ext} 0 C ${-rx * 0.75} ${c * 0.72} ${rx * 0.75} ${c * 0.72} ${rx + ext} 0`;
   const lidTop = `L ${rx + 3} ${-ry - 30} L ${-rx - 3} ${-ry - 30} Z`;
-  return (
-    <g transform={`translate(${cx} ${cy}) scale(${sx} 1)`}>
+  const openEye = (
+    <g>
       <clipPath id={id}>
         <ellipse rx={rx} ry={ry} />
       </clipPath>
@@ -490,22 +677,29 @@ const Eye: React.FC<{id: string; cx: number; sx: number; s: number; f: FaceP; lo
         <circle cx={ix - 2.8} cy={iy + 3.2} r={1.4} fill="#fff" opacity={0.85} />
         {f.tears > 0 && (
           <g opacity={f.tears}>
-            <path d={`M ${-rx} ${ry * 0.35} Q 0 ${ry * 0.95} ${rx} ${ry * 0.35} L ${rx} ${ry + 2} L ${-rx} ${ry + 2} Z`} fill="#BFE4F6" opacity={0.75} />
+            <ellipse cx={ix - 3} cy={iy + 2.5} rx={5.2} ry={3.6} fill="#fff" opacity={0.55} />
+            <path d={`M ${-rx} ${ry * 0.35} Q 0 ${ry * 0.95} ${rx} ${ry * 0.35} L ${rx} ${ry + 2} L ${-rx} ${ry + 2} Z`} fill="#BFE4F6" opacity={0.7} />
             <circle cx={-5} cy={ry * 0.62} r={2} fill="#fff" />
           </g>
         )}
         <g transform={`rotate(${s * f.tilt})`}>
-          <path d={`M ${-rx - 3} 0 Q 0 ${cu + 4} ${rx + 3} 0 ${lidTop}`} fill={shade(C.eyeWhite, 0.22)} opacity={0.55} />
-          <path d={`M ${-rx - 3} 0 Q 0 ${cu} ${rx + 3} 0 ${lidTop}`} fill={C.skinT.t} />
+          <path d={`${lid(cu + 4)} ${lidTop}`} fill={shade(C.eyeWhite, 0.22)} opacity={0.55} />
+          <path d={`${lid(cu)} ${lidTop}`} fill={C.skinT.t} />
           <path d={`M ${-rx - 3} 0 Q 0 ${cl} ${rx + 3} 0 L ${rx + 3} ${ry + 30} L ${-rx - 3} ${ry + 30} Z`} fill={C.skin} />
         </g>
       </g>
       <g transform={`rotate(${s * f.tilt})`}>
-        <path d={`M ${-rx - 1} 0.5 Q 0 ${cu} ${rx + 1} 0.5`} stroke={C.lash} strokeWidth={3.3} fill="none" strokeLinecap="round" />
+        <path d={lid(cu, 1)} stroke={C.lash} strokeWidth={3.3} fill="none" strokeLinecap="round" />
         <path d={`M ${s * (rx + 0.5)} 0 q ${s * 3.5} -1.5 ${s * 5.5} -4.5`} stroke={C.lash} strokeWidth={2.4} fill="none" strokeLinecap="round" />
-        {up < 0.85 && <path d={`M ${-rx + 3} 1 Q 0 ${cl} ${rx - 3} 1`} stroke={C.skinT.s} strokeWidth={1.3} fill="none" opacity={0.55} />}
+        {up < 0.85 && <path d={`M ${-rx + 3} 1 Q 0 ${cl} ${rx - 3} 1`} stroke={f.tears > 0 ? '#9FD3EE' : C.skinT.s} strokeWidth={f.tears > 0 ? 1.8 : 1.3} fill="none" opacity={0.7} />}
       </g>
       {f.bags > 0 && <path d={`M -11 ${ry + 4} Q 0 ${ry + 9} 11 ${ry + 4}`} stroke={C.skinT.s} strokeWidth={1.6} fill="none" opacity={0.6 * f.bags} />}
+    </g>
+  );
+  return (
+    <g transform={`translate(${cx} ${cy}) scale(${sx} 1)`}>
+      {f.closed > 0 ? <g opacity={1 - f.closed}>{openEye}</g> : openEye}
+      {f.closed > 0 && <g opacity={f.closed}>{closedArc}</g>}
     </g>
   );
 };
@@ -514,36 +708,72 @@ const browPath = (s: number, ex: number, f: FaceP, sx: number) => {
   const by = -40;
   const ix = ex - s * (16 + f.bk) * sx;
   const ox = ex + s * 20 * sx;
-  const iy = by + f.bi + s * f.ba;
-  const oy = by + 2 + f.bo + s * f.ba;
+  const iy = by + f.bi - s * f.ba;
+  const oy = by + 2 + f.bo - s * f.ba;
   const mx = (ix + ox) / 2;
   const my = (iy + oy) / 2 - f.arch;
   return `M ${ix} ${iy - 3.9} Q ${mx} ${my - 3.7} ${ox} ${oy - 1.2} Q ${ox + s * 2.4} ${oy + 0.6} ${ox - s * 0.4} ${oy + 1.7} Q ${mx} ${my + 3.3} ${ix} ${iy + 3.9} Q ${ix - s * 4.6} ${iy} ${ix} ${iy - 3.9} Z`;
 };
 
 // ---------------------------------------------------------------- baş (ön / 3/4)
-const HeadFront: React.FC<{u: string; t: number; f: FaceP; look: V; bl: number; mouth?: MouthShape}> = ({u, t, f, look, bl, mouth}) => {
-  const shift = t * 12;
-  const exL = -27 + shift;
-  const exR = 27 + shift;
-  const sxFor = (s: number) => 1 - 0.22 * Math.max(0, s * t) + 0.05 * Math.max(0, -s * t);
-  const sxL = sxFor(-1);
-  const sxR = sxFor(1);
-  const nx = t * 20;
-  const mX = t * 15;
-  const bx = 6 - t * 14;
-  const hair = frontHair(t);
+const beads = {stroke: C.gold, strokeWidth: 2.8, strokeDasharray: '0.1 5', strokeLinecap: 'round' as const, fill: 'none'};
+const thinCh = {stroke: C.goldT.s, strokeWidth: 1, fill: 'none', opacity: 0.9};
+const ChainPath: React.FC<{d: string}> = ({d}) => (
+  <g>
+    <path d={d} {...thinCh} />
+    <path d={d} {...beads} />
+  </g>
+);
+/** Zincirin baş yereli parçası: gözlük sapının kulaktaki ucundan çene hizasına. */
+const chainHead = (g: FaceGeo, s: number) => {
+  const x = g.earX(s);
+  const st = {x: x + s * 1, y: -9};
+  const en = {x: x + s * 5, y: 52};
+  return {st, en, d: `M ${P(st)} C ${P({x: x + s * 9, y: 10})} ${P({x: x + s * 9, y: 34})} ${P(en)}`};
+};
+
+type MouthLayer = {kind: MouthKind; op: number};
+const HeadFront: React.FC<{u: string; t: number; f: FaceP; look: V; bl: number; mouths: MouthLayer[]; lift: boolean}> = ({u, t, f, look, bl, mouths, lift}) => {
+  const g = faceGeo(t);
+  const {exL, exR, sxL, sxR, nx, mX, bx, shift, glassR} = g;
+  const hair = squash(frontHair(t), g.kP, g.kN);
+  const face = squash(FACE, g.kP, g.kN);
   const sk = C.skinT;
   const h = C.hairT;
-  const g = C.goldT;
-  const earX = (s: number) => s * 62 - (s * t > 0 ? 9 * t * s : 0);
-  const glassR = 21;
+  const gd = C.goldT;
+  const far = t >= 0 ? 1 : -1;
+  const by = 24 - f.lo * 4;
+  const glasses = (
+    <g transform={lift ? `translate(0 -3) rotate(3 ${shift} -8)` : undefined}>
+      <path d={`M ${exL - glassR * sxL} -8 L ${g.earX(-1) + 1} -10`} stroke={gd.s} strokeWidth={2.6} strokeLinecap="round" />
+      <path d={`M ${exR + glassR * sxR} -8 L ${g.earX(1) - 2} -10`} stroke={gd.s} strokeWidth={2.6} strokeLinecap="round" />
+      {[
+        {cx: exL, sx: sxL},
+        {cx: exR, sx: sxR},
+      ].map((e, i) => (
+        <g key={i}>
+          <ellipse cx={e.cx} cy={-6} rx={glassR * e.sx} ry={glassR} fill="#ffffff" opacity={0.1} />
+          <path d={`M ${e.cx - 13 * e.sx} 4 L ${e.cx - 2 * e.sx} -17 L ${e.cx + 4 * e.sx} -17 L ${e.cx - 7 * e.sx} 6 Z`} fill="#fff" opacity={0.28} />
+          <ellipse cx={e.cx} cy={-6} rx={glassR * e.sx} ry={glassR} fill="none" stroke={gd.b} strokeWidth={3} />
+          <path d={`M ${e.cx - 12 * e.sx} -23.5 A ${glassR * e.sx} ${glassR} 0 0 1 ${e.cx + 15 * e.sx} -20.5`} fill="none" stroke={gd.t} strokeWidth={1.6} strokeLinecap="round" />
+        </g>
+      ))}
+      <path d={`M ${exL + glassR * sxL - 1} -11 Q ${(exL + exR) / 2} -18 ${exR - glassR * sxR + 1} -11`} stroke={gd.b} strokeWidth={2.8} fill="none" strokeLinecap="round" />
+    </g>
+  );
+  const chainNear = chainHead(g, -far);
+  const chainFar = chainHead(g, far);
   return (
     <g>
       {/* arka saç + topuz */}
-      <path d={BACKHAIR} fill={h.s} />
-      <Surf id={`${u}bun`} d={`M ${bx - 29} -112 A 29 28 0 1 1 ${bx + 29} -112 A 29 28 0 1 1 ${bx - 29} -112 Z`} fill={`url(#${u}gh)`}>
-        <path d={`M ${bx - 40} -150 L ${bx - 12} -150 C ${bx - 22} -130 ${bx - 22} -100 ${bx - 8} -80 L ${bx - 40} -80 Z`} fill={h.s} />
+      <path d={squash(BACKHAIR, g.kP, g.kN)} fill={h.s} />
+      <Surf
+        id={`${u}bun`}
+        d={BUN(bx)}
+        fill={`url(#${u}gh)`}
+        mx={bx}
+        sh={<path d={`M ${bx - 40} -150 L ${bx - 12} -150 C ${bx - 22} -130 ${bx - 22} -100 ${bx - 8} -80 L ${bx - 40} -80 Z`} fill={h.s} />}
+      >
         <path d={`M ${bx - 16} -110 A 16 15 0 1 1 ${bx + 10} -98`} stroke={h.s} strokeWidth={2.6} fill="none" strokeLinecap="round" />
         <path d={`M ${bx - 6} -112 A 7 7 0 1 1 ${bx + 5} -106`} stroke={h.s} strokeWidth={2.2} fill="none" strokeLinecap="round" />
         <path d={`M ${bx + 4} -134 A 22 20 0 0 1 ${bx + 24} -116`} stroke={h.t} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.9} />
@@ -552,31 +782,41 @@ const HeadFront: React.FC<{u: string; t: number; f: FaceP; look: V; bl: number; 
       <path d={`M ${bx + 14} -128 L ${bx + 34} -142`} stroke={C.plumT.s} strokeWidth={3} strokeLinecap="round" />
       <circle cx={bx + 35} cy={-143} r={4.2} fill={C.plum} />
       <circle cx={bx + 36.2} cy={-144.4} r={1.4} fill={C.plumT.t} />
-      {/* kulaklar */}
+      {/* kulaklar + küçük inci küpe */}
       {[-1, 1].map((s) => {
-        const x = earX(s);
+        const x = g.earX(s);
         return (
           <g key={s}>
             <path d={`M ${x - s * 4} -14 C ${x + s * 10} -20 ${x + s * 15} 0 ${x + s * 10} 14 C ${x + s * 7} 24 ${x} 26 ${x - s * 5} 18 Z`} fill={sk.b} />
             <path d={`M ${x + s * 1} -6 C ${x + s * 8} -8 ${x + s * 9} 4 ${x + s * 5} 12`} stroke={sk.s} strokeWidth={2.2} fill="none" strokeLinecap="round" />
-            <circle cx={x + s * 4} cy={25} r={4.4} fill={C.pearl} />
-            <circle cx={x + s * 4 + 1.3} cy={23.6} r={1.5} fill="#fff" />
+            <circle cx={x + s * 3.5} cy={21} r={2.8} fill={C.pearl} />
+            <circle cx={x + s * 3.5 + 0.9} cy={20.1} r={1} fill="#fff" />
           </g>
         );
       })}
+      {/* uzak zincir (yüzün arkasında) */}
+      <ChainPath d={chainFar.d} />
       {/* yüz */}
-      <Surf id={`${u}face`} d={FACE} fill={`url(#${u}gs)`}>
-        <path d="M -72 -90 L -40 -90 C -56 -50 -60 4 -46 44 C -36 66 -16 80 8 92 L -72 92 Z" fill={sk.s} />
+      <Surf
+        id={`${u}face`}
+        d={face}
+        fill={`url(#${u}gs)`}
+        sh={
+          <>
+            <path d="M -72 -90 L -42 -90 C -57 -50 -61 4 -47 44 C -37 66 -17 80 8 92 L -72 92 Z" fill={sk.s} />
+            <ellipse cx={34 + shift} cy={-56} rx={18} ry={7} fill={sk.t} opacity={0.7} />
+          </>
+        }
+      >
         <path d={hair} transform="translate(-2 7)" fill={sk.s} opacity={0.7} />
-        <ellipse cx={34 + shift} cy={-56} rx={18} ry={7} fill={sk.t} opacity={0.7} />
-        <path d="M 30 62 Q 10 74 -12 70" stroke={sk.s} strokeWidth={3} fill="none" opacity={0.35} />
+        <path d={`M ${30 + shift} 62 Q ${10 + shift} 74 ${-12 + shift} 70`} stroke={sk.s} strokeWidth={3} fill="none" opacity={0.35} />
       </Surf>
-      {/* yanak allığı */}
-      <ellipse cx={exL - 5} cy={24} rx={13 * sxL} ry={8} fill={C.blush} opacity={f.blush} />
-      <ellipse cx={exR + 5 * sxR} cy={24} rx={13 * sxR} ry={8} fill={C.blush} opacity={f.blush} />
+      {/* yanak allığı (yumuşak) */}
+      <ellipse cx={exL - 5} cy={by} rx={15 * sxL} ry={10} fill={`url(#${u}bl)`} opacity={Math.min(1, f.blush * 1.25)} />
+      <ellipse cx={exR + 5 * sxR} cy={by} rx={15 * sxR} ry={10} fill={`url(#${u}bl)`} opacity={Math.min(1, f.blush * 1.25)} />
       {/* gülme çizgileri */}
       <path d={`M ${mX - 21} 30 Q ${mX - 27} 40 ${mX - 22} 51`} stroke={sk.s} strokeWidth={1.7} fill="none" strokeLinecap="round" opacity={0.5} />
-      <path d={`M ${mX + 21} 30 Q ${mX + 27} 40 ${mX + 22} 51`} stroke={sk.s} strokeWidth={1.7} fill="none" strokeLinecap="round" opacity={0.4} />
+      <path d={`M ${mX + 20} 30 Q ${mX + 25} 40 ${mX + 21} 50`} stroke={sk.s} strokeWidth={1.7} fill="none" strokeLinecap="round" opacity={0.4} />
       <path d={`M ${exL - 25 * sxL} -3 l -5 -3 M ${exL - 25 * sxL} 2 l -5 3`} stroke={sk.s} strokeWidth={1.4} strokeLinecap="round" opacity={0.5} />
       {/* gözler */}
       <Eye id={`${u}eL`} cx={exL} sx={sxL} s={-1} f={f} look={look} bl={bl} />
@@ -590,41 +830,58 @@ const HeadFront: React.FC<{u: string; t: number; f: FaceP; look: V; bl: number; 
       {/* kaşlar */}
       <path d={browPath(-1, exL, f, sxL)} fill={C.brow} />
       <path d={browPath(1, exR, f, sxR)} fill={C.brow} />
-      {/* burun */}
+      {f.bk > 4 && (
+        <path
+          d={`M ${(exL + exR) / 2 - 4} ${-40 + f.bi + 2} q -1.5 4 -0.5 8 M ${(exL + exR) / 2 + 3} ${-40 + f.bi + 2} q 1.5 4 0.5 8`}
+          stroke={sk.s}
+          strokeWidth={1.4}
+          fill="none"
+          strokeLinecap="round"
+          opacity={clamp((f.bk - 4) / 3, 0, 1) * 0.85}
+        />
+      )}
+      {/* burun (3/4: uç uzak tarafa bakar) */}
       <path d={`M ${nx - 1} 2 C ${nx - 7} 12 ${nx - 9} 20 ${nx - 6} 25`} stroke={sk.s} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.75} />
-      <path d={`M ${nx - 9} 25 Q ${nx} 32 ${nx + 9} 25 Q ${nx} 28 ${nx - 9} 25 Z`} fill={sk.s} />
+      <path d={`M ${nx - 9} 25 Q ${nx + 1} 33 ${nx + 10} 24 Q ${nx + 1} 28 ${nx - 9} 25 Z`} fill={sk.s} />
       <circle cx={nx + 3} cy={20} r={3.6} fill={sk.t} opacity={0.85} />
       {/* ağız */}
-      <g transform={`translate(${mX} 46)`}>
-        <Mouth id={`${u}m`} kind={mouth && mouth !== 'X' ? mouth : f.mouth} />
+      <g transform={`translate(${r2(mX + f.mside)} 46) rotate(${r2(f.mrot)})`}>
+        {mouths.map((m, i) =>
+          m.op >= 0.999 ? (
+            <MouthC key={i} id={`${u}m${i}`} kind={m.kind} corner={f.corner} />
+          ) : (
+            <g key={i} opacity={m.op}>
+              <MouthC id={`${u}m${i}`} kind={m.kind} corner={f.corner} />
+            </g>
+          )
+        )}
       </g>
       {/* ön saç */}
-      <Surf id={`${u}hair`} d={hair} fill={`url(#${u}gh)`}>
-        <path d="M -80 -110 L -34 -110 C -54 -80 -62 -40 -56 10 L -80 10 Z" fill={h.s} />
+      <Surf
+        id={`${u}hair`}
+        d={hair}
+        fill={`url(#${u}gh)`}
+        sh={
+          <>
+            <path d="M -80 -110 L -34 -110 C -54 -80 -62 -40 -56 10 L -80 10 Z" fill={h.s} />
+            <path d="M 14 -94 C 38 -92 56 -80 64 -58" stroke={h.t} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.85} />
+          </>
+        }
+      >
         <path d="M -48 -50 C -42 -76 -22 -92 2 -100" stroke={h.s} strokeWidth={2.4} fill="none" strokeLinecap="round" />
         <path d="M -22 -64 C -14 -82 0 -94 20 -101" stroke={h.s} strokeWidth={2.2} fill="none" strokeLinecap="round" />
         <path d={`M ${16 + t * 6} -66 C 34 -76 46 -84 58 -76`} stroke={h.s} strokeWidth={2.2} fill="none" strokeLinecap="round" />
         <path d="M 44 -58 C 54 -66 62 -66 66 -56" stroke={h.s} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.8} />
-        <path d="M 14 -94 C 38 -92 56 -80 64 -58" stroke={h.t} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.85} />
         <path d="M -40 -84 C -30 -94 -18 -98 -6 -100" stroke={h.t} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} />
+        {/* şakak tutamı (saç içinde, incelen) */}
+        <path d="M -55 -34 C -61 -22 -61 -12 -57 -3 C -58.5 -13 -57.5 -23 -52 -32 Z" fill={h.t} opacity={0.9} />
       </Surf>
-      {/* tutam */}
-      <path d="M -60 -6 C -66 6 -64 16 -58 22" stroke={h.b} strokeWidth={2.2} fill="none" strokeLinecap="round" />
-      {/* gözlük */}
-      <path d={`M ${exL - glassR * sxL} -8 L ${earX(-1) + 1} -10`} stroke={g.s} strokeWidth={2.6} strokeLinecap="round" />
-      <path d={`M ${exR + glassR * sxR} -8 L ${earX(1) - 2} -10`} stroke={g.s} strokeWidth={2.6} strokeLinecap="round" />
-      {[
-        {cx: exL, sx: sxL},
-        {cx: exR, sx: sxR},
-      ].map((e, i) => (
-        <g key={i}>
-          <ellipse cx={e.cx} cy={-6} rx={glassR * e.sx} ry={glassR} fill="#ffffff" opacity={0.1} />
-          <path d={`M ${e.cx - 13 * e.sx} 4 L ${e.cx - 2 * e.sx} -17 L ${e.cx + 4 * e.sx} -17 L ${e.cx - 7 * e.sx} 6 Z`} fill="#fff" opacity={0.28} />
-          <ellipse cx={e.cx} cy={-6} rx={glassR * e.sx} ry={glassR} fill="none" stroke={g.b} strokeWidth={3} />
-          <path d={`M ${e.cx - 12 * e.sx} -23.5 A ${glassR * e.sx} ${glassR} 0 0 1 ${e.cx + 15 * e.sx} -20.5`} fill="none" stroke={g.t} strokeWidth={1.6} strokeLinecap="round" />
-        </g>
-      ))}
-      <path d={`M ${exL + glassR * sxL - 1} -11 Q ${shift} -18 ${exR - glassR * sxR + 1} -11`} stroke={g.b} strokeWidth={2.8} fill="none" strokeLinecap="round" />
+      {/* gözlük + yakın zincir */}
+      {glasses}
+      <g transform={lift ? `translate(0 -3) rotate(3 ${shift} -8)` : undefined}>
+        <ChainPath d={chainNear.d} />
+        <circle cx={chainNear.st.x} cy={chainNear.st.y} r={2.6} fill="none" stroke={C.gold} strokeWidth={1.4} />
+      </g>
     </g>
   );
 };
@@ -635,257 +892,123 @@ const HeadBack: React.FC<{u: string}> = ({u}) => {
   const sk = C.skinT;
   return (
     <g>
-      <Surf id={`${u}hb`} d={HAIRBACK_FULL} fill={`url(#${u}gh)`}>
-        <path d="M -90 -120 L -40 -120 C -60 -80 -66 -20 -50 40 C -44 60 -30 74 -20 90 L -90 90 Z" fill={h.s} />
-        <path d="M -66 -24 C -50 -44 -32 -56 -16 -60" stroke={h.s} strokeWidth={2.4} fill="none" strokeLinecap="round" />
-        <path d="M 66 -24 C 50 -44 32 -56 16 -60" stroke={h.s} strokeWidth={2.4} fill="none" strokeLinecap="round" />
-        <path d="M -44 52 C -34 14 -22 -16 -10 -34" stroke={h.s} strokeWidth={2.4} fill="none" strokeLinecap="round" />
-        <path d="M 44 52 C 34 14 22 -16 10 -34" stroke={h.s} strokeWidth={2.4} fill="none" strokeLinecap="round" />
-        <path d="M 0 70 L 0 -30" stroke={h.s} strokeWidth={2} strokeLinecap="round" opacity={0.7} />
-        <path d="M 22 -98 C 46 -92 64 -72 70 -44" stroke={h.t} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.85} />
-      </Surf>
-      {/* ense tutamları */}
-      <path d="M -16 70 C -14 78 -10 82 -6 84 M 12 70 C 12 77 9 81 6 84" stroke={h.b} strokeWidth={2} fill="none" strokeLinecap="round" />
-      {/* topuz (arkadan tam görünür) */}
-      <Surf id={`${u}bunb`} d="M -33 -62 A 33 31 0 1 1 33 -62 A 33 31 0 1 1 -33 -62 Z" fill={`url(#${u}gh)`}>
-        <path d="M -50 -100 L -16 -100 C -26 -80 -26 -50 -10 -28 L -50 -28 Z" fill={h.s} />
-        <path d="M -18 -60 A 18 17 0 1 1 12 -46" stroke={h.s} strokeWidth={2.8} fill="none" strokeLinecap="round" />
-        <path d="M -7 -62 A 8 8 0 1 1 6 -55" stroke={h.s} strokeWidth={2.2} fill="none" strokeLinecap="round" />
-        <path d="M 0 -88 A 26 24 0 0 1 26 -68" stroke={h.t} strokeWidth={4.5} fill="none" strokeLinecap="round" />
-      </Surf>
-      <path d="M 12 -84 L 38 -100" stroke={C.plumT.s} strokeWidth={3} strokeLinecap="round" />
-      <circle cx={39} cy={-101} r={4.4} fill={C.plum} />
-      <circle cx={40.2} cy={-102.4} r={1.4} fill={C.plumT.t} />
       {/* kulaklar (arkadan) */}
       {[-1, 1].map((s) => (
         <g key={s}>
-          <path d={`M ${s * 66} -16 C ${s * 78} -20 ${s * 82} 2 ${s * 76} 14 C ${s * 73} 22 ${s * 68} 24 ${s * 64} 18 Z`} fill={sk.b} />
-          <path d={`M ${s * 66} -16 C ${s * 78} -20 ${s * 82} 2 ${s * 76} 14 C ${s * 74} 6 ${s * 72} -6 ${s * 66} -12 Z`} fill={sk.s} />
-          <circle cx={s * 69} cy={24} r={4.2} fill={C.pearl} />
-          {/* gözlük sapı kulak üstünde */}
-          <path d={`M ${s * 62} -15 C ${s * 70} -18 ${s * 80} -14 ${s * 79} -4 Q ${s * 78} 4 ${s * 73} 9`} stroke={C.gold} strokeWidth={2.8} fill="none" strokeLinecap="round" />
+          <path d={`M ${s * 64} -16 C ${s * 78} -20 ${s * 82} 2 ${s * 76} 14 C ${s * 73} 22 ${s * 68} 24 ${s * 62} 18 Z`} fill={sk.b} />
+          <path d={`M ${s * 64} -16 C ${s * 78} -20 ${s * 82} 2 ${s * 76} 14 C ${s * 74} 6 ${s * 72} -6 ${s * 66} -12 Z`} fill={sk.s} />
         </g>
+      ))}
+      <Surf
+        id={`${u}hb`}
+        d={HAIRBACK_FULL}
+        fill={`url(#${u}gh)`}
+        sh={
+          <>
+            <path d="M -90 -120 L -40 -120 C -60 -80 -64 -20 -50 40 L -90 40 Z" fill={h.s} />
+            <path d="M 22 -98 C 46 -92 64 -72 70 -44" stroke={h.t} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.85} />
+          </>
+        }
+      >
+        {/* tutamlar enseden topuza toplanır */}
+        {[
+          'M -40 38 C -46 -6 -30 -60 -7 -98',
+          'M -18 36 C -22 -14 -14 -62 -2 -100',
+          'M 18 36 C 22 -14 14 -62 2 -100',
+          'M 40 38 C 46 -6 30 -60 7 -98',
+          'M -62 6 C -66 -40 -42 -82 -12 -100',
+          'M 62 6 C 66 -40 42 -82 12 -100',
+        ].map((d, i) => (
+          <path key={i} d={d} stroke={h.s} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.85} />
+        ))}
+        <path d="M 30 26 C 34 -10 24 -50 8 -86" stroke={h.t} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} />
+      </Surf>
+      {/* ense tüyleri */}
+      <path d="M -10 38 C -9 44 -7 47 -4 48 M 10 38 C 10 43 8 46 5 48" stroke={h.b} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+      {/* topuz: önden olduğu gibi tepede, siluetten taşar */}
+      <Surf id={`${u}bunb`} d={BUN(0, 30)} fill={`url(#${u}gh)`} sh={<path d="M -46 -150 L -14 -150 C -24 -130 -24 -100 -10 -80 L -46 -80 Z" fill={h.s} />}>
+        <path d="M -17 -110 A 17 16 0 1 1 11 -98" stroke={h.s} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+        <path d="M -6 -112 A 7 7 0 1 1 5 -106" stroke={h.s} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+        <path d="M -24 -94 C -12 -86 12 -86 24 -94" stroke={h.s} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.8} />
+        <path d="M 4 -136 A 22 20 0 0 1 25 -116" stroke={h.t} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.9} />
+      </Surf>
+      {/* firkete (arkadan ekran solunda) */}
+      <path d="M -12 -128 L -38 -142" stroke={C.plumT.s} strokeWidth={3} strokeLinecap="round" />
+      <circle cx={-39} cy={-143} r={4.4} fill={C.plum} />
+      <circle cx={-37.8} cy={-144.4} r={1.4} fill={C.plumT.t} />
+      {/* gözlük sapları kulak üstünde */}
+      {[-1, 1].map((s) => (
+        <path key={s} d={`M ${s * 60} -15 C ${s * 70} -18 ${s * 80} -14 ${s * 79} -4 Q ${s * 78} 4 ${s * 74} 9`} stroke={C.gold} strokeWidth={2.8} fill="none" strokeLinecap="round" />
       ))}
     </g>
   );
 };
 
 // ---------------------------------------------------------------- gövde parçaları
+type LegDef = {cx: number; o: number; w: number; dy: number};
+const LEGS_STAND: LegDef[] = [
+  {cx: 36, o: 1, w: 0.88, dy: -5}, // uzak (önce çizilir)
+  {cx: -22, o: -1, w: 1, dy: 3}, // yakın
+];
+const LEGS_BACK: LegDef[] = [
+  {cx: -30, o: -1, w: 1, dy: 0},
+  {cx: 30, o: 1, w: 1, dy: 0},
+];
+const LEGS_SIT: LegDef[] = [
+  {cx: 42, o: 1, w: 0.9, dy: -3},
+  {cx: -30, o: -1, w: 1, dy: 2},
+];
 const Legs: React.FC<{u: string; back?: boolean; sit?: boolean}> = ({u, back, sit}) => {
-  const top = sit ? -186 : -180;
-  const legs = sit
-    ? [
-        {cx: -36, o: -1},
-        {cx: 38, o: 1},
-      ]
-    : [
-        {cx: -32, o: -1},
-        {cx: 32, o: 1},
-      ];
+  const top = sit ? -186 : -176;
+  const legs = sit ? LEGS_SIT : back ? LEGS_BACK : LEGS_STAND;
   const l = C.legsT;
   return (
     <g>
-      {legs.map((g, i) => (
-        <Surf key={i} id={`${u}leg${i}`} d={legPath(g.cx, g.o, top)} fill={l.b}>
-          <path d={`M ${g.cx - 36} ${top - 6} L ${g.cx - 7} ${top - 6} C ${g.cx - 12} -140 ${g.cx - 12} -80 ${g.cx - 5} -20 L ${g.cx - 36} -20 Z`} fill={l.s} />
-          <path d={`M ${g.cx + 10} ${top} C ${g.cx + 13} -150 ${g.cx + 14} -110 ${g.cx + 8} -60`} stroke={l.t} strokeWidth={4} fill="none" opacity={0.8} />
-          {back && <path d={`M ${g.cx - 8} ${top + 8} Q ${g.cx} ${top + 12} ${g.cx + 8} ${top + 8}`} stroke={l.s} strokeWidth={1.6} fill="none" />}
-        </Surf>
-      ))}
-      {legs.map((g, i) =>
-        back ? (
-          <Surf key={`s${i}`} id={`${u}sh${i}`} d={shoeBackPath(g.cx)} fill={C.shoe}>
-            <path d={`M ${g.cx - 30} -40 L ${g.cx - 4} -40 C ${g.cx - 8} -24 ${g.cx - 8} -10 ${g.cx - 6} 4 L ${g.cx - 30} 4 Z`} fill={C.shoeT.s} />
-            <path d={`M ${g.cx - 18} -5 L ${g.cx + 18} -5 L ${g.cx + 18} 4 L ${g.cx - 18} 4 Z`} fill={C.sole} />
-            <path d={`M ${g.cx - 9} -24 Q ${g.cx} -20 ${g.cx + 9} -24`} stroke={C.shoeT.t} strokeWidth={2} fill="none" />
-          </Surf>
-        ) : (
-          <g key={`s${i}`}>
-            <Surf id={`${u}sh${i}`} d={shoePath(g.cx)} fill={C.shoe}>
-              <path d={`M ${g.cx - 34} -40 L ${g.cx - 8} -40 C ${g.cx - 14} -26 ${g.cx - 14} -10 ${g.cx - 10} 4 L ${g.cx - 34} 4 Z`} fill={C.shoeT.s} />
-              <path d={`M ${g.cx - 28} -2.5 L ${g.cx + 34} -2.5 L ${g.cx + 34} 4 L ${g.cx - 28} 4 Z`} fill={C.sole} />
-              <ellipse cx={g.cx + 16} cy={-14} rx={8} ry={4.5} fill={C.shoeT.t} opacity={0.9} />
-              <path d={`M ${g.cx - 13} -30 Q ${g.cx} -16 ${g.cx + 12} -30 Z`} fill={l.s} />
-            </Surf>
-            <path d={`M ${g.cx - 11} -22 Q ${g.cx + 1} -17 ${g.cx + 13} -22`} stroke={C.plumBand} strokeWidth={3} fill="none" strokeLinecap="round" />
-          </g>
-        )
-      )}
-    </g>
-  );
-};
-
-const Skirt: React.FC<{u: string; back?: boolean}> = ({u, back}) => {
-  const k = C.skirtT;
-  return (
-    <Surf id={`${u}sk`} d={squashR(SKIRT, back ? 1 : KR)} fill={`url(#${u}gk)`}>
-      <path d="M -124 -470 L -62 -470 C -66 -380 -72 -270 -66 -150 L -124 -150 Z" fill={k.s} />
-      <path d="M -30 -350 C -32 -290 -38 -220 -42 -165" stroke={k.s} strokeWidth={3} fill="none" opacity={0.7} />
-      <path d="M 36 -330 C 40 -270 48 -210 54 -166" stroke={k.s} strokeWidth={3} fill="none" opacity={0.6} />
-      <path d="M 72 -380 C 82 -310 90 -240 96 -174" stroke={k.t} strokeWidth={5} fill="none" opacity={0.7} />
-      <path d="M -102 -173 C -62 -168 -30 -172 0 -169 C 30 -172 62 -168 102 -173" stroke={k.s} strokeWidth={3} fill="none" opacity={0.6} />
-      {back && <path d="M 0 -250 L 0 -165 M -5 -180 L 0 -165 L 5 -180" stroke={k.s} strokeWidth={2.4} fill="none" />}
-    </Surf>
-  );
-};
-
-const SkirtSit: React.FC<{u: string}> = ({u}) => {
-  const k = C.skirtT;
-  return (
-    <Surf id={`${u}sks`} d={squashR(SKIRT_SIT, KR)} fill={`url(#${u}gk)`}>
-      <path d="M -130 -330 L -76 -330 C -86 -290 -96 -240 -90 -170 L -130 -170 Z" fill={k.s} />
-      <path d="M 0 -268 C -4 -230 -6 -200 -2 -170 L 6 -170 C 8 -200 6 -230 0 -268 Z" fill={k.s} opacity={0.85} />
-      <path d="M -76 -214 Q -50 -226 -24 -214" stroke={k.t} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.6} />
-      <path d="M 32 -214 Q 60 -228 88 -214" stroke={k.t} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.8} />
-      <path d="M -98 -182 C -70 -176 -50 -180 -36 -178 Q 0 -174 40 -178 C 54 -180 74 -176 100 -182" stroke={k.s} strokeWidth={3} fill="none" opacity={0.6} />
-    </Surf>
-  );
-};
-
-const Chair: React.FC<{u: string; part: 'back' | 'seat' | 'front'}> = ({u, part}) => {
-  const w = C.woodT;
-  if (part === 'back') {
-    return (
-      <g>
-        {[-92, 92].map((x) => (
-          <g key={x}>
-            <path d={`M ${x - 9} -490 Q ${x} -500 ${x + 9} -490 L ${x + 8} -18 L ${x - 8} -18 Z`} fill={w.s} />
-            <path d={`M ${x + 1} -494 Q ${x + 6} -494 ${x + 9} -490 L ${x + 8} -18 L ${x + 1} -18 Z`} fill={shade(C.wood, 0.08)} />
-          </g>
-        ))}
-        <Surf id={`${u}crail`} d="M -106 -480 Q 0 -500 106 -480 L 106 -452 Q 0 -470 -106 -452 Z" fill={w.b}>
-          <path d="M -120 -500 L -40 -500 L -40 -440 L -120 -440 Z" fill={w.s} />
-          <path d="M -60 -489 Q 0 -497 100 -481" stroke={w.t} strokeWidth={3} fill="none" />
-        </Surf>
-        <path d="M -98 -390 Q 0 -404 98 -390 L 98 -376 Q 0 -390 -98 -376 Z" fill={w.s} />
-      </g>
-    );
-  }
-  if (part === 'seat') {
-    return (
-      <g>
-        <Surf id={`${u}cseat`} d="M -122 -246 Q -122 -256 -110 -258 L 110 -258 Q 122 -256 122 -246 L 120 -216 Q 119 -208 110 -208 L -110 -208 Q -119 -208 -120 -216 Z" fill={w.b}>
-          <path d="M -130 -262 L 130 -262 L 130 -240 L -130 -240 Z" fill={w.t} />
-          <path d="M -130 -262 L -80 -262 L -86 -200 L -130 -200 Z" fill={w.s} />
-        </Surf>
-        <Surf id={`${u}ccush`} d="M -112 -262 Q -116 -278 -100 -282 L 100 -282 Q 116 -278 112 -262 Q 110 -248 96 -247 L -96 -247 Q -110 -248 -112 -262 Z" fill={C.cushion}>
-          <path d="M -130 -256 L 130 -256 L 130 -240 L -130 -240 Z" fill={C.cushionT.s} />
-        </Surf>
-      </g>
-    );
-  }
-  return (
-    <g>
-      <path d="M -104 -76 L 104 -76 L 104 -64 L -104 -64 Z" fill={w.s} />
-      <path d="M -104 -76 L 104 -76 L 104 -72 L -104 -72 Z" fill={w.b} />
-      {[-106, 106].map((x) => (
-        <g key={x}>
-          <path d={`M ${x - 9.5} -212 L ${x + 9.5} -212 L ${x + 7.5} 0 L ${x - 7.5} 0 Z`} fill={w.b} />
-          <path d={`M ${x - 9.5} -212 L ${x - 1.5} -212 L ${x - 1.5} 0 L ${x - 7.5} 0 Z`} fill={w.s} />
-          <path d={`M ${x + 4} -206 L ${x + 3.5} -6`} stroke={w.t} strokeWidth={2.4} />
-          <path d={`M ${x - 7.5} -6 L ${x + 7.5} -6 L ${x + 7.5} 0 L ${x - 7.5} 0 Z`} fill={shade(C.wood, 0.35)} />
-        </g>
-      ))}
-    </g>
-  );
-};
-
-const NeckAndTorso: React.FC<{u: string; back?: boolean}> = ({u, back}) => {
-  const p = C.plumT;
-  const sk = C.skinT;
-  const xc = FC * 0.5;
-  const cr = C.creamT;
-  return (
-    <g>
-      {/* arka yaka bandı */}
-      {!back && <path d="M -29 -598 Q 0 -610 29 -598 L 27 -593 Q 0 -603 -27 -593 Z" fill={C.plumBand} />}
-      <Surf id={`${u}neck`} d={NECK} fill={sk.b}>
-        <path d="M -30 -650 L -8 -650 C -10 -630 -10 -610 -6 -590 L -30 -590 Z" fill={sk.s} />
-        {!back && <ellipse cx={0} cy={-626} rx={24} ry={14} fill={sk.s} opacity={0.85} />}
-      </Surf>
-      <Surf id={`${u}torso`} d={squashR(TORSO, back ? 1 : KR)} fill={`url(#${u}gp)`}>
-        <path d="M -120 -610 L -66 -610 C -80 -560 -82 -470 -72 -370 L -120 -370 Z" fill={p.s} />
-        <path d="M 46 -596 C 66 -593 82 -586 90 -572 C 76 -576 60 -581 44 -585 Z" fill={p.t} />
-        <path d="M -60 -500 Q -40 -486 -22 -492" stroke={p.s} strokeWidth={2.5} fill="none" opacity={0.6} />
-        <path d="M 34 -494 Q 52 -488 70 -498" stroke={p.s} strokeWidth={2.5} fill="none" opacity={0.4} />
-        <path d="M -110 -398 C -40 -392 40 -392 110 -398 L 110 -370 L -110 -370 Z" fill={C.plumBand} />
-        {[-80, -60, -40, -20, 0, 20, 40, 60, 80].map((x) => (
-          <path key={x} d={`M ${x} -393 L ${x} -381`} stroke={shade(C.plumBand, 0.15)} strokeWidth={1.5} opacity={0.6} />
-        ))}
-        {back ? (
-          <>
-            <path d="M -29 -599 Q 0 -606 29 -599" stroke={C.plumBand} strokeWidth={9} fill="none" strokeLinecap="round" />
-            <path d="M 0 -590 L 0 -398" stroke={p.s} strokeWidth={1.8} opacity={0.5} />
-            <path d="M -70 -584 Q -50 -560 -54 -530 M 70 -584 Q 50 -560 54 -530" stroke={p.s} strokeWidth={1.8} fill="none" opacity={0.4} />
-          </>
-        ) : (
-          <>
-            {/* bluz V */}
-            <Surf id={`${u}blouse`} d={`M -25 -597 C -19 -572 ${FC - 8} -540 ${FC} -516 C ${FC + 8} -540 19 -572 25 -597 Q ${xc} -590 -25 -597 Z`} fill={cr.b}>
-              <path d="M -30 -600 L -10 -600 C -12 -570 -6 -540 4 -510 L -30 -510 Z" fill={cr.s} />
-            </Surf>
-            {/* alt açıklık: bluz + etek */}
-            <Surf id={`${u}gap`} d={`M ${FC} -484 C ${FC - 4} -452 ${FC - 10} -412 ${FC - 15} -380 L ${FC + 19} -380 C ${FC + 13} -412 ${FC + 4} -452 ${FC} -484 Z`} fill={C.skirt}>
-              <path d={`M ${FC - 30} -490 L ${FC + 30} -490 L ${FC + 30} -458 L ${FC - 30} -458 Z`} fill={cr.b} />
-              <path d={`M ${FC - 30} -460 L ${FC + 30} -460 L ${FC + 30} -455 L ${FC - 30} -455 Z`} fill={C.skirtT.s} />
-            </Surf>
-            {/* pat (kenar bandı) */}
-            <path
-              d={`M -25 -597 C -19 -572 ${FC - 8} -540 ${FC} -516 L ${FC} -484 C ${FC - 4} -452 ${FC - 10} -412 ${FC - 15} -380`}
-              stroke={C.plumBand}
-              strokeWidth={6}
-              fill="none"
-            />
-            <path d={`M 25 -597 C 19 -572 ${FC + 8} -540 ${FC} -516 M ${FC} -484 C ${FC + 4} -452 ${FC + 13} -412 ${FC + 19} -380`} stroke={C.plumBand} strokeWidth={6} fill="none" />
-            <path d={`M ${FC + 3} -516 L ${FC + 3} -484`} stroke={p.t} strokeWidth={1.5} opacity={0.7} />
-            {/* düğmeler */}
-            {[-507, -491].map((y) => (
-              <g key={y}>
-                <circle cx={FC} cy={y} r={4.6} fill={shade(C.plum, 0.42)} />
-                <circle cx={FC + 1.4} cy={y - 1.4} r={1.6} fill={p.t} />
-              </g>
-            ))}
-            {/* cep + mendil */}
-            <path d="M -73 -441 Q -71 -453 -63 -450 Q -57 -458 -50 -447 L -50 -440 Z" fill="#F7F3EE" />
-            <path d="M -63 -450 Q -60 -446 -58 -441" stroke="#DCD5CC" strokeWidth={1.3} fill="none" />
-            <path d="M -79 -441 L -42 -443 L -42 -413 Q -42 -403 -52 -403 L -70 -402 Q -79 -402 -79 -411 Z" fill={p.b} />
-            <path d="M -79 -441 L -42 -443 L -42 -436 L -79 -434 Z" fill={C.plumBand} />
-            <path d="M -79 -430 L -79 -411 Q -79 -402 -70 -402" stroke={p.s} strokeWidth={2} fill="none" />
-            {/* yaka (bluz) */}
-            <path d={`M ${xc - 1} -597 C ${xc - 9} -601 ${xc - 24} -604 ${xc - 31} -598 C ${xc - 35} -590 ${xc - 27} -579 ${xc - 15} -578 C ${xc - 7} -578 ${xc - 2} -587 ${xc - 1} -597 Z`} fill={cr.s} />
-            <path d={`M ${xc + 1} -597 C ${xc + 9} -601 ${xc + 24} -604 ${xc + 31} -598 C ${xc + 35} -590 ${xc + 27} -579 ${xc + 15} -578 C ${xc + 7} -578 ${xc + 2} -587 ${xc + 1} -597 Z`} fill={cr.t} />
-            <path d={`M ${xc - 31} -596 C ${xc - 33} -588 ${xc - 26} -580 ${xc - 15} -579`} stroke={shade(C.cream, 0.3)} strokeWidth={1.6} fill="none" opacity={0.7} />
-            <ellipse cx={xc - 3} cy={-596} rx={30} ry={7} fill="#3a1f3a" opacity={0.14} />
-          </>
-        )}
-      </Surf>
-    </g>
-  );
-};
-
-/** Gözlük zinciri: önden kulaktan omuza; arkadan ense üzerinden U. */
-const Chain: React.FC<{back?: boolean; t: number}> = ({back, t}) => {
-  const beads = {stroke: C.gold, strokeWidth: 2.8, strokeDasharray: '0.1 5', strokeLinecap: 'round' as const, fill: 'none'};
-  const thin = {stroke: C.goldT.s, strokeWidth: 1, fill: 'none', opacity: 0.9};
-  if (back) {
-    const d = `M -73 ${HEAD_Y + 10} C -70 -620 -36 -574 0 -568 C 36 -574 70 -620 73 ${HEAD_Y + 10}`;
-    return (
-      <g>
-        <path d={d} {...thin} />
-        <path d={d} {...beads} />
-      </g>
-    );
-  }
-  const ex = (s: number) => s * 62 - (s * t > 0 ? 9 * t * s : 0);
-  return (
-    <g>
-      {[-1, 1].map((s) => {
-        const x = ex(s);
-        const d = `M ${x + s * 3} ${HEAD_Y + 6} C ${x + s * 8} ${HEAD_Y + 56} ${s * 50} -604 ${s * 31} -596`;
+      {legs.map((g, i) => {
+        const hy = (sit ? -176 : back ? -143 - 21 * Math.pow(g.cx / 116, 2) : hemY(g.cx)) - g.dy;
         return (
-          <g key={s}>
-            <path d={d} {...thin} />
-            <path d={d} {...beads} />
+          <g key={i} transform={g.dy ? `translate(0 ${g.dy})` : undefined}>
+            <Surf
+              id={`${u}leg${i}`}
+              d={legPath(g.cx, g.o, g.w, top)}
+              fill={l.b}
+              mx={g.cx}
+              sh={
+                <>
+                  <path d={`M ${g.cx - 36} ${top - 6} L ${g.cx - 7} ${top - 6} C ${g.cx - 12} -140 ${g.cx - 12} -80 ${g.cx - 5} -20 L ${g.cx - 36} -20 Z`} fill={l.s} />
+                  <path d={`M ${g.cx + 10} ${hy + 14} C ${g.cx + 14} -110 ${g.cx + 14} -90 ${g.cx + 8} -60`} stroke={l.t} strokeWidth={4} fill="none" opacity={0.8} />
+                </>
+              }
+            >
+              {/* etek ucunun düşen gölgesi */}
+              <path d={`M ${g.cx - 34} ${hy - 6} L ${g.cx + 34} ${hy - 6} L ${g.cx + 34} ${hy + 12} Q ${g.cx} ${hy + 19} ${g.cx - 34} ${hy + 12} Z`} fill={l.s} opacity={0.9} />
+              {back && <path d={`M ${g.cx - 8} -96 Q ${g.cx} -92 ${g.cx + 8} -96`} stroke={l.s} strokeWidth={1.6} fill="none" opacity={0.7} />}
+            </Surf>
+            {back ? (
+              <Surf id={`${u}sh${i}`} d={shoeBackPath(g.cx)} fill={C.shoe} mx={g.cx} sh={<path d={`M ${g.cx - 30} -40 L ${g.cx - 4} -40 C ${g.cx - 8} -24 ${g.cx - 8} -10 ${g.cx - 6} 4 L ${g.cx - 30} 4 Z`} fill={C.shoeT.s} />}>
+                <path d={`M ${g.cx - 18} -5 L ${g.cx + 18} -5 L ${g.cx + 18} 4 L ${g.cx - 18} 4 Z`} fill={C.sole} />
+                <path d={`M ${g.cx - 9} -24 Q ${g.cx} -20 ${g.cx + 9} -24`} stroke={C.shoeT.t} strokeWidth={2} fill="none" />
+              </Surf>
+            ) : (
+              <g>
+                <Surf
+                  id={`${u}sh${i}`}
+                  d={shoePath(g.cx)}
+                  fill={C.shoe}
+                  mx={g.cx + 3}
+                  sh={
+                    <>
+                      <path d={`M ${g.cx - 34} -40 L ${g.cx - 8} -40 C ${g.cx - 14} -26 ${g.cx - 14} -10 ${g.cx - 10} 4 L ${g.cx - 34} 4 Z`} fill={C.shoeT.s} />
+                      <ellipse cx={g.cx + 16} cy={-14} rx={8} ry={4.5} fill={C.shoeT.t} opacity={0.9} />
+                    </>
+                  }
+                >
+                  <path d={`M ${g.cx - 28} -2.5 L ${g.cx + 34} -2.5 L ${g.cx + 34} 4 L ${g.cx - 28} 4 Z`} fill={C.sole} />
+                  <path d={`M ${g.cx - 13} -30 Q ${g.cx} -16 ${g.cx + 12} -30 Z`} fill={l.s} />
+                </Surf>
+                <path d={`M ${g.cx - 11} -22 Q ${g.cx + 1} -17 ${g.cx + 13} -22`} stroke={C.plumBand} strokeWidth={3} fill="none" strokeLinecap="round" />
+              </g>
+            )}
           </g>
         );
       })}
@@ -893,15 +1016,228 @@ const Chain: React.FC<{back?: boolean; t: number}> = ({back, t}) => {
   );
 };
 
+const Skirt: React.FC<{u: string; back?: boolean}> = ({u, back}) => {
+  const k = C.skirtT;
+  const kr = back ? 1 : KR;
+  const kn = back ? 1 : KN;
+  const sq = (d: string) => squash(d, kr, kn);
+  const notch = (x: number, s: number) => {
+    const y = -143 - 21 * Math.pow(x / 116, 2);
+    return sq(`M ${x - 6} ${y - 1} L ${x + s * 1} ${y - 16} L ${x + 5} ${y} Z`);
+  };
+  return (
+    <g transform={back ? undefined : `translate(${SKIRT_DX} 0)`}>
+      <Surf
+        id={`${u}sk`}
+        d={sq(SKIRT)}
+        fill={`url(#${u}gk)`}
+        sh={
+          <>
+            <path d="M -140 -470 L -68 -470 C -74 -380 -80 -270 -74 -110 L -140 -110 Z" fill={k.s} />
+            <path d="M 70 -380 C 82 -310 92 -240 98 -164" stroke={k.t} strokeWidth={5} fill="none" opacity={0.6} />
+          </>
+        }
+      >
+        {/* hırka eteğinin düşen gölgesi */}
+        <path d="M -140 -386 L 140 -386 L 140 -368 Q 0 -360 -140 -368 Z" fill={k.s} opacity={0.85} />
+        <path d="M -30 -350 C -32 -290 -38 -220 -42 -152" stroke={k.s} strokeWidth={3} fill="none" opacity={0.6} />
+        <path d="M 34 -330 C 38 -270 44 -210 48 -152" stroke={k.s} strokeWidth={3} fill="none" opacity={0.5} />
+        <path d={sq(HEM)} stroke={k.s} strokeWidth={3} fill="none" opacity={0.6} />
+        <path d={notch(-44, -1)} fill={k.s} opacity={0.8} />
+        <path d={notch(40, 1)} fill={k.s} opacity={0.7} />
+        <path d={notch(-90, -1)} fill={k.s} opacity={0.6} />
+        {back && (
+          <>
+            <path d="M 0 -310 L 0 -244" stroke={k.s} strokeWidth={1.6} />
+            <path d="M 0 -244 L 8 -143 L -8 -143 Z" fill={k.s} opacity={0.75} />
+          </>
+        )}
+      </Surf>
+    </g>
+  );
+};
+
+const SkirtSit: React.FC<{u: string}> = ({u}) => {
+  const k = C.skirtT;
+  return (
+    <Surf
+      id={`${u}sks`}
+      d={squash(SKIRT_SIT, KR, KN)}
+      fill={`url(#${u}gk)`}
+      sh={
+        <>
+          <path d="M -130 -330 L -76 -330 C -86 -290 -96 -240 -90 -170 L -130 -170 Z" fill={k.s} />
+          <path d="M 32 -214 Q 60 -228 88 -214" stroke={k.t} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.8} />
+        </>
+      }
+    >
+      <path d="M -130 -322 L 130 -322 L 130 -306 Q 0 -300 -130 -306 Z" fill={k.s} opacity={0.8} />
+      <path d={`M ${FC - 8} -268 C ${FC - 12} -230 ${FC - 14} -200 ${FC - 10} -170 L ${FC - 2} -170 C ${FC} -200 ${FC - 2} -230 ${FC - 8} -268 Z`} fill={k.s} opacity={0.85} />
+      <path d="M -76 -214 Q -50 -226 -24 -214" stroke={k.t} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.6} />
+      <path d={squash('M -98 -182 C -70 -176 -50 -180 -36 -178 Q 0 -174 40 -178 C 54 -180 74 -176 100 -182', KR, KN)} stroke={k.s} strokeWidth={3} fill="none" opacity={0.6} />
+    </Surf>
+  );
+};
+
+const CK = {kr: 0.88, kn: 1, dx: 4}; // sandalye 3/4 eğrilmesi
+const cx3 = (x: number) => (x > 0 ? x * CK.kr : x * CK.kn) + CK.dx;
+const Chair: React.FC<{u: string; part: 'back' | 'seat' | 'front'}> = ({u, part}) => {
+  const w = C.woodT;
+  const sq = (d: string) => squash(d, CK.kr, CK.kn);
+  if (part === 'back') {
+    return (
+      <g transform={`translate(${CK.dx} 0)`}>
+        {[-96, 96].map((x0) => {
+          const x = x0 > 0 ? x0 * CK.kr : x0;
+          const far = x0 > 0;
+          return (
+            <g key={x0}>
+              <path d={`M ${x - 8} -452 Q ${x} -462 ${x + 8} -452 L ${x + 7} -18 L ${x - 7} -18 Z`} fill={far ? shade(C.wood, 0.3) : w.s} />
+              {!far && <path d={`M ${x + 1} -456 Q ${x + 5} -456 ${x + 8} -452 L ${x + 7} -18 L ${x + 1} -18 Z`} fill={shade(C.wood, 0.08)} />}
+            </g>
+          );
+        })}
+        <Surf id={`${u}crail`} d={sq('M -110 -440 Q 0 -458 110 -440 L 110 -414 Q 0 -430 -110 -414 Z')} fill={w.b} sh={<path d="M -120 -460 L -44 -460 L -44 -400 L -120 -400 Z" fill={w.s} />}>
+          <path d="M -60 -449 Q 0 -456 96 -441" stroke={w.t} strokeWidth={3} fill="none" />
+        </Surf>
+        <path d={sq('M -100 -360 Q 0 -372 100 -360 L 100 -348 Q 0 -360 -100 -348 Z')} fill={w.s} />
+      </g>
+    );
+  }
+  if (part === 'seat') {
+    return (
+      <g transform={`translate(${CK.dx} 0)`}>
+        <Surf
+          id={`${u}cseat`}
+          d={sq('M -122 -246 Q -122 -256 -110 -258 L 110 -258 Q 122 -256 122 -246 L 120 -216 Q 119 -208 110 -208 L -110 -208 Q -119 -208 -120 -216 Z')}
+          fill={w.b}
+          sh={<path d="M -130 -262 L -80 -262 L -86 -200 L -130 -200 Z" fill={w.s} />}
+        >
+          <path d="M -130 -262 L 130 -262 L 130 -240 L -130 -240 Z" fill={w.t} />
+        </Surf>
+        <Surf id={`${u}ccush`} d={sq('M -112 -262 Q -116 -278 -100 -282 L 100 -282 Q 116 -278 112 -262 Q 110 -248 96 -247 L -96 -247 Q -110 -248 -112 -262 Z')} fill={C.cushion}>
+          <path d="M -130 -256 L 130 -256 L 130 -240 L -130 -240 Z" fill={C.cushionT.s} />
+        </Surf>
+      </g>
+    );
+  }
+  return (
+    <g>
+      <path d={`M ${cx3(-106)} -76 L ${cx3(106)} -76 L ${cx3(106)} -64 L ${cx3(-106)} -64 Z`} fill={w.s} />
+      <path d={`M ${cx3(-106)} -76 L ${cx3(106)} -76 L ${cx3(106)} -72 L ${cx3(-106)} -72 Z`} fill={w.b} />
+      {[-106, 106].map((x0) => {
+        const x = cx3(x0);
+        return (
+          <g key={x0}>
+            <path d={`M ${x - 9.5} -212 L ${x + 9.5} -212 L ${x + 7.5} 0 L ${x - 7.5} 0 Z`} fill={w.b} />
+            <path d={`M ${x - 9.5} -212 L ${x - 1.5} -212 L ${x - 1.5} 0 L ${x - 7.5} 0 Z`} fill={w.s} />
+            <path d={`M ${x + 4} -206 L ${x + 3.5} -6`} stroke={w.t} strokeWidth={2.4} />
+            <path d={`M ${x - 7.5} -6 L ${x + 7.5} -6 L ${x + 7.5} 0 L ${x - 7.5} 0 Z`} fill={shade(C.wood, 0.35)} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+const NeckAndTorso: React.FC<{u: string; back?: boolean; br: number; nx: number}> = ({u, back, br, nx}) => {
+  const p = C.plumT;
+  const sk = C.skinT;
+  const cr = C.creamT;
+  const xc = back ? 0 : 6;
+  const sq = (d: string) => (back ? d : squash(d, KR, KN));
+  return (
+    <g>
+      {/* arka yaka bandı */}
+      {!back && <path d={`M ${xc - 29} -598 Q ${xc} -610 ${xc + 27} -598 L ${xc + 25} -593 Q ${xc} -603 ${xc - 27} -593 Z`} fill={C.plumBand} />}
+      <Surf id={`${u}neck`} d={neckPath(nx, back ? -672 : -646, back ? 21 : 17)} fill={sk.b} mx={nx} sh={<path d={`M ${nx - 30} -670 L ${nx - 8} -670 C ${nx - 10} -640 ${nx - 10} -610 ${nx - 6} -590 L ${nx - 30} -590 Z`} fill={sk.s} />}>
+        {/* çene gölgesi boyunda */}
+        {!back && <ellipse cx={nx + 2} cy={-606} rx={22} ry={9} fill={sk.s} opacity={0.9} />}
+        {back && <path d={`M ${nx - 20} -652 Q ${nx} -644 ${nx + 20} -652 L ${nx + 20} -660 L ${nx - 20} -660 Z`} fill={sk.s} opacity={0.7} />}
+      </Surf>
+      <g transform={`translate(0 ${WAIST_Y}) scale(1 ${(1 + 0.0035 * br).toFixed(5)}) translate(0 ${-WAIST_Y})`}>
+        <Surf
+          id={`${u}torso`}
+          d={sq(TORSO)}
+          fill={`url(#${u}gp)`}
+          sh={
+            <>
+              <path d="M -130 -610 L -70 -610 C -84 -560 -86 -470 -76 -370 L -130 -370 Z" fill={p.s} />
+              <path d="M 40 -595 C 60 -592 74 -585 82 -571 C 68 -575 54 -580 40 -584 Z" fill={p.t} />
+            </>
+          }
+        >
+          <path d="M -130 -398 C -40 -392 40 -392 130 -398 L 130 -370 L -130 -370 Z" fill={C.plumBand} />
+          {[-90, -70, -50, -30, -10, 10, 30, 50, 70, 90].map((x) => (
+            <path key={x} d={`M ${x} -393 L ${x} -381`} stroke={shade(C.plumBand, 0.15)} strokeWidth={1.5} opacity={0.6} />
+          ))}
+          {back ? (
+            <>
+              <path d="M -29 -599 Q 0 -606 29 -599" stroke={C.plumBand} strokeWidth={9} fill="none" strokeLinecap="round" />
+              <path d="M 0 -590 L 0 -398" stroke={p.s} strokeWidth={1.8} opacity={0.45} />
+              {/* kürek kemiği kıvrımları */}
+              <path d="M -52 -548 Q -32 -532 -14 -542 M 52 -548 Q 32 -532 14 -542" stroke={p.s} strokeWidth={2.2} fill="none" opacity={0.5} />
+              <path d="M -70 -584 Q -52 -562 -56 -532 M 70 -584 Q 52 -562 56 -532" stroke={p.s} strokeWidth={1.8} fill="none" opacity={0.35} />
+            </>
+          ) : (
+            <>
+              {/* göğüs kıvrımları */}
+              <path d="M -66 -500 Q -44 -486 -24 -492" stroke={p.s} strokeWidth={2.5} fill="none" opacity={0.55} />
+              <path d="M 38 -494 Q 54 -488 70 -497" stroke={p.s} strokeWidth={2.2} fill="none" opacity={0.35} />
+              {/* bluz V */}
+              <Surf id={`${u}blouse`} d={`M ${xc - 26} -597 C ${xc - 20} -572 ${FC - 8} -540 ${FC} -516 C ${FC + 5} -540 ${xc + 17} -572 ${xc + 21} -597 Q ${xc} -590 ${xc - 26} -597 Z`} fill={cr.b} mx={xc}>
+                <path d={`M ${xc - 32} -600 L ${xc - 12} -600 C ${xc - 14} -570 ${xc - 6} -540 ${FC + 2} -510 L ${xc - 32} -510 Z`} fill={cr.s} />
+              </Surf>
+              {/* alt açıklık: bluz + etek */}
+              <Surf id={`${u}gap`} d={`M ${FC} -484 C ${FC - 4} -452 ${FC - 10} -412 ${FC - 15} -380 L ${FC + 17} -380 C ${FC + 11} -412 ${FC + 4} -452 ${FC} -484 Z`} fill={C.skirt}>
+                <path d={`M ${FC - 30} -490 L ${FC + 30} -490 L ${FC + 30} -458 L ${FC - 30} -458 Z`} fill={cr.b} />
+                <path d={`M ${FC - 30} -460 L ${FC + 30} -460 L ${FC + 30} -455 L ${FC - 30} -455 Z`} fill={C.skirtT.s} />
+              </Surf>
+              {/* pat */}
+              <path d={`M ${xc - 26} -597 C ${xc - 20} -572 ${FC - 8} -540 ${FC} -516 L ${FC} -484 C ${FC - 4} -452 ${FC - 10} -412 ${FC - 15} -380`} stroke={C.plumBand} strokeWidth={6} fill="none" />
+              <path d={`M ${xc + 21} -597 C ${xc + 17} -572 ${FC + 5} -540 ${FC} -516 M ${FC} -484 C ${FC + 4} -452 ${FC + 11} -412 ${FC + 17} -380`} stroke={C.plumBand} strokeWidth={6} fill="none" />
+              <path d={`M ${FC + 3} -516 L ${FC + 3} -484`} stroke={p.t} strokeWidth={1.5} opacity={0.7} />
+              {/* düğmeler */}
+              {[-507, -491].map((y) => (
+                <g key={y}>
+                  <circle cx={FC} cy={y} r={4.6} fill={shade(C.plum, 0.42)} />
+                  <circle cx={FC + 1.4} cy={y - 1.4} r={1.6} fill={p.t} />
+                </g>
+              ))}
+              {/* cep + katlanmış mendil (iki sivri uç) */}
+              <path d="M -78 -443 L -71 -456 L -64 -446 L -57 -459 L -48 -444 Z" fill="#F7F3EE" />
+              <path d="M -64 -446 L -61 -443 M -71 -456 L -69 -444" stroke="#DCD5CC" strokeWidth={1.2} fill="none" />
+              <path d="M -82 -443 L -44 -445 L -44 -415 Q -44 -405 -54 -405 L -73 -404 Q -82 -404 -82 -413 Z" fill={p.b} />
+              <path d="M -82 -443 L -44 -445 L -44 -438 L -82 -436 Z" fill={C.plumBand} />
+              <path d="M -82 -432 L -82 -413 Q -82 -404 -73 -404" stroke={p.s} strokeWidth={2} fill="none" />
+              {/* yuvarlak bluz yakası */}
+              <path d={`M ${xc - 1} -597 C ${xc - 9} -601 ${xc - 26} -604 ${xc - 33} -598 C ${xc - 37} -590 ${xc - 29} -579 ${xc - 16} -578 C ${xc - 8} -578 ${xc - 2} -587 ${xc - 1} -597 Z`} fill={cr.b} />
+              <path d={`M ${xc - 33} -596 C ${xc - 35} -588 ${xc - 27} -580 ${xc - 16} -579 C ${xc - 26} -583 ${xc - 31} -589 ${xc - 33} -596 Z`} fill={cr.s} />
+              <path d={`M ${xc + 1} -597 C ${xc + 8} -601 ${xc + 22} -603 ${xc + 28} -598 C ${xc + 31} -590 ${xc + 24} -580 ${xc + 13} -579 C ${xc + 6} -579 ${xc + 2} -587 ${xc + 1} -597 Z`} fill={cr.b} />
+              <path d={`M ${xc + 28} -596 C ${xc + 29} -589 ${xc + 23} -581 ${xc + 13} -580 C ${xc + 21} -583 ${xc + 26} -589 ${xc + 28} -596 Z`} fill={cr.s} />
+              <path d={`M ${xc + 6} -600 C ${xc + 14} -602 ${xc + 22} -601 ${xc + 26} -598`} stroke={cr.t} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+            </>
+          )}
+        </Surf>
+      </g>
+    </g>
+  );
+};
+
 // ---------------------------------------------------------------- ana bileşen
-type Layout = {mag: number; upperDy: number; turn: number; bustShift: number};
-const layoutOf = (p: CharacterProps): Layout => {
-  const turn = p.pose === 'stand-back' ? 0 : clamp(T0 + (p.headTurn ?? 0) * 0.5, -0.6, 0.6);
+const layoutOf = (p: NerminProps): Layout => {
+  const back = p.pose === 'stand-back';
+  const ht = clamp(p.headTurn ?? 0, -1, 1);
+  const turn = back ? 0 : clamp(T0 + ht * (ht > 0 ? 0.25 : 0.9), -0.7, 0.7);
+  const arms = p.arms ?? 'rest';
   return {
     mag: p.pose === 'bust' ? BUST_MAG : 1,
     upperDy: p.pose === 'sit' ? SIT_DY : 0,
     turn,
     bustShift: p.pose === 'bust' ? -BUST_CUT : 0,
+    lean: !back && arms === 'point' ? 2 : 0,
+    dip: !back && arms === 'hands-mouth' ? 4 : 0,
+    back,
   };
 };
 
@@ -918,114 +1254,174 @@ export const Nermin: React.FC<NerminProps> = (p) => {
   const seed = p.seed ?? 0;
   const arms = p.arms ?? 'rest';
   const expr = p.expr ?? 'neutral';
-  const f = p.exprFrom ? mixFace(FACES[p.exprFrom], FACES[expr], clamp(p.exprMix ?? 1, 0, 1)) : FACES[expr];
+  const mixT = p.exprFrom ? clamp(p.exprMix ?? 1, 0, 1) : 1;
+  const fA = p.exprFrom ? FACES[p.exprFrom] : FACES[expr];
+  const fB = FACES[expr];
+  let f = mixT < 1 ? mixFace(fA, fB, mixT) : fB;
+  if (arms === 'prop') f = {...f, ba: f.ba - 3};
   const bl = blink(frame, seed);
   const br = breathe(frame, seed);
   const look = {x: clamp((p.lookX ?? 0) + f.lx, -1, 1), y: clamp((p.lookY ?? 0) + f.ly, -1, 1)};
-  const tilt = (p.headTilt ?? 0) + seeded(frame, seed, 0.55) * 0.9;
-  const [aL, aR] = armGeo(arms, pose, frame, L.turn);
+  const tilt = (p.headTilt ?? 0) + L.dip + seeded(frame, seed, 0.55) * 0.9;
+  const [aL, aR] = armGeo(arms, p, frame, L, tilt, br);
   const rim = {...DEFAULT_RIM, ...(p.rim ?? {})};
   const lightRight = (rim.side === 'right') !== !!p.flip;
+  const ls = lightRight ? 1 : -1;
   // Kenar ışığı ekranda ~3 px kalsın (yakın planda kalın hale olmasın)
   const rw = clamp(3.2 / k, 0.9, 6);
   const shadowOn = p.shadow ?? !bust;
-  const armsBehind = back && (arms === 'hands-mouth' || arms === 'prop');
-  const farBehind = !back && !sit && (arms === 'rest' || arms === 'point' || arms === 'wave' || arms === 'explain');
-  const neckY = HEAD_Y + 70;
+  const fg = faceGeo(L.turn);
 
-  const head = back ? (
-    <HeadBack u={u} />
-  ) : (
-    <HeadFront u={u} t={L.turn} f={f} look={look} bl={bl} mouth={p.mouth} />
-  );
+  // ağız katmanları (ifade geçişinde iki ağız opaklıkla karışır)
+  const mouthOf = (fp: FaceP): MouthKind => (p.mouth && p.mouth !== 'X' ? p.mouth : fp.mouth);
+  const mA = mouthOf(fA);
+  const mB = mouthOf(fB);
+  const mouths: MouthLayer[] = mixT < 1 && mA !== mB ? [{kind: mA, op: 1 - mixT}, {kind: mB, op: mixT}] : [{kind: mB, op: 1}];
+
+  const head = back ? <HeadBack u={u} /> : <HeadFront u={u} t={L.turn} f={f} look={look} bl={bl} mouths={mouths} lift={arms === 'prop'} />;
+
+  // kol çizim sırası
+  const behind: (ArmGeo & {fore?: boolean})[] = [];
+  const front: (ArmGeo & {fore?: boolean})[] = [];
+  if (back) front.push(aL, aR);
+  else if (sit) {
+    if (arms === 'point' || arms === 'wave' || arms === 'explain') behind.push(aR);
+    else front.push(aR);
+    front.push(aL);
+  } else if (arms === 'hands-mouth') front.push(aR, aL);
+  else if (arms === 'clasp') {
+    behind.push(aR);
+    front.push({...aR, fore: true}, aL);
+  } else {
+    behind.push(aR);
+    front.push(aL);
+  }
+  const armEl = (g: ArmGeo & {fore?: boolean}) =>
+    g.fore ? <ForeArm key={`f${g.s}`} g={g} id={`${u}af`} /> : <Arm key={g.s} g={g} id={`${u}a${g.s > 0 ? 'r' : 'l'}`} back={back} />;
+
+  // zincirin gövde parçası (baş dönüşüyle eşlenir)
+  const chainBody = () => {
+    if (back) {
+      const a = headToBody({x: -74, y: 9}, L, tilt, br);
+      const b = headToBody({x: 74, y: 9}, L, tilt, br);
+      return <ChainPath d={`M ${P(a)} C ${P({x: a.x - 2, y: a.y + 54})} -38 -582 0 -575 C 38 -582 ${P({x: b.x + 2, y: b.y + 54})} ${P(b)}`} />;
+    }
+    const lift = arms === 'prop';
+    return (
+      <g>
+        {[-1, 1].map((s) => {
+          let en = chainHead(fg, s).en;
+          if (lift) en = rotP({x: en.x, y: en.y}, 3, {x: fg.shift, y: -8});
+          if (lift) en = {x: en.x, y: en.y - 3};
+          const a = headToBody(en, L, tilt, br);
+          const endX = 6 + s * 27 * (s > 0 ? 0.92 : 1);
+          const d = `M ${P(a)} C ${P({x: a.x + s * 4, y: a.y + 22})} ${P({x: endX + s * 18, y: -604})} ${P({x: endX, y: -598})}`;
+          return <ChainPath key={s} d={d} />;
+        })}
+      </g>
+    );
+  };
 
   const upper = (
-    <g transform={`translate(0 ${L.upperDy - br * 1.3})`}>
-      {armsBehind && (
-        <>
-          <Arm g={aL} back />
-          <Arm g={aR} back />
-        </>
-      )}
-      {farBehind && <Arm g={aR} />}
-      <NeckAndTorso u={u} back={back} />
-      {!back && <Chain t={L.turn} />}
-      <g transform={`translate(${back ? 0 : L.turn * 8} ${HEAD_Y - br * 0.5}) rotate(${tilt} 0 70)`}>{head}</g>
-      {back && <Chain back t={0} />}
-      {!armsBehind && (
-        <>
-          <Arm g={aL} back={back} />
-          {!farBehind && <Arm g={aR} back={back} />}
-        </>
-      )}
+    <g transform={`translate(0 ${r2(L.upperDy - br * 0.6)})${L.lean ? ` rotate(${L.lean} 0 ${WAIST_Y})` : ''}`}>
+      {behind.map(armEl)}
+      <NeckAndTorso u={u} back={back} br={br} nx={back ? 0 : L.turn * 8} />
+      {!back && chainBody()}
+      <g transform={`translate(${back ? 0 : r2(L.turn * 8)} ${r2(HEAD_Y - br * 0.5)}) rotate(${r2(tilt)} 0 70)`}>{head}</g>
+      {back && chainBody()}
+      {front.map(armEl)}
     </g>
   );
-  void neckY;
 
   return (
-    <g transform={`translate(${p.x} ${p.y}) scale(${fx * k} ${k})`}>
-      <defs>
-        <Grad id={`${u}gs`} c={C.skin} />
-        <Grad id={`${u}gh`} c={C.hair} />
-        <Grad id={`${u}gp`} c={C.plum} />
-        <Grad id={`${u}gk`} c={C.skirt} />
-        <filter id={`${u}rim`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
-          <feOffset in="SourceAlpha" dx={lightRight ? -rw : rw} dy={rw * 0.8} result="off" />
-          <feComposite in="SourceAlpha" in2="off" operator="out" result="edge" />
-          <feGaussianBlur in="edge" stdDeviation={rw * 0.22} result="edgeB" />
-          <feFlood floodColor={rim.color ?? DEFAULT_RIM.color} floodOpacity={0.92} />
-          <feComposite in2="edgeB" operator="in" result="rimC" />
-          <feComposite in="rimC" in2="SourceAlpha" operator="in" result="rimIn" />
-          <feMerge>
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="rimIn" />
-          </feMerge>
-        </filter>
-        {bust && (
-          <clipPath id={`${u}bust`}>
-            <rect x={-500} y={-1000} width={1000} height={1000 + BUST_CUT} />
-          </clipPath>
-        )}
-      </defs>
-      {shadowOn && <ellipse cx={0} cy={2} rx={sit ? 150 : 118} ry={sit ? 16 : 14} fill="#000" opacity={0.24} />}
-      <g transform={bust ? `translate(0 ${L.bustShift})` : undefined}>
-        <g clipPath={bust ? `url(#${u}bust)` : undefined}>
-          <g filter={`url(#${u}rim)`}>
-            {sit && <Chair u={u} part="back" />}
-            {sit && <Chair u={u} part="seat" />}
-            {!bust && <Legs u={u} back={back} sit={sit} />}
-            {sit && <Chair u={u} part="front" />}
-            {!bust && !sit && <Skirt u={u} back={back} />}
-            {sit && <SkirtSit u={u} />}
-            {upper}
+    <LightCtx.Provider value={ls}>
+      <g transform={`translate(${p.x} ${p.y}) scale(${fx * k} ${k})`}>
+        <defs>
+          <Grad id={`${u}gs`} c={C.skin} ls={ls} />
+          <Grad id={`${u}gh`} c={C.hair} ls={ls} />
+          <Grad id={`${u}gp`} c={C.plum} ls={ls} />
+          <Grad id={`${u}gk`} c={C.skirt} ls={ls} />
+          <radialGradient id={`${u}bl`} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor={C.blush} stopOpacity={0.9} />
+            <stop offset="0.6" stopColor={C.blush} stopOpacity={0.55} />
+            <stop offset="1" stopColor={C.blush} stopOpacity={0} />
+          </radialGradient>
+          <filter id={`${u}rim`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+            <feOffset in="SourceAlpha" dx={lightRight ? -rw : rw} dy={rw * 0.8} result="off" />
+            <feComposite in="SourceAlpha" in2="off" operator="out" result="edge" />
+            <feGaussianBlur in="edge" stdDeviation={rw * 0.35} result="edgeB" />
+            <feFlood floodColor={rim.color ?? DEFAULT_RIM.color} floodOpacity={0.95} />
+            <feComposite in2="edgeB" operator="in" result="rimC" />
+            {/* dikey sönüm: üstte (baş/omuz) güçlü, ayakkabıda ~%50 — nokta ışıkla yatay düzlem aydınlatması */}
+            <feDiffuseLighting in="SourceAlpha" surfaceScale={0} diffuseConstant={1} lightingColor="#fff" result="vlit">
+              <fePointLight x={lightRight ? 200 : -200} y={-1000} z={700} />
+            </feDiffuseLighting>
+            <feColorMatrix in="vlit" type="luminanceToAlpha" result="vgrad" />
+            <feComposite in="rimC" in2="vgrad" operator="in" result="rimV" />
+            <feComposite in="rimV" in2="SourceAlpha" operator="in" result="rimIn" />
+            <feMerge>
+              <feMergeNode in="SourceGraphic" />
+              <feMergeNode in="rimIn" />
+            </feMerge>
+          </filter>
+          {bust && (
+            <clipPath id={`${u}bust`}>
+              <rect x={-500} y={-1000} width={1000} height={1000 + BUST_CUT} />
+            </clipPath>
+          )}
+        </defs>
+        {shadowOn && <ellipse cx={sit ? 4 : back ? 0 : 6} cy={2} rx={sit ? 150 : 120} ry={sit ? 16 : 14} fill="#000" opacity={0.24} />}
+        <g transform={bust ? `translate(0 ${L.bustShift})` : undefined}>
+          <g clipPath={bust ? `url(#${u}bust)` : undefined}>
+            <g filter={`url(#${u}rim)`}>
+              {sit && <Chair u={u} part="back" />}
+              {sit && <Chair u={u} part="seat" />}
+              {sit && <Chair u={u} part="front" />}
+              {!bust && <Legs u={u} back={back} sit={sit} />}
+              {!bust && !sit && <Skirt u={u} back={back} />}
+              {sit && <SkirtSit u={u} />}
+              {upper}
+            </g>
           </g>
         </g>
       </g>
-    </g>
+    </LightCtx.Provider>
   );
 };
 
 // ---------------------------------------------------------------- çapa noktaları
-const toScene = (p: CharacterProps, L: Layout, v: V): Point => {
+/** Üst gövde yereli -> sahne */
+const toScene = (p: NerminProps, L: Layout, v: V): Point => {
   const k = (p.scale ?? 1) * L.mag;
   const fx = p.flip ? -1 : 1;
-  return {x: p.x + fx * k * v.x, y: p.y + k * (v.y + L.upperDy + L.bustShift)};
+  const w = L.lean ? rotP(v, L.lean, {x: 0, y: WAIST_Y}) : v;
+  return {x: p.x + fx * k * w.x, y: p.y + k * (w.y + L.upperDy + L.bustShift)};
 };
 
-export const nerminAnchors: Anchors = {
+/** El merkezleri, belirli bir karede (el sallama gibi hareketli kollar için). left/right = ekran solu/sağı. */
+export const nerminHandsAt = (p: NerminProps, frame: number): {left: Point; right: Point} => {
+  const L = layoutOf(p);
+  const tilt = (p.headTilt ?? 0) + L.dip + seeded(frame, p.seed ?? 0, 0.55) * 0.9;
+  const br = breathe(frame, p.seed ?? 0);
+  const [a, b] = armGeo(p.arms ?? 'rest', p, frame, L, tilt, br);
+  const c = (g: ArmGeo) => toScene(p, L, {x: g.W.x + g.hdir.x * 18 * HS, y: g.W.y + g.hdir.y * 18 * HS - br * 0.6});
+  const l = c(a);
+  const r = c(b);
+  return p.flip ? {left: r, right: l} : {left: l, right: r};
+};
+
+type NerminAnchors = {head: (p: NerminProps) => Point; hands: (p: NerminProps) => {left: Point; right: Point}};
+export const nerminAnchors: NerminAnchors = {
   head: (p) => {
     const L = layoutOf(p);
-    return toScene(p, L, {x: L.turn * 8, y: HEAD_Y});
+    return toScene(p, L, headToBody({x: 0, y: 0}, L, (p.headTilt ?? 0) + L.dip, 0));
   },
-  hands: (p) => {
-    const L = layoutOf(p);
-    const [a, b] = armGeo(p.arms ?? 'rest', p.pose, 0, L.turn);
-    const c = (g: ArmGeo) => toScene(p, L, {x: g.W.x + g.hdir.x * 20, y: g.W.y + g.hdir.y * 20});
-    const l = c(a);
-    const r = c(b);
-    // left/right = ekran solu/sağı (flip uygulanmış)
-    return p.flip ? {left: r, right: l} : {left: l, right: r};
-  },
+  hands: (p) => nerminHandsAt(p, 0),
 };
+/** Sözleşme uyumu (derleme zamanı kontrolü) */
+export const nerminContractAnchors: Anchors = nerminAnchors;
+// Rehber §3 takma adları
+export const characterHead = nerminAnchors.head;
+export const characterHands = nerminAnchors.hands;
 
 export const NERMIN_PALETTE = BASE;

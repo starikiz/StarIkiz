@@ -1,8 +1,9 @@
 // Nermin Teyze — geliştirme sayfası (contact sheet), kahraman görseli ve idle testi.
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import type {Arms, CharacterProps, Expr, MouthShape} from '../characters/contracts';
+import type {Expr, MouthShape} from '../characters/contracts';
 import {Nermin, nerminAnchors, NERMIN_PALETTE} from '../characters/Nermin';
+import type {NerminArms, NerminProps} from '../characters/Nermin';
 
 const BG = '#0E1B2C';
 const PANEL = '#15263D';
@@ -38,7 +39,7 @@ const Row: React.FC<{y: number; h: number; title: string}> = ({y, h, title}) => 
   </g>
 );
 
-const headVB = (p: CharacterProps, w: number, h: number, dy: number): VB => {
+const headVB = (p: NerminProps, w: number, h: number, dy: number): VB => {
   const a = nerminAnchors.head(p);
   return [a.x - w / 2, a.y - h / 2 + dy, w, h];
 };
@@ -65,13 +66,14 @@ const MOUTHS: [MouthShape, string][] = [
   ['H', 'l (dil)'],
   ['X', 'dinlenme'],
 ];
-const ARMS: [Arms, string, string][] = [
+const ARMS: [NerminArms, string, string][] = [
   ['rest', 'Dinlenme', 'rest'],
   ['point', 'İşaret etme', 'point'],
   ['wave', 'El sallama', 'wave'],
   ['explain', 'Anlatma', 'explain'],
   ['hands-mouth', 'Eller ağzında', 'hands-mouth · endişe/şaşkınlık'],
   ['prop', 'Gözlüğünü düzeltir', 'prop · imza objesi'],
+  ['clasp', 'Eller kavuşmuş', 'clasp · Nermin ek durumu'],
 ];
 
 export const NerminSheet: React.FC = () => {
@@ -96,8 +98,8 @@ export const NerminSheet: React.FC = () => {
   ];
   const c1 = cellsIn(4);
   const c2 = cellsIn(9, 16);
-  const c4 = cellsIn(6);
-  const bustP = (expr: Expr, seed: number, mouth?: MouthShape): CharacterProps => ({x: 0, y: 0, pose: 'bust', expr, seed, mouth});
+  const c4 = cellsIn(7, 20);
+  const bustP = (expr: Expr, seed: number, mouth?: MouthShape): NerminProps => ({x: 0, y: 0, pose: 'bust', expr, seed, mouth});
   return (
     <AbsoluteFill style={{backgroundColor: BG}}>
       <svg width={W} height={3300} viewBox={`0 0 ${W} 3300`}>
@@ -131,14 +133,14 @@ export const NerminSheet: React.FC = () => {
         <Cell x={c1[2].x} y={r1 + 70} w={c1[2].w} h={610} label="Oturuyor" sub="sit · sandalye karakterin parçası" vb={[-330, -850, 660, 880]}>
           <Nermin x={0} y={0} pose="sit" expr="neutral" seed={11} />
         </Cell>
-        <Cell x={c1[3].x} y={r1 + 70} w={c1[3].w} h={610} label="Yakın plan" sub="bust" vb={[-430, -850, 860, 880]}>
+        <Cell x={c1[3].x} y={r1 + 70} w={c1[3].w} h={610} label="Yakın plan" sub="bust" vb={[-215, -415, 430, 440]}>
           <Nermin x={0} y={0} pose="bust" expr="neutral" seed={14} />
         </Cell>
 
         {/* 2) İfadeler */}
         <Row y={r2} h={540} title="2 · İfadeler (yakın plan)" />
         {EXPRS.map(([e, label], i) => (
-          <Cell key={e} x={c2[i].x} y={r2 + 70} w={c2[i].w} h={450} label={label} sub={e} vb={headVB(bustP(e, 0), 470, 520, -30)}>
+          <Cell key={e} x={c2[i].x} y={r2 + 70} w={c2[i].w} h={450} label={label} sub={e} vb={headVB(bustP(e, 0), 262, 268, -22)}>
             <Nermin {...bustP(e, i + 1)} />
           </Cell>
         ))}
@@ -146,7 +148,7 @@ export const NerminSheet: React.FC = () => {
         {/* 3) Ağız şekilleri */}
         <Row y={r3} h={450} title="3 · Ağız şekilleri (dudak senkronu)" />
         {MOUTHS.map(([m, label], i) => (
-          <Cell key={m} x={c2[i].x} y={r3 + 70} w={c2[i].w} h={360} label={m} sub={label} vb={headVB(bustP('neutral', 0), 300, 250, 100)}>
+          <Cell key={m} x={c2[i].x} y={r3 + 70} w={c2[i].w} h={360} label={m} sub={label} vb={headVB(bustP('neutral', 0), 150, 118, 24)}>
             <Nermin {...bustP('neutral', i + 20, m)} />
           </Cell>
         ))}
@@ -154,8 +156,8 @@ export const NerminSheet: React.FC = () => {
         {/* 4) Kollar */}
         <Row y={r4} h={700} title="4 · Kol durumları" />
         {ARMS.map(([a, label, sub], i) => (
-          <Cell key={a} x={c4[i].x} y={r4 + 70} w={c4[i].w} h={610} label={label} sub={sub} vb={[-330, -870, 660, 900]}>
-            <Nermin x={0} y={0} pose="stand" arms={a} expr={a === 'hands-mouth' ? 'worried' : a === 'wave' ? 'happy' : a === 'prop' ? 'thinking' : 'neutral'} seed={30 + i} />
+          <Cell key={a} x={c4[i].x} y={r4 + 70} w={c4[i].w} h={610} label={label} sub={sub} vb={[-300, -870, 600, 900]}>
+            <Nermin x={0} y={0} pose="stand" arms={a} expr={a === 'hands-mouth' ? 'worried' : a === 'wave' ? 'happy' : a === 'prop' ? 'thinking' : a === 'clasp' ? 'happy' : 'neutral'} seed={30 + i} />
           </Cell>
         ))}
 
@@ -235,12 +237,12 @@ const Stage: React.FC<{children: React.ReactNode; caption?: boolean}> = ({childr
 
 export const NerminHero: React.FC = () => (
   <Stage>
-    <Nermin x={560} y={1270} scale={1.3} pose="stand" expr="happy" seed={3} />
+    <Nermin x={540} y={1270} scale={1.3} pose="stand" expr="happy" arms="clasp" headTilt={4} seed={3} />
   </Stage>
 );
 
 export const NerminIdle: React.FC = () => (
   <Stage caption={false}>
-    <Nermin x={560} y={1270} scale={1.3} pose="stand" expr="neutral" seed={1.76} />
+    <Nermin x={540} y={1270} scale={1.3} pose="stand" expr="neutral" seed={1.76} />
   </Stage>
 );

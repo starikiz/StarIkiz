@@ -5,7 +5,7 @@
 Kurgusal bir karakterdir; gerçek bir kişiye benzemez.
 
 ## İmza öğeler (her pozda, arkadan da görünür)
-1. **Sarı baret:** parlak plastik yansımalı, ortası kabartmalı (sırt) kubbe, geniş siper.
+1. **Sarı baret:** inşaat bareti — parlak plastik yansımalı kubbe, ortada sırt + iki yan kaburga, **bakış yönüne çıkan kısa ön siper** (altı koyu hilal), yanlarda/arkada ince kenar. Siper genişliği omuz genişliğini geçmez.
 2. **Reflektör şeritli turuncu iş yeleği:** önde V yaka + fermuar + göğüs cebinde mavi kalem. Önde iki dikey + iki yatay gümüş şerit, arkada iki dikey + iki yatay şerit.
 3. **Koyu kahve at kuyruğu:** baretin altından, ensede petrol rengi tokayla toplanır; önden sağda omuza iner, arkadan sırtın ortasına sarkar. Önde yana taranmış kâkül + iki şakak tutamı.
 
@@ -18,11 +18,18 @@ Yeleğin altında **petrol/teal gömlek** (kollar dirsek altına kıvrık, yaka 
 | Saç (koyu kahve) | `#3B2420` | | Pantolon (koyu gri) | `#4B505A` |
 | Baret (sarı) | `#F5B83D` | | Bot / taban | `#7A4B2A` / `#2E2622` |
 | Yelek (turuncu) | `#EC6A25` | | Göz bebeği (iris) | `#6B3E22` |
-| Reflektör (gümüş) | `#CCD4DB` + parlama `#F4F7FA` | | Kaş / kirpik | `#2F1B16` / `#2A1612` |
+| Reflektör (gümüş) | `#D3DAE0` + parlama `#F6F9FB` | | Kaş / kirpik | `#2F1B16` / `#2A1612` |
 | Dudak | `#B8645A` | | Toka | `#1B5E63` |
 | Sandalye ahşap / metal | `#A06E40` / `#8893A0` | | Tablet gövde / ekran | `#2A3340` / `#173447` |
 
-Her yüzeyde 3 ton: ana renk + `shade()` gölge (cel, ışığın tersi) + `tint()` ışık bandı; üstte çok hafif dikey gradyan ve ince rim (varsayılan `#FFD08A`, sağ üstten). Siyah dış çizgi yok.
+Her yüzeyde 3 ton: ana renk + `shade()` gölge + `tint()` ışık; **tasarlanmış cel gölgeler** (uzak yanak terminatörü, yelek uzak yanı, yeleğin pantolona, kolun yeleğe, siperin at kuyruğuna düşen gölgeleri) + yedek otomatik cel bandı + çok hafif dikey gradyan. Siyah dış çizgi yok.
+**Rim:** parça parça değil, karakterin **tüm silüetine tek bir SVG filtresiyle** (varsayılan `#FFD08A`, sağ üstten); iç kenarlarda çizgi oluşmaz. Reflektör şeritler yeleğin turuncu gölgelerinin üstünde, kendi nötr tonlarıyla çizilir (net kalır).
+
+## Yapı (3/4 ve vücut dili)
+- Gövde gerçek 3/4: frontal path'ler `mkWarp(turn)` ile bükülür (uzak yarı sıkışır, V yaka/fermuar uzak tarafa kayar); uzak kol gövdenin arkasında başlar, yeleğin kol oyuğu kol köklerinin önündedir.
+- Ayakta **contrapposto:** yakın bacak ağırlığı taşır (düz), uzak bacak rahat (diz içe, ayak dışa ve 5 px geride); kalça ve omuz hattı ters yönde hafif eğik. Botların burnu bakış yönüne bakar.
+- Silüet: omuzlar baretten geniş, yelek belde daralıp etekte hafif açılır, pantolonda kalça kavsi.
+- Oturma: kalça eklemi oturağın üstünde, uyluklar bakış yönüne uzanır, eller uyluklarda; sandalye karakterin parçası.
 
 ## Kullanım
 ```tsx
@@ -33,16 +40,18 @@ import {Elif, elifAnchors} from '../characters/Elif';
 - **x, y:** ayak tabanının ortası. `sit` pozunda da **zemin** noktasıdır (sandalye ayakları ve botlar y'de); `bust` pozunda kesim çizgisinin ortası (gövde bel hizasından kesilir, scale=1'de yükseklik ≈ 380 px — yakın plan için scale 2–3 verin).
 - **Pozlar:** `stand` (3/4 önden), `stand-back`, `sit` (sandalye karakterin parçası), `bust`.
 - **İfadeler:** neutral, happy, sad, surprised, tired, teary, laugh, worried, thinking.
-- **Kollar:** rest, point (sağa işaret), wave, explain (avuçlar açık), hands-mouth, prop (tablet: sol el tutar, sağ işaret parmağı ekrana dokunur; bakış otomatik tablete iner).
-- **Ağız:** Preston Blair A–H + X; verilmezse ifadeye uygun kapalı/açık ağız.
-- **Canlılık:** otomatik göz kırpma (`seed` ile faz), nefes (1–2 px), hafif baş salınımı, at kuyruğu salınımı.
-- **Opsiyonel uzantılar (`ElifProps`):** `exprFrom?: Expr`, `exprMix?: number` → iki ifade arasında parametrik çapraz geçiş (`crossfade(frame, start, 12)` ile kullanın).
-- **Çapalar:** `elifAnchors.head(p)` → baş merkezi (kamera kadrajı); `elifAnchors.hands(p)` → `{left, right}` avuç noktaları (`left` = flip=false iken ekranın solundaki el). `characterHead` / `characterHands` takma adları da export edilir.
+- **Kollar:** rest (dirsekler hafif bükük), point (sağa işaret), wave, explain (avuçlar açık), hands-mouth (avuçlar ağzın üstünde, yakın el önde), prop (tablet: sol el tutar, başparmak çerçevede, sağ işaret parmağı ekrana dokunur; bakış otomatik tablete iner). Arkadan `hands-mouth`/`prop`'ta dirsekler dışa açılır, tabletin kenarı görünür.
+- **Elif'e özel kol durumu `arms="hip"`** (`ElifArms`): yakın el belde (dirsek dışarıda), uzak el tableti yanında sarkıtır — kahraman/tanıtım pozu. Oturunca `rest` gibi davranır.
+- **Ağız:** Preston Blair A–H + X; verilmezse ifadeye uygun kapalı/açık ağız. Açık ağızlarda alt dudak hilali + üst dudak bandı ve **çene düşüşü** (D en çok). B = iki diş sırası + koyu aralık; G = yalnız üst dişler alt dudağa basar; H = dil ucu üst dişlerin arkasında. Ağız 3/4 dönüşe göre daralır.
+- **Canlılık:** otomatik göz kırpma (`seed` ile faz, periyot `ELIF_BLINK_PERIOD` = 90), nefes (göğüs ölçeği + omuz kalkışı, ≈1–2 px), hafif baş salınımı, at kuyruğu salınımı — hepsi 90 karelik periyotlarla → `ElifIdle` döngüye girer.
+- **Opsiyonel uzantılar (`ElifProps` = CharacterProps'tan `arms` genişletilmiş):** `arms?: ElifArms` (`'hip'` ek), `exprFrom?: Expr` + `exprMix?: number` → ifade çapraz geçişi (parametreler karışır; ağız ve ^^ gözler opaklıkla eriyerek geçer — `crossfade(frame, start, 12)` ile kullanın), `pxScale?: number` → sanal kamera zoom'u dahil toplam ekran büyütmesi (rim kalınlığı sabit kalsın).
+- **headTurn:** −1..1, dinlenme 3/4'ünün (−0.35) iki yanında simetrik aralık (−0.95..+0.6); pozitifte at kuyruğu başın arkasına saklanır, rahat bacak yer değiştirir.
+- **Çapalar:** `elifAnchors.head(p, frame?)` → baş merkezi (boyun pivotu etrafında baş eğimi, ifade eğimi/düşüşü ve contrapposto dahil; `frame` verilirse nefes + idle da); `elifAnchors.hands(p, frame?)` → `{left, right}` avuç noktaları (`frame` ile el sallama salınımını izler). `left`/`right` çizimin flip'ten önceki sol/sağıdır; flip=true iken ekran tarafları yer değiştirir. `characterHead` / `characterHands` takma adları da export edilir.
 - **Rim:** `rim={{color, side}}` ile sahne ışığına uydurun; `flip` rim tarafını sahne koordinatında korur.
 
 ## Görseller
 - `../karakter_gorselleri/1_elif.png` — portre (1080×1350)
-- `../karakter_gorselleri/1_elif_sayfa.png` — geliştirme sayfası (pozlar, ifadeler, ağızlar, kollar, ölçek)
+- `../karakter_gorselleri/1_elif_sayfa.png` — geliştirme sayfası (pozlar, ifadeler, ağızlar yakın + tam boy ölçeğinde, kollar ayakta + arkadan + oturarak, ölçek)
 - Yeniden üretmek: `npx remotion still src/dev/elif-entry.tsx ElifSheet … --frame=20 --scale=0.5` (ayrıca `ElifHero`, `ElifIdle` 90 kare).
 
 ## Görsel üretim promptu (Midjourney vb.)
@@ -50,6 +59,6 @@ import {Elif, elifAnchors} from '../characters/Elif';
 > Modern flat 2D vector cartoon, no black outlines, shapes separated by colour and tone, three tones per surface (base, cool cel shadow, warm light), hard-edged cel shading with a very subtle gradient, thin warm rim light from the upper right, soft rounded bezier shapes, stylised proportions with head-to-body ratio about 1:5, big expressive eyes with white, iris and highlight, bold expressive eyebrows, deep navy background #0E1B2C, clean educational explainer style.
 
 **Elif:**
-> Elif, a friendly 32-year-old female civil engineer and narrator, warm medium skin, big warm brown eyes, bold dark brown eyebrows, small nose, gentle confident smile, dark brown hair in a ponytail coming out from under a glossy yellow hard hat with a centre ridge, side-swept fringe, tiny gold stud earring; bright safety-orange work vest with silver reflective stripes (two vertical, two horizontal), V-neck with zip and a blue pen in the chest pocket, teal petrol-blue shirt with collar and sleeves rolled to the forearm, dark grey work trousers, brown leather work boots; holding a tablet showing a simple building section drawing; standing in a three-quarter view, trustworthy, clear and warm personality. Fictional character, not resembling any real person.
+> Elif, a friendly 32-year-old female civil engineer and narrator, warm medium skin, big warm brown eyes, bold dark brown eyebrows, small nose, gentle confident smile, dark brown hair in a ponytail coming out from under a glossy yellow construction hard hat with a centre ridge, side ribs and a short front peak, side-swept fringe, tiny gold stud earring; bright safety-orange work vest with silver reflective stripes (two vertical, two horizontal), V-neck with zip and a blue pen in the chest pocket, teal petrol-blue shirt with collar and sleeves rolled to the forearm, dark grey work trousers, brown leather work boots; one hand on her hip, the other holding a tablet at her side (or showing a tablet with a simple building section drawing); standing in a relaxed three-quarter contrapposto pose, trustworthy, clear and warm personality. Fictional character, not resembling any real person.
 
 Tutarlılık için `1_elif.png` dosyasını "image reference" (karakter referansı) olarak yükleyin.

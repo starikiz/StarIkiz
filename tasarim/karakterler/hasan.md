@@ -11,11 +11,13 @@ Kurgusal bir karakterdir; gerçek bir kişiye benzemez.
 | **İmza renk** | zeytin `#6E7F3A` |
 
 ## İmza öğeler (her pozda, arkadan da görünür)
-1. **Kısa kır saç**, alın hafif açılmış (M şeklinde saç çizgisi). Kır tonlarda tuz-biber dokusu var.
-2. **Kalın kır bıyık**: ağız şekilleriyle birlikte hareket eder (kalkar, iner, daralır, uçları gülümsemede kıvrılır). Arkadan bakınca bıyık uçları yanaklardan taşar.
+1. **Kısa kır saç**, alın hafif açılmış (M şeklinde saç çizgisi). Tuz-biber dokusu sivrilen saç tutamlarıyla verilir: açık tutamlar ışık (sağ üst) tarafında, koyu teller gölge tarafında. Arkadan saç ensede temiz, hafif tırtıklı bir hatla biter ve ense derisi görünür.
+2. **Kalın kır bıyık**: ağız şekilleriyle birlikte hareket eder (kalkar, iner, daralır, uçları gülümsemede belirgin kıvrılır; f/v'de aşağı iner). Yüz silüetine kırpılır, dönüşte yanaktan taşmaz. Arkadan yalnızca belirgin yan dönüşte (|t| > 0,3) ince bir ucu görünür.
 3. **Zeytin yeşili V yaka kazak-yelek** (alt bant ve kol oyuğu ribanalı), altında **açık mavi yakalı gömlek**.
 4. **Kahverengi kumaş pantolon** (ütü çizgili) ve **kahverengi ayakkabı**.
-5. **Mavi klasör**: dinlenme pozunda sağ koltuk altında, oturunca kucakta, `arms="prop"` olunca açık hâlde elde (okuyor).
+5. **Mavi klasör**: dinlenme pozunda yakın kolun altında (ön kol bükük, el klasörün alt kenarını kavrar, kolun gölgesi klasöre düşer), oturunca kucakta, `arms="hands-mouth"` olunca ön kolla göğse bastırılmış, `arms="prop"` olunca açık hâlde elde (okuyor). Arkadan `prop` pozunda klasör gövdenin önünde kalır (görünmez); poz dışa açılan dirseklerle okunur.
+
+**Beden ve 3/4 duruş:** hafif tıknaz; yelek göbek hizasında şişkin, alt bant göbeğin altında hafif sarkık. 3/4 önden pozda gövde de döner: uzak omuz içeride, uzak kol dinlenmede gövdenin arkasında ve %10 ince, uzak bacak 8 px dar, uzak ayakkabı yukarıda ve hafif dönük. Eller açıklayıcı karakter ölçüsünde hafif iri (×1,36).
 
 ## Palet (3 ton: ana · gölge `shade()` · ışık `tint()`)
 | Parça | Hex |
@@ -25,6 +27,7 @@ Kurgusal bir karakterdir; gerçek bir kişiye benzemez.
 | Kır bıyık | `#AEB0B6` |
 | Kaş | `#5A5C63` |
 | İris | `#6B4527` |
+| Kirpik / kapak kenarı | `#4A3428` (sıcak, açık kahve; siyah değil) |
 | Gömlek (açık mavi) | `#A9C8E8` |
 | Kazak-yelek (zeytin, imza) | `#6E7F3A` |
 | Pantolon | `#7A5438` |
@@ -42,16 +45,21 @@ import {Hasan, hasanAnchors} from '../characters/Hasan';
 ```
 - **pose:** `stand` (3/4 önden) · `stand-back` · `sit` (sandalye karakterin parçasıdır; düşerken birlikte döner) · `bust`
 - **(x, y):** ayakta ve oturmada ayak/zemin tabanının ortası. `bust` pozunda göğüs kırpma çizgisinin ortası (bust yüksekliği ≈ 360 px × scale).
-- **expr:** neutral, happy, sad, surprised, tired, teary, laugh, worried, thinking
+- **expr:** neutral, happy, sad, surprised, tired, teary, laugh, worried (ter damlası + gergin ağız), thinking
+  - Sözleşmeden bilinçli sapma: `mouth` verilmezse ağız ifadeye uygun **kapalıdır**, yalnızca `surprised` (yuvarlak "o", E) ve `laugh` (açık gülme) varsayılan olarak açık ağızlıdır, çünkü bu ifadeler kapalı ağızla okunmuyor. `mouth` verildiğinde her zaman o şekil kullanılır.
+- **İfade geçişi (rehber §7):** `exprTo` + `exprMix` (0..1). Sayısal alanlar (kaşlar, kapaklar, ağız köşesi, baş eğimi, bakış) karışır; ağız ve kapalı göz 0,5'te değişir, gözyaşı/ter opaklıkla geçer. Örnek: `<Hasan expr="neutral" exprTo="worried" exprMix={crossfade(frame, 30, 12)} />`
 - **arms:** `rest` (klasör koltuk altında), `point`, `wave` (el sallanır, kareye bağlı), `explain` (avuçlar yukarı), `hands-mouth`, `prop` (açık klasörü okur; bakış ve baş otomatik olarak aşağı eğilir)
-- **mouth:** A–H, X (Preston Blair). Bıyık, ağzın şekline göre hareket eder.
-- **Canlılık:** göz kırpma (`blink`, seed ile faz kaydırılır), nefes (1,5 px), hafif baş sallanması. `seed` 0–49 arası tam sayılarda 20. kare her zaman gözler açık.
-- **Opsiyonel yerel uzantılar** (`HasanProps`; sözleşmeyi değiştirmez): `groundShadow?: boolean` (varsayılan true), `folder?: boolean` (varsayılan true).
-- **Ek exportlar:** `HASAN_PALETTE`, `HASAN_METRICS` (standHeight 820, bustHeight 360, bustCut 460).
+- **mouth:** A–H, X (Preston Blair). Bıyık, ağzın şekline göre hareket eder. A: bastırılmış dudak · B: iki diş sırası arası koyu boşluk · E: yuvarlak dudak halkası · G: üst dişler alt dudağa basar, bıyık iner · H: dil ucu üst dişlerin arkasında.
+- **lookX / lookY:** **ekran yönündedir**: `lookX = +1` her zaman ekranın sağına bakar (`flip` dahil). Başka bir karaktere baktırırken flip'i hesaba katmanız gerekmez.
+- **headTurn:** −1..1 → dönüş `0.42 + 0.3·headTurn`, [−0,25 … 0,65] aralığına sınırlı (yüz profile kırılmaz, bıyık/saç taşmaz).
+- **Canlılık:** göz kırpma (`blink`, seed ile faz kaydırılır), nefes (1,5 px), hafif baş sallanması, el sallama (seed ile faz kaydırılır; karakterler senkron sallamaz). Göz kırpma fazı `floor(seed·37) mod 110` olduğundan **3 aralıklı tohumlar (1, 4, 7 …) neredeyse aynı karede kırpar**; yan yana karakterlerde 5–8 aralıklı tohum kullanın. `seed` 0–49 arası tam sayılarda 20. kare her zaman gözler açık.
+- **Opsiyonel yerel uzantılar** (`HasanProps`; sözleşmeyi değiştirmez): `groundShadow?: boolean` (varsayılan true), `folder?: boolean` (varsayılan true), `exprTo?: Expr`, `exprMix?: number`, `frame?: number` (yalnızca çapalar için; el sallama ve nefesi o kareye göre hesaplar).
+- **Ek exportlar:** `HASAN_PALETTE`, `HASAN_METRICS` (ölçülen, scale=1: standHeight 820, sitHeight 656, bustHeight 368, bustCut 460 yerel birim, `unit` = yerel birim → px çarpanı 0,982).
 
 ### Çapa noktaları
-- `hasanAnchors.head(p)`: baş merkezi (kamera kadrajı / yüze push-in için).
-- `hasanAnchors.hands(p)`: `{left, right}` el noktaları, **ekran** solu ve sağı (flip hesaba katılır). Objeyi ele yerleştirmek için kullanılır.
+- `hasanAnchors.head(p)`: baş merkezi (göz/burun hattı; kamera kadrajı ve yüze push-in için). `headTilt`, ifade eğimi ve `prop` eğimi hesaba katılır; `p.frame` verilirse nefes ve baş sallanması da.
+- `hasanAnchors.hands(p)`: `{left, right}` el noktaları, **ekran** solu ve sağı (flip hesaba katılır). Objeyi ele yerleştirmek için kullanılır. `p.frame` verilirse sallanan el takip edilir.
+- Geliştirme sayfasında çapalar yalnızca 5. satırdaki scale = 1 figüründe gösterilir (`showAnchors` ile tüm pozlarda açılabilir).
 
 ## Dosyalar
 - Karakter: `egitici-animasyonlar/src/characters/Hasan.tsx`
@@ -71,6 +79,6 @@ npx remotion still src/dev/hasan-entry.tsx HasanHero  ../tasarim/karakter_gorsel
 > Modern flat 2D vector animation style, no black outlines, shapes separated by color and tone, three tones per surface (base, cool purple-tinted shadow, warm highlight), hard-edged cel shading with a very subtle gradient, thin warm rim light (#FFD08A) from the upper right, soft rounded bezier shapes, slightly stylized proportions (head to body about 1:5), big expressive eyes with white, iris and highlight, bold eyebrows, deep navy background (#0E1B2C), clean educational explainer look.
 
 **Hasan Bey promptu:**
-> A fictional 55-year-old Turkish apartment building manager, slightly stocky with an upright posture, medium warm skin tone, short salt-and-pepper grey hair with a slightly receding M-shaped hairline, a thick grey walrus-style mustache, bold grey eyebrows, warm brown eyes, friendly practical and meticulous expression. He wears an olive-green V-neck knit sweater vest (#6E7F3A) with ribbed hem over a light-blue collared shirt (#A9C8E8) with long sleeves, brown pressed trousers (#7A5438) and brown leather shoes, and keeps a blue document folder (#3D80D4) tucked under his right arm. Full body, three-quarter front view, standing, neutral-happy smile. Not resembling any real person. + [ortak stil cümlesi]
+> A fictional 55-year-old Turkish apartment building manager, slightly stocky with an upright posture, medium warm skin tone, short salt-and-pepper grey hair with a slightly receding M-shaped hairline, a thick grey walrus-style mustache, bold grey eyebrows, warm brown eyes, friendly practical and meticulous expression. He wears an olive-green V-neck knit sweater vest (#6E7F3A) with ribbed hem stretched slightly over a small belly, over a light-blue collared shirt (#A9C8E8) with long sleeves, brown pressed trousers (#7A5438) and brown leather shoes, and carries a blue document folder (#3D80D4) tucked under his near arm, the bent forearm and hand supporting its lower edge. Full body, three-quarter front view, standing, neutral-happy smile. Not resembling any real person. + [ortak stil cümlesi]
 
 İpucu: Tutarlılık için `3_hasan.png` dosyasını "image reference" (karakter referansı) olarak yükleyin. Görseli kullanıcı onayı olmadan hiçbir yere yüklemeyin.

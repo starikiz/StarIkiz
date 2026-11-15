@@ -37,6 +37,20 @@ const POSES: {pose: Pose; label: string; scale: number; flip?: boolean; dx?: num
   {pose: 'bust', label: 'Yakın plan · baş + omuz', scale: 1.35},
   {pose: 'stand', label: 'Ayakta · ayna (flip)', scale: 0.62, flip: true},
 ];
+const POSE_SEEDS = [1, 5, 12, 20, 27];
+
+const AnchorDots: React.FC<{p: React.ComponentProps<typeof Hasan>; r?: number}> = ({p, r = 6}) => {
+  const hd = hasanAnchors.head(p);
+  const hn = hasanAnchors.hands(p);
+  return (
+    <g opacity={0.9}>
+      <circle cx={hd.x} cy={hd.y} r={r * 1.4} fill="none" stroke={ACCENT} strokeWidth={r * 0.6} />
+      <circle cx={hn.left.x} cy={hn.left.y} r={r} fill="#4CC38A" />
+      <circle cx={hn.right.x} cy={hn.right.y} r={r} fill="#E5534B" />
+    </g>
+  );
+};
+
 const EXPRS: {expr: Expr; label: string}[] = [
   {expr: 'neutral', label: 'nötr'},
   {expr: 'happy', label: 'mutlu'},
@@ -68,7 +82,7 @@ const ARMS: {arms: Arms; label: string; expr?: Expr}[] = [
   {arms: 'prop', label: 'klasörü okuyor (prop)', expr: 'thinking'},
 ];
 
-export const HasanSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = true}) => {
+export const HasanSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = false}) => {
   const r1y = 150;
   const r1h = 640;
   const r2y = r1y + r1h + 20;
@@ -103,19 +117,12 @@ export const HasanSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
           {POSES.map((p, i) => {
             const cx = 40 + cell1 * (i + 0.5);
             const by = r1y + r1h - 78;
-            const props = {x: cx - (p.pose === 'bust' ? 20 : 0), y: by, pose: p.pose, scale: p.scale, flip: p.flip, seed: i * 3 + 1, expr: 'neutral' as Expr};
-            const hd = hasanAnchors.head(props);
-            const hn = hasanAnchors.hands(props);
+            // tohumlar: blink fazı floor(seed·37) mod 110 → 3 aralıklı tohumlar aynı faza düşer, bu yüzden dağınık seçildi
+            const props = {x: cx - (p.pose === 'bust' ? 20 : 0), y: by, pose: p.pose, scale: p.scale, flip: p.flip, seed: POSE_SEEDS[i], expr: 'neutral' as Expr};
             return (
               <g key={i}>
                 <Hasan {...props} />
-                {showAnchors ? (
-                  <g opacity={0.8}>
-                    <circle cx={hd.x} cy={hd.y} r={6} fill="none" stroke={ACCENT} strokeWidth={3} />
-                    <circle cx={hn.left.x} cy={hn.left.y} r={5} fill="#4CC38A" />
-                    <circle cx={hn.right.x} cy={hn.right.y} r={5} fill="#E5534B" />
-                  </g>
-                ) : null}
+                {showAnchors ? <AnchorDots p={props} /> : null}
                 <Label x={cx} y={r1y + r1h - 26}>
                   {p.label}
                 </Label>
@@ -202,9 +209,11 @@ export const HasanSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
               {Array.from({length: 9}).map((_, k) => (
                 <g key={k}>
                   <rect x={0} y={1920 - k * 100 - 4} width={k % 5 === 0 ? 70 : 46} height={8} fill={ACCENT} />
-                  <text x={86} y={1920 - k * 100 + 14} fontFamily={FONT} fontSize={42} fill={INK_SOFT}>
-                    {k * 100}
-                  </text>
+                  {k < 8 ? (
+                    <text x={86} y={1920 - k * 100 + 14} fontFamily={FONT} fontSize={42} fill={INK_SOFT}>
+                      {k * 100}
+                    </text>
+                  ) : null}
                 </g>
               ))}
               <rect x={0} y={1920 - 820 - 4} width={90} height={8} fill={ACCENT} />
@@ -212,6 +221,7 @@ export const HasanSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
                 820
               </text>
               <Hasan x={380} y={1920} pose="stand" scale={1} seed={40} />
+              <AnchorDots p={{x: 380, y: 1920, pose: 'stand', scale: 1, seed: 40}} r={12} />
               <text x={300} y={1920 - 870} fontFamily={FONT} fontSize={58} fontWeight={700} fill={INK} textAnchor="middle">
                 scale = 1
               </text>
@@ -263,7 +273,7 @@ export const HasanSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
               </g>
             ))}
             <Label x={0} y={370} anchor="start" size={26} color={INK_SOFT} weight={500}>
-              Turuncu daire: baş çapası · yeşil/kırmızı nokta: el çapaları (sol/sağ)
+              Çapalar (yalnızca scale = 1 figüründe): turuncu daire baş · yeşil/kırmızı nokta el (sol/sağ)
             </Label>
             <Label x={0} y={410} anchor="start" size={26} color={INK_SOFT} weight={500}>
               Kesik turuncu şerit: 16:9 ↔ 9:16 güvenli orta bant
@@ -304,15 +314,20 @@ export const HasanHero: React.FC<{expr?: Expr; seed?: number; caption?: boolean}
           <stop offset="1" stopColor="#081220" stopOpacity={0.9} />
         </linearGradient>
         <radialGradient id="hasanHeroRim" cx="1" cy="0.1" r="0.8">
-          <stop offset="0" stopColor="#FFD08A" stopOpacity={0.16} />
-          <stop offset="1" stopColor="#FFD08A" stopOpacity={0} />
+          <stop offset="0" stopColor="#2B4A75" stopOpacity={0.55} />
+          <stop offset="1" stopColor="#2B4A75" stopOpacity={0} />
+        </radialGradient>
+        <radialGradient id="hasanHeroWarm" cx="0.74" cy="0.36" r="0.22">
+          <stop offset="0" stopColor="#F2A93B" stopOpacity={0.07} />
+          <stop offset="1" stopColor="#F2A93B" stopOpacity={0} />
         </radialGradient>
       </defs>
       <rect width={1080} height={1350} fill="url(#hasanHeroGlow)" />
       <rect width={1080} height={1350} fill="url(#hasanHeroRim)" />
+      <rect width={1080} height={1350} fill="url(#hasanHeroWarm)" />
       <rect y={1120} width={1080} height={230} fill="url(#hasanHeroFloor)" />
-      <ellipse cx={560} cy={1292} rx={300} ry={34} fill="#060D18" opacity={0.45} />
-      <Hasan x={540} y={1290} pose="stand" scale={1.4} expr={expr} seed={seed} />
+      <ellipse cx={610} cy={1292} rx={290} ry={34} fill="#060D18" opacity={0.45} />
+      <Hasan x={600} y={1290} pose="stand" scale={1.32} expr={expr} seed={seed} />
       {caption ? (
         <g>
           <text x={64} y={110} fontFamily={FONT} fontSize={64} fontWeight={800} fill={INK}>

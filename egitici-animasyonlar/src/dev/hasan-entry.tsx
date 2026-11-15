@@ -6,7 +6,7 @@ import {HasanHero, HasanIdle, HasanSheet, SHEET_H, SHEET_W} from './HasanSheet';
 
 const HasanRoot: React.FC = () => (
   <>
-    <Composition id="HasanSheet" component={HasanSheet} durationInFrames={60} fps={30} width={SHEET_W} height={SHEET_H} defaultProps={{showAnchors: true}} />
+    <Composition id="HasanSheet" component={HasanSheet} durationInFrames={60} fps={30} width={SHEET_W} height={SHEET_H} defaultProps={{showAnchors: false}} />
     <Composition id="HasanHero" component={HasanHero} durationInFrames={60} fps={30} width={1080} height={1350} defaultProps={{expr: 'happy' as const, seed: 7, caption: true}} />
     <Composition id="HasanIdle" component={HasanIdle} durationInFrames={90} fps={30} width={1080} height={1350} />
   </>
