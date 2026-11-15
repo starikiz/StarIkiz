@@ -48,6 +48,8 @@ const REGION = {
   // bacak sınırları pencere kenarına 1 br yakın: dönünce pencereye "diş" girmez
   legL: pts([{x: 380, y: JOINT_Y}, PIV_L, {x: L1(156) + 1, y: 156}, {x: L1(335) + 1, y: 335}, {x: 380, y: 335}]),
   legR: pts([{x: L2(150) - 1, y: 150}, {x: 596, y: 150}, PIV_R, {x: 780, y: JOINT_Y}, {x: 780, y: 335}, {x: L2(335) - 1, y: 335}]),
+  // kalın bacak İÇE dönerken: eklem üstü uzantı ince bacak iç kenarının uzantısıyla sınırlı (sol dış kenardan taşmaz)
+  legRin: pts([{x: L1(150) + 1, y: 150}, {x: 596, y: 150}, PIV_R, {x: 780, y: JOINT_Y}, {x: 780, y: 335}, {x: L2(335) - 1, y: 335}, {x: L2(183.5) - 1, y: 183.5}]),
   // yatay yalnızca kendi kalınlık bandında bacakların içine 4 br uzanır (uçları bacakların altında kalır)
   bar: pts([{x: L1(268.6) - 4, y: 268.6}, {x: L2(268.6) + 4, y: 268.6}, {x: L2(281.2) + 4, y: 281.2}, {x: L1(281.2) - 4, y: 281.2}]),
 };
@@ -119,9 +121,12 @@ type StariProps = {
   talk?: number; // 0..1 konuşma nabzı (yatay çizgi parlar, gövde %1 nefes)
   rig?: boolean; // dönme köklerini göster
   flip?: boolean;
+  debug?: boolean; // parçaları ayrı renklerle boya (QC)
 };
 
-export const StariARoof: React.FC<StariProps> = ({uid, x, y, height, emo, frame, seed = 0, talk = 0, rig = false, flip = false}) => {
+const DEBUG_C: Record<string, string> = {bar: '#FF3B30', legL: '#2F80FF', legR: '#FF9F0A', legRin: '#FF9F0A', head: '#34C759'};
+
+export const StariARoof: React.FC<StariProps> = ({uid, x, y, height, emo, frame, seed = 0, talk = 0, rig = false, flip = false, debug = false}) => {
   const s = height / A_H;
   const b = breathe(frame, seed);
   const bl = blink(frame, seed);
@@ -172,10 +177,11 @@ export const StariARoof: React.FC<StariProps> = ({uid, x, y, height, emo, frame,
     `translate(${BASE.x} ${BASE.y}) scale(${emo.sx} ${emo.sy * (1 + 0.007 * b)}) translate(${-BASE.x} ${-BASE.y})`;
 
   const id = (k: string) => `${uid}-${k}`;
-  const part = (region: keyof typeof REGION, transform: string) => (
+  const part = (region: keyof typeof REGION, transform: string, art = 'art') => (
     <g transform={transform}>
       <g mask={`url(#${id(region)})`}>
-        <use href={`#${id('art')}`} />
+        <use href={`#${id(art)}`} />
+        {debug && <path d={A_D} fillRule="evenodd" fill={DEBUG_C[region]} opacity={0.55} />}
       </g>
     </g>
   );
@@ -261,20 +267,23 @@ export const StariARoof: React.FC<StariProps> = ({uid, x, y, height, emo, frame,
           <feGaussianBlur stdDeviation={5} />
         </filter>
         {/* Tam A sanatı (logo koordinatı): ana renk + cel gölge + ışık + rim. Silüet = izlenmiş yol. */}
-        <g id={id('art')}>
-          <path d={A_D} fillRule="evenodd" fill={base} />
-          <g clipPath={`url(#${id('aclip')})`}>
-            <polygon points={SHADE_REGION} fill={shadeC} />
-            <rect x={430} y={60} width={300} height={260} fill={`url(#${id('softG')})`} />
-            <polygon points={LIGHT_REGION} fill={`url(#${id('lightG')})`} />
-            <polygon points={RIM_REGION} fill={RIM} opacity={0.8 * (1 - emo.dim)} />
+        {(['art', 'artR'] as const).map((k) => (
+          <g key={k} id={id(k)}>
+            <path d={A_D} fillRule="evenodd" fill={base} />
+            <g clipPath={`url(#${id('aclip')})`}>
+              <polygon points={SHADE_REGION} fill={shadeC} />
+              <rect x={430} y={60} width={300} height={260} fill={`url(#${id('softG')})`} />
+              {/* sol kenar ışığı yalnızca baş + ince bacakta (kalın bacak dönünce eklemde açık leke bırakmasın) */}
+              {k === 'art' && <polygon points={LIGHT_REGION} fill={`url(#${id('lightG')})`} />}
+              <polygon points={RIM_REGION} fill={RIM} opacity={0.8 * (1 - emo.dim)} />
+            </g>
           </g>
-        </g>
+        ))}
         {/* Parçalar: yatay → sol bacak → sağ bacak → baş (baş eklemleri örter) */}
         <g id={id('body')}>
           {part('bar', tBar)}
           {part('legL', tL)}
-          {part('legR', tR)}
+          {part(rR > 0 ? 'legRin' : 'legR', tR, 'artR')}
           {part('head', '')}
         </g>
       </defs>
