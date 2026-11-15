@@ -177,7 +177,7 @@ export const StariSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
         </Row>
 
         {/* SATIR 3 — konuşma nabzı */}
-        <Row y={r3y} h={r3h} title="3 · Konuşma nabzı (mouth → yatay ışık + ölçek)" note="ağız yok: yatay çizgi lila-beyaz parlar ve kalınlaşır, pencere ışığı artar">
+        <Row y={r3y} h={r3h} title="3 · Konuşma nabzı (mouth → yatay ışık + ölçek)" note="ağız yok: yatayda lila-beyaz çekirdek (C/D geniş · E/F büzük) · A = kapanma: yatay söner ve incelir · boy dikeyde %3.5 nabız">
           {MOUTHS.map((c, i) => {
             const cx = 250 + i * 388;
             const gy = r3y + r3h - 70;
@@ -324,7 +324,8 @@ export const StariHero: React.FC<{expr?: Expr; seed?: number; caption?: boolean;
       <rect width={1080} height={1350} fill="url(#stariHeroLav)" />
       <rect width={1080} height={1350} fill="url(#stariHeroLime)" />
       <rect y={1130} width={1080} height={220} fill="url(#stariHeroFloor)" />
-      <Stari x={540} y={1110} pose="stand" scale={scale} expr={expr} seed={seed} />
+      {/* kahraman kare: zıplama/sallanma kapalı -> iki ayak düz tabanda, logodaki taban birebir görünür */}
+      <Stari x={540} y={1110} pose="stand" scale={scale} expr={expr} seed={seed} emotion={{hop: 0, hopH: 0, sway: 0}} />
       {caption && (
         <g>
           <text x={64} y={112} fontFamily={FONT} fontSize={68} fontWeight={800} fill={INK}>
@@ -391,6 +392,14 @@ const MOTION_ROWS: {title: string; cells: MCell[]}[] = (() => {
         {f: 20, props: {expr: 'teary'}, label: 'teary'},
         {f: 20, props: {feel: 'utanma'}, label: 'utanma'},
         {f: 20, props: {feel: 'sefkat'}, label: 'şefkat'},
+      ],
+    },
+    {
+      title: 'stand → stand-back (poseMix, basılarak döner) · gözyaşı döngüsü (teary) · mutlu + konuşma (X D A E)',
+      cells: [
+        ...[0, 0.25, 0.45, 0.55, 0.75, 1].map((m) => ({f: 40, props: {pose: 'stand-back' as const, poseFrom: 'stand' as const, poseMix: m, seed: 1}, label: `→back ${m}`})),
+        ...[3, 10, 17, 24].map((f) => ({f, props: {expr: 'teary' as const, seed: 0}, label: `teary k${f}`})),
+        ...(['X', 'D', 'A', 'E'] as const).map((m) => ({f: 25, props: {expr: 'happy' as const, mouth: m, emotion: {hop: 0, hopH: 0}, seed: 0}, label: `mutlu · ${m}`})),
       ],
     },
     {

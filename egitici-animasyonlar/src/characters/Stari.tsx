@@ -116,7 +116,7 @@ const pts = (a: P[]) => a.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join
 
 // Dikiş: tepe → iç üçgen tepesi, yukarı uzatılmış
 const SEAM_UP: P = {x: APEX.x + (APEX.x - C_APEX.x) * ((APEX.y + 40) / (C_APEX.y - APEX.y)), y: -40};
-const OV = 0.6; // parçalar arası bindirme (kenar yumuşatmasında saç teli boşluğu olmasın)
+const OV = 1.0; // parçalar arası bindirme (kenar yumuşatmasında saç teli boşluğu olmasın)
 // Parça bölgeleri (yerel koordinat).
 const REGION = {
   // ince bacak: dikişin solu (tepe üstü), iç üçgen tepesinin altında pencere sol kenarının solu
@@ -226,8 +226,8 @@ export const STARI_COLORS = {
   stripeWhite: LOGO_COLORS.white,
   rim: DEFAULT_RIM.color, // #FFD08A sıcak kenar ışığı
   talkCore: '#F7F0FF',
-  blush: '#F3A6D8', // pembe-lila allık (yalnızca pencere içinde)
-  glowLime: '#C3FA5E', // mix(lime, #B6FF3C, 0.4) — doygun parıltı
+  blush: '#FFB8E6', // parlak pembe-lila allık (keskin kenarlı, pencere içinde)
+  glowLime: '#DFFF9A', // açık, doygun parıltı kaynağı (screen karışımı; lacivertte zeytin saçağı vermez)
   dimTo: '#7F8C99',
 } as const;
 const C = STARI_COLORS;
@@ -237,7 +237,7 @@ const C = STARI_COLORS;
 // ---------------------------------------------------------------------------
 const E0: StariEmotion = {
   spread: 0, spreadBias: 0, curl: 0, droop: 0, stretch: 0, size: 1, tilt: 0, lift: 0, hop: 0, hopH: 0,
-  sway: 0, swayHz: 0.5, jitter: 0, glow: 0.22, dim: 0, darken: 0, flush: 0, warm: 0.35, bar: 0.12, idle: 1,
+  sway: 0, swayHz: 0.5, jitter: 0, glow: 0, dim: 0, darken: 0, flush: 0, warm: 0.35, bar: 0.12, idle: 1,
   eyes: 'dot', eyeScale: 1, eyeAsym: 0, lookX: 0.15, lookY: 0, mark: 'none',
 };
 const e = (o: Partial<StariEmotion>): StariEmotion => ({...E0, ...o});
@@ -259,8 +259,10 @@ export const STARI_FEELS: Record<StariFeel | 'tired' | 'teary' | 'laugh' | 'worr
   uzuntu: e({spread: 0, droop: 1, stretch: -0.15, tilt: 3, glow: 0, dim: 0.35, warm: 0.12, bar: 0, idle: 0.6, eyes: 'sad', lookX: 0.1, lookY: 0.2, mark: 'none'}),
   // Dinleme: ışık kısık, gözler kısık, hareketsiz — sese (sağa) doğru yaslanır
   dinleme: e({spread: 7, curl: 6, stretch: -0.12, glow: 0.05, dim: 0.18, warm: 0.25, bar: 0, idle: 0.25, eyes: 'narrow', lookX: 0.85, lookY: 0.1, mark: 'listen'}),
-  tired: e({spread: 9, spreadBias: -3, droop: 0.45, stretch: -0.1, sway: 2.2, swayHz: 0.22, glow: 0.05, dim: 0.22, warm: 0.15, bar: 0, idle: 0.7, eyes: 'tired', lookX: 0, lookY: 0.3, mark: 'none'}),
-  teary: e({spread: 2, droop: 0.55, jitter: 0.3, glow: 0.1, dim: 0.15, warm: 0.4, bar: 0, idle: 0.7, eyes: 'teary', lookX: 0, lookY: 0.1, mark: 'none'}),
+  // Yorgun: ince bacağa yaslanır, yayvan ve basık, yavaş sallanır (üzgünden ayrı: sarkma değil yüklenme)
+  tired: e({spread: 9, spreadBias: -6, droop: 0.45, stretch: -0.2, sway: 2.2, swayHz: 0.22, glow: 0.05, dim: 0.22, warm: 0.15, bar: 0, idle: 0.7, eyes: 'tired', lookX: 0, lookY: 0.3, mark: 'none'}),
+  // Gözü dolu: üzgünden hafif (droop .3, az kısık), pencere sıcak; dış kenardan süzülen gözyaşı damlası
+  teary: e({spread: 2, droop: 0.3, jitter: 0.15, glow: 0.1, dim: 0.08, warm: 0.6, bar: 0, idle: 0.7, eyes: 'teary', lookX: 0, lookY: 0.1, mark: 'tear'}),
   laugh: e({spread: 13, stretch: 0.04, hop: 2.2, hopH: 11, sway: 4, swayHz: 1.6, jitter: 0.4, glow: 1, warm: 0.9, bar: 0.85, eyes: 'squeeze', lookX: 0, mark: 'sparkle'}),
   worried: e({spread: -7, curl: -3, stretch: 0.12, size: 0.97, jitter: 0.8, glow: 0.1, dim: 0.1, warm: 0.3, bar: 0, eyes: 'worried', eyeScale: 1.04, lookX: -0.7, lookY: -0.1, mark: 'sweat'}),
 };
@@ -278,8 +280,19 @@ export const STARI_EXPR_MAP: Record<Expr, keyof typeof STARI_FEELS> = {
   thinking: 'merak',
 };
 
-/** Ağız şekli -> konuşma nabzı (yatay ışığı + ölçek). Kapalı dudak (A) neredeyse sönük, D en parlak. */
-export const STARI_MOUTH_TALK: Record<MouthShape, number> = {X: 0, A: 0.08, B: 0.4, C: 0.62, D: 1, E: 0.8, F: 0.5, G: 0.35, H: 0.55};
+/** Ağız şekli -> konuşma nabzı. level: yatay ışığı/kalınlığı/boy nabzı · width: lila-beyaz çekirdeğin eni
+ *  (geniş C/D tam en, yuvarlak E/F merkeze büzülür). A = dudak kapanması: yatay söner, incelir, gövde %1 basılır. */
+export const STARI_MOUTH_TALK: Record<MouthShape, {level: number; width: number}> = {
+  X: {level: 0, width: 1},
+  A: {level: 0, width: 1},
+  B: {level: 0.4, width: 1},
+  C: {level: 0.62, width: 1},
+  D: {level: 1, width: 1},
+  E: {level: 0.8, width: 0.55},
+  F: {level: 0.5, width: 0.4},
+  G: {level: 0.35, width: 0.75},
+  H: {level: 0.55, width: 0.85},
+};
 
 // Salınım frekansları ASLA karıştırılmaz (geç karelerde faz sıçraması olur): her duygunun salınım çıktısı
 // kendi sabit frekansıyla hesaplanır, sonra çıktılar karıştırılır.
@@ -325,7 +338,9 @@ type Solved = {
   win: Win; // göz yerleşimi için (kalınlaşmamış yatay)
   winDraw: Win; // çizim/kesim için (konuşurken yatay pencereye doğru kalınlaşır)
   keystone: P[] | null;
+  envelope: P[]; // pozlanmış iki dış kenarın arasındaki kama (kilit taşı konturu silüeti aşmasın)
   barPoly: P[];
+  barBot: [number, number]; // yatay alt çizgisinde iç kenarlar (hale klibi)
   barX: [number, number]; // yatay ortasında iç kenarlar
   yBar: number;
   barHalf: number;
@@ -336,6 +351,9 @@ type Solved = {
   shadeStrip: P[];
   lift: number;
   talk: number;
+  talkW: number; // çekirdek eni (ağız şekli)
+  closeA: number; // dudak kapanması ağırlığı (A)
+  bw: number; // arkaya dönüş ağırlığı 0..1 (stand ↔ stand-back geçişi)
   back: boolean;
   bust: boolean;
   flipEff: boolean;
@@ -359,7 +377,11 @@ const resolveEmotion = (p: StariProps): {emo: StariEmotion; from?: StariEmotion;
 const solve = (p: StariProps, frame: number, live: boolean): Solved => {
   const seed = p.seed ?? 0;
   const pose = p.pose;
-  const back = pose === 'stand-back';
+  // arkaya dönüş ağırlığı: stand ↔ stand-back geçişi poseMix ile yatayda basılarak döner (tek karede sıçramaz)
+  const backNow = pose === 'stand-back' ? 1 : 0;
+  const bw =
+    p.poseFrom !== undefined && p.poseMix !== undefined && p.poseMix < 1 ? lerp(p.poseFrom === 'stand-back' ? 1 : 0, backNow, smooth(p.poseMix)) : backNow;
+  const back = bw > 0.5;
   const bust = pose === 'bust';
   const {emo: e0, from, target, t: mixT} = resolveEmotion(p);
   const emo = {...e0};
@@ -375,9 +397,15 @@ const solve = (p: StariProps, frame: number, live: boolean): Solved => {
   const idle = live ? emo.idle : 0;
   const fr = live ? frame : 0;
 
-  // konuşma nabzı
-  const mouthTalk = p.mouth ? lerp(STARI_MOUTH_TALK[p.mouth], STARI_MOUTH_TALK[p.mouth2 ?? p.mouth], clamp(p.mouthT ?? 0, 0, 1)) : 0;
-  const talk = clamp(Math.max(mouthTalk, p.talkLevel ?? 0), 0, 1);
+  // konuşma nabzı (ağız şekli -> seviye + çekirdek eni + dudak kapanması)
+  const mT = clamp(p.mouthT ?? 0, 0, 1);
+  const mA = p.mouth ? STARI_MOUTH_TALK[p.mouth] : undefined;
+  const mB = p.mouth ? STARI_MOUTH_TALK[p.mouth2 ?? p.mouth] : undefined;
+  const mouthTalk = mA && mB ? lerp(mA.level, mB.level, mT) : 0;
+  const tl = p.talkLevel ?? 0;
+  const talk = clamp(Math.max(mouthTalk, tl), 0, 1);
+  const talkW = mA && mB && mouthTalk >= tl ? lerp(mA.width, mB.width, mT) : 1;
+  const closeA = p.mouth ? (1 - tl) * lerp(+(p.mouth === 'A'), +((p.mouth2 ?? p.mouth) === 'A'), mT) : 0;
 
   // droop türetimi
   const spread = emo.spread - 4.5 * emo.droop;
@@ -421,21 +449,27 @@ const solve = (p: StariProps, frame: number, live: boolean): Solved => {
 
   // yatay: her pozda terazide; iki iç kenar arasında poligon. Konuşurken kalınlaşır (göz yerleşimi sabit kalır).
   const yBar = (ap(mL, {x: L1(BAR_Y), y: BAR_Y}).y + ap(mR, {x: L2(BAR_Y), y: BAR_Y}).y) / 2;
-  const ky = 1 + 0.55 * talk;
+  const ky = 1 + 0.55 * talk - 0.25 * closeA; // kapanmada yatay incelir (dudak basılır)
+  const ovB = Math.max(OV, 1.6 / (UNIT * (p.scale ?? 1))); // küçük ölçekte de dikiş görünmesin
   const barHalf = BAR_HALF * ky;
   const yT = yBar - barHalf;
   const yB = yBar + barHalf;
   const barPoly: P[] = [
-    {x: xl(yT) - OV, y: yT},
-    {x: xr(yT) + OV, y: yT},
-    {x: xr(yB) + OV, y: yB},
-    {x: xl(yB) - OV, y: yB},
+    {x: xl(yT) - ovB, y: yT},
+    {x: xr(yT) + ovB, y: yT},
+    {x: xr(yB) + ovB, y: yB},
+    {x: xl(yB) - ovB, y: yB},
   ];
   const y0 = yBar - BAR_HALF;
   const win: Win = {apex: apexW, bl: {x: xl(y0), y: y0}, br: {x: xr(y0), y: y0}};
   const winDraw: Win = {apex: apexW, bl: {x: xl(yT), y: yT}, br: {x: xr(yT), y: yT}};
   // kilit taşı: açılınca dikişte açılan kama (tepe · iki dikiş ucu · pencere tepesi)
-  const keystone = rL - rR > 0.02 ? [APEX, liA, apexW, riA] : null;
+  // Her pozda çizilir: bacaklar farklı eksenlerde ölçeklendiği için toplu yaslanmada (rL ≈ rR) da dikiş kaması açılabilir.
+  // Kapanırken bacakların örtüştüğü alanda kalır; zarf klibi + pencere kesimi silüeti korur.
+  const keystone: P[] | null = Math.hypot(liA.x - riA.x, liA.y - riA.y) > 0.01 || Math.abs(rL - rR) > 0.02 ? [APEX, liA, apexW, riA] : null;
+  const eL = unit(APEX, ap(mL, OUT_L_MID));
+  const eR = unit(APEX, ap(mR, FOOT_R_OUT));
+  const envelope: P[] = [APEX, {x: APEX.x + eL.x * 400, y: APEX.y + eL.y * 400}, {x: APEX.x + eR.x * 400, y: APEX.y + eR.y * 400}];
 
   // kalın bacak sol dış kenarı aşmasın (içe kapanırken)
   const qL = ap(mL, OUT_L_MID);
@@ -457,31 +491,34 @@ const solve = (p: StariProps, frame: number, live: boolean): Solved => {
 
   // ezilme/uzama + nefes + konuşma ölçeği (tabandan)
   const br = breathe(fr, seed) * idle;
-  const size = emo.size * (1 + 0.018 * talk);
-  const sy = size * (1 + 0.15 * stretch) * (1 + 0.007 * br) * (1 - 0.07 * land);
-  const sx = size * (1 - 0.08 * stretch) * (1 - 0.003 * br) * (1 + 0.05 * land) * (1 - 0.05 * Math.abs(p.headTurn ?? 0));
+  const size = emo.size;
+  // konuşma: yalnızca dikeyde %3.5 uzama (soluk alma), dudak kapanmasında %1 basılma
+  const sy = size * (1 + 0.15 * stretch) * (1 + 0.007 * br) * (1 - 0.07 * land) * (1 + 0.035 * talk) * (1 - 0.01 * closeA);
+  const turn = Math.max(0.12, Math.abs(Math.cos(Math.PI * bw))); // arkaya dönüş: yatayda basılıp aynalanır
+  const sx = size * (1 - 0.08 * stretch) * (1 - 0.003 * br) * (1 + 0.05 * land) * (1 - 0.05 * Math.abs(p.headTurn ?? 0)) * turn;
   const scaleM = about(S(sx, sy), BASE);
 
   // eğim: yaslandığı taraftaki ayağın üstünde (devrilme değil, tek ayağa yüklenme)
   const tilt = clamp(headTilt * 0.15 + swayDeg, -6, 6);
   const pre = chain(scaleM, T(-shiftX, drop));
   const pivot = tilt >= 0 ? ap(pre, ap(mR, FOOT_R_OUT)) : ap(pre, ap(mL, FOOT_L_OUT));
-  const jx = emo.jitter * seeded(fr * 7, seed + 1, 9);
-  const jy = emo.jitter * 0.6 * seeded(fr * 5, seed + 2, 11);
+  // titreme: ölçüşemez düşük frekanslı sinüsler (~6–14 Hz), zarf sabit (mutlak kareden bağımsız)
+  const jx = emo.jitter * (0.6 * Math.sin(fr * 1.31 + seed * 7.1) + 0.4 * Math.sin(fr * 2.07 + seed * 3.3));
+  const jy = emo.jitter * 0.6 * (0.6 * Math.sin(fr * 1.73 + seed * 5.7) + 0.4 * Math.sin(fr * 2.91 + seed * 1.9));
   const body = chain(T(jx, jy - lift), about(R(tilt), pivot), pre);
 
   const scale = p.scale ?? 1;
-  const flipEff = !!p.flip !== back; // arkadan görünüş = ayna (A'nın arkası)
+  const flipEff = !!p.flip !== back; // arkadan görünüş = ayna (A'nın arkası); bw 0.5'te (en ince anda) döner
   const s = UNIT * scale;
   const place = chain(T(p.x, p.y), S(flipEff ? -s : s, s), T(-BASE.x, bust ? -BUST_Y : -BASE.y));
 
   const idleLook = live ? 0.25 * idle * seeded(fr, seed + 11, 0.45) : 0;
   return {
-    emo, emoFrom: from, mixT, rL, rR, mL, mR, body, place, win, winDraw, keystone, barPoly,
-    barX: [xl(yBar), xr(yBar)], yBar, barHalf, rClip, groundR: 311.0 - drop + 0.3,
+    emo, emoFrom: from, mixT, rL, rR, mL, mR, body, place, win, winDraw, keystone, envelope, barPoly,
+    barBot: [xl(yB), xr(yB)], barX: [xl(yBar), xr(yBar)], yBar, barHalf, rClip, groundR: 311.0 - drop + 0.3,
     leftEdge: [APEX, ap(mL, OUT_L_LOW)], rightEdge: [APEX, ap(mR, FOOT_R_OUT)],
     shadeStrip: SHADE_STRIP.map((q) => ap(mR, q)),
-    lift, talk, back, bust, flipEff, idleLook,
+    lift, talk, talkW, closeA, bw, back, bust, flipEff, idleLook,
   };
 };
 
@@ -619,7 +656,7 @@ const Eye: React.FC<{c: P; r: number; side: -1 | 1; shape: StariEyes; open: numb
 // Vurgu işaretleri — hepsi İ noktası (daire); logoda yıldız yok.
 // Geçişte opaklıkla değil ÖLÇEKLE solar (k = 0..1): renk hep doygun kalır, lacivertte gri lekeye dönmez.
 // ---------------------------------------------------------------------------
-const Marks: React.FC<{mark: StariMark; frame: number; seed: number; k: number; eyeCol: string}> = ({mark, frame, seed, k, eyeCol}) => {
+const Marks: React.FC<{mark: StariMark; frame: number; seed: number; k: number; eyeCol: string; tear?: {a: P; b: P; n: P}}> = ({mark, frame, seed, k, eyeCol, tear}) => {
   if (mark === 'none' || k <= 0.01) return null;
   const tw = (i: number) => 0.75 + 0.25 * seeded(frame, seed + i * 3.1, 3);
   switch (mark) {
@@ -688,6 +725,24 @@ const Marks: React.FC<{mark: StariMark; frame: number; seed: number; k: number; 
     }
     case 'sweat':
       return <circle cx={668} cy={128 + ((frame % 40) / 40) * 10} r={7 * k} fill={C.talkCore} />;
+    case 'tear': {
+      // pencerenin dış-alt köşesi hizasından ince bacağın dış kenarı boyunca süzülen damla (30 kare döngü)
+      if (!tear) return null;
+      const t = ((frame + seed * 11) % 30) / 30;
+      const u = 0.5 - 0.5 * Math.cos(Math.PI * t); // yumuşak hızlanma/yavaşlama
+      const s = Math.sin(Math.PI * t); // iki uçta ölçekle solar
+      const r = 8 * k * Math.min(1, s * 1.6);
+      if (r < 0.3) return null;
+      const off = 7.5; // kenardan dışarı (lacivert zemin üstünde okunur)
+      const cx = lerp(tear.a.x, tear.b.x, u) + tear.n.x * off;
+      const cy = lerp(tear.a.y, tear.b.y, u) + tear.n.y * off;
+      return (
+        <path
+          d={`M ${cx} ${cy - 2.1 * r} Q ${cx + 1.05 * r} ${cy - 0.6 * r} ${cx + r} ${cy} A ${r} ${r} 0 1 1 ${cx - r} ${cy} Q ${cx - 1.05 * r} ${cy - 0.6 * r} ${cx} ${cy - 2.1 * r} Z`}
+          fill={C.talkCore}
+        />
+      );
+    }
     default:
       return null; // blush: pencere klibi içinde çizilir
   }
@@ -705,6 +760,8 @@ export const Stari: React.FC<StariProps> = (p) => {
   const scale = p.scale ?? 1;
   const sv = solve(p, frame, true);
   const {emo, back, win, winDraw, talk} = sv;
+  // arkaya dönerken gözler ve pencere ışığı ilk yarıda söner
+  const frontK = 1 - smooth(sv.bw * 2);
 
   // renkler (ölçülen logo renkleri)
   const baseC = mix(mix(mix(C.lime, C.dimTo, emo.dim * 0.55), shade(C.lime, 0.45), emo.darken), C.rim, 0.12 * emo.flush);
@@ -712,13 +769,22 @@ export const Stari: React.FC<StariProps> = (p) => {
   const lightC = tint(baseC, 0.4);
   const eyeC = mix(mix(C.lavender, '#8A86A0', emo.dim * 0.5), '#FFFFFF', talk * 0.15);
   const talkCurve = Math.pow(talk, 0.8);
-  const barLight = back ? talkCurve * 0.3 : Math.min(1, emo.bar * (1 + 0.45 * emo.idle * Math.sin(frame / 17 + seed)) + talkCurve);
-  const warm = back ? 0 : Math.min(1, emo.warm + talkCurve * 0.45);
+  // Yatay ışığı: konuşma dinlenme seviyesinin YERİNE geçer (üstüne eklenmez). Dinlenme seviyesi 0.45'te tavanlanır,
+  // nefes nabzı ±%5 ve konuşurken susar (hece gibi okunmasın). Dudak kapanması (A) o karede yatayı söndürür.
+  const idleBar = emo.bar * (1 + 0.05 * emo.idle * (1 - talk) * Math.sin(frame / 17 + seed));
+  const barLight = (back ? talkCurve * 0.3 : lerp(Math.min(idleBar, 0.45), 1, talkCurve)) * (1 - sv.closeA);
+  // duygu ışığı yatayı beyaza değil lilaya çeker (logo yatayı korunur); kapanmada bir ton koyulaşır
+  const barFill = mix(mix(baseC, C.lavender, 0.35 * Math.min(1, emo.bar) * (1 - sv.closeA)), shade(baseC, 0.22), sv.closeA);
+  const coreOp = talkCurve * 0.85 * (back ? 0.3 : 1); // lila-beyaz çekirdek YALNIZCA konuşurken
+  const warm = Math.min(1, emo.warm + talkCurve * 0.45) * frontK;
 
   const rim = {...DEFAULT_RIM, ...(p.rim ?? {})};
   const rimOnRight = (rim.side === 'right') !== sv.flipEff;
   const pxPerUnit = UNIT * scale;
-  const rimW = Math.max(2.4, Math.min(9, 7 / Math.sqrt(Math.max(pxPerUnit, 0.05))));
+  // ince sıcak bant: ekranda ~2 px kalır (kontur maskede yarıya kesilir)
+  const rimW = Math.max(1.2, Math.min(9, 4.4 / Math.max(pxPerUnit, 0.05)));
+  // kilit taşı konturu: ölçekten bağımsız ≥ ~1.2 px bindirme (dikiş saç teli kalmasın); zarf klibiyle silüeti aşmaz
+  const ksW = Math.max(1.4, 2.4 / Math.max(pxPerUnit, 0.05));
   const edgeLine = (a: [P, P]) => `M ${a[0].x} ${a[0].y} L ${a[1].x} ${a[1].y}`;
   const leftEdge = edgeLine(sv.leftEdge);
   const rightEdge = edgeLine(sv.rightEdge);
@@ -728,7 +794,10 @@ export const Stari: React.FC<StariProps> = (p) => {
   const baseLook = p.lookX !== undefined ? p.lookX * fs : emo.lookX;
   const lookX = clamp(baseLook + (p.headTurn ?? 0) * 0.6 * fs + sv.idleLook, -1, 1);
   const lookY = clamp((p.lookY ?? emo.lookY) + emo.droop * 0.8, -1, 1);
-  const eg = placeEyes(win, emo, lookX, lookY);
+  const eg0 = placeEyes(win, emo, lookX, lookY);
+  // açık ünlülerde gözler hafifçe kalkar (soluk alma)
+  const eUp = -1.5 * talk;
+  const eg = {...eg0, l: {x: eg0.l.x, y: eg0.l.y + eUp}, r: {x: eg0.r.x, y: eg0.r.y + eUp}};
   const blinkOpen = 1 - blink(frame, seed);
   const fromShape = sv.emoFrom?.eyes;
   const crossEyes = !!fromShape && fromShape !== emo.eyes && sv.mixT < 1;
@@ -738,19 +807,23 @@ export const Stari: React.FC<StariProps> = (p) => {
   const eyeOpen = Math.min(blinkOpen, dip);
 
   const markKs: {mark: StariMark; k: number}[] = [];
-  if (!back) {
+  if (frontK > 0.01) {
     if (sv.emoFrom && sv.emoFrom.mark !== emo.mark && sv.mixT < 1) {
-      markKs.push({mark: sv.emoFrom.mark, k: 1 - sv.mixT});
-      markKs.push({mark: emo.mark, k: sv.mixT});
-    } else markKs.push({mark: emo.mark, k: 1});
+      markKs.push({mark: sv.emoFrom.mark, k: (1 - sv.mixT) * frontK});
+      markKs.push({mark: emo.mark, k: sv.mixT * frontK});
+    } else markKs.push({mark: emo.mark, k: frontK});
   }
   const mk = (m: StariMark) => markKs.filter((o) => o.mark === m).reduce((a, o) => a + o.k, 0);
 
   // parçalar (fill verilerek tekrar kullanılır: renk, silüet maskesi, parıltı, kontur)
-  const parts = (fill: string) => (
+  const parts = (fill: string, barF: string = fill) => (
     <>
-      {sv.keystone && <polygon points={pts(sv.keystone)} fill={fill} />}
-      <polygon points={pts(sv.barPoly)} fill={fill} />
+      {sv.keystone && (
+        <g clipPath={`url(#${id('env')})`}>
+          <polygon points={pts(sv.keystone)} fill={fill} stroke={fill} strokeWidth={ksW} strokeLinejoin="round" />
+        </g>
+      )}
+      <polygon points={pts(sv.barPoly)} fill={barF} />
       <g transform={svgM(sv.mL)}>
         <g mask={`url(#${id('m-legL')})`}>
           <path d={A_SOLID} fill={fill} />
@@ -779,6 +852,21 @@ export const Stari: React.FC<StariProps> = (p) => {
   const blushK = mk('blush');
   const edgeR = 1.4 / Math.max(pxPerUnit, 0.05);
   const [bx0, bx1] = sv.barX;
+  const yBot = sv.yBar + sv.barHalf;
+  // hale klibi: pencere + yatay (yatayın altındaki açık lacivert bacak arasına lila sızmaz)
+  const haloClip = [winDraw.apex, {x: sv.barBot[1] + OV, y: yBot}, {x: sv.barBot[0] - OV, y: yBot}];
+  // çekirdek: eni ağız şekline göre (yuvarlak ünlüler merkeze büzülür)
+  const coreW = Math.max(sv.barHalf * 1.44, (bx1 - bx0 - 6) * sv.talkW);
+  const coreX = (bx0 + bx1) / 2 - coreW / 2;
+  // gözyaşı yolu: pencere alt hizasından ince bacağın (pozlanmış) dış kenarı boyunca aşağı
+  const oL = sv.leftEdge[1];
+  const tearY0 = (winDraw.bl.y + winDraw.apex.y) / 2 + 10;
+  const tearY1 = Math.min(oL.y - 8, yBot + 18);
+  const outN = (() => {
+    const d = unit(APEX, oL);
+    return {x: d.y, y: -d.x}; // kenarın dış normali (sola)
+  })();
+  const tear = {a: {x: xAtY(APEX, oL, tearY0), y: tearY0}, b: {x: xAtY(APEX, oL, tearY1), y: tearY1}, n: outN.x < 0 ? outN : {x: -outN.x, y: -outN.y}};
 
   const bodyLayers = (
     <g transform={svgM(sv.body)}>
@@ -793,6 +881,12 @@ export const Stari: React.FC<StariProps> = (p) => {
         </clipPath>
         <clipPath id={id('rclip')}>
           <polygon points={pts(sv.rClip)} />
+        </clipPath>
+        <clipPath id={id('env')}>
+          <polygon points={pts(sv.envelope)} />
+        </clipPath>
+        <clipPath id={id('halo')}>
+          <polygon points={pts(haloClip)} />
         </clipPath>
         <mask id={id('cut')} maskUnits="userSpaceOnUse" x={300} y={-60} width={600} height={440}>
           <rect x={300} y={-60} width={600} height={440} fill="#FFFFFF" />
@@ -817,18 +911,17 @@ export const Stari: React.FC<StariProps> = (p) => {
           <stop offset="0" stopColor={C.lavender} stopOpacity={0.55} />
           <stop offset="1" stopColor={C.lavender} stopOpacity={0} />
         </radialGradient>
-        <filter id={id('glowT')} x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation={3.5} />
-          <feColorMatrix type="saturate" values="1.4" />
-        </filter>
         <filter id={id('glowW')} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation={12} />
+          <feGaussianBlur stdDeviation={9} />
         </filter>
         <filter id={id('barGlow')} x="-30%" y="-400%" width="160%" height="900%">
           <feGaussianBlur stdDeviation={4.5 + 2.5 * talk} />
         </filter>
+        <filter id={id('soft')} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation={2.5} />
+        </filter>
         <filter id={id('blushF')} x="-50%" y="-80%" width="200%" height="260%">
-          <feGaussianBlur stdDeviation={2.2} />
+          <feGaussianBlur stdDeviation={0.7} />
         </filter>
         {p.edge && (
           <filter id={id('edgeF')} x="-10%" y="-10%" width="120%" height="120%">
@@ -837,16 +930,11 @@ export const Stari: React.FC<StariProps> = (p) => {
         )}
       </defs>
 
-      {/* parıltı: dar doygun lime + geniş hafif hale (normal karışım, beyaza çekilmez) */}
+      {/* parıltı: tek geniş hale, screen karışımı (lacivertte zeytin saçağı yok); nötrde kapalı — logo gibi keskin */}
       {emo.glow > 0.02 && (
-        <>
-          <g filter={`url(#${id('glowW')})`} opacity={0.12 * emo.glow}>
-            {parts(C.glowLime)}
-          </g>
-          <g filter={`url(#${id('glowT')})`} opacity={0.45 * emo.glow}>
-            {parts(C.glowLime)}
-          </g>
-        </>
+        <g filter={`url(#${id('glowW')})`} opacity={Math.min(0.35, 0.35 * emo.glow)} style={{mixBlendMode: 'screen'}}>
+          {parts(C.glowLime)}
+        </g>
       )}
 
       {mk('sparkle') > 0 && <Marks mark="sparkle" frame={frame} seed={seed} k={mk('sparkle')} eyeCol={eyeC} />}
@@ -865,45 +953,47 @@ export const Stari: React.FC<StariProps> = (p) => {
           {back && <rect x={wMidX + wW * 0.12} y={win.apex.y - 5} width={3} height={140} fill={C.stripeWhite} opacity={0.3} />}
         </g>
         {warm > 0.01 && <rect x={win.bl.x - 10} y={win.apex.y - 10} width={wW + 20} height={140} fill={`url(#${id('winG')})`} opacity={warm * 0.8} />}
-        {/* pencere çerçevesine vuran lila iç ışık — yalnızca pencere içinde (lime üstünde gri-bej çerçeve olmasın) */}
-        {warm > 0.01 && <polygon points={pts(W)} fill="none" stroke={C.lavender} strokeWidth={4} strokeLinejoin="round" opacity={0.15 + 0.35 * warm} />}
-        {!back && blushK > 0.01 && (
-          <g filter={`url(#${id('blushF')})`} opacity={0.55}>
-            <ellipse cx={eg.l.x - eg.rl * 0.35} cy={eg.l.y + eg.rl * 0.95} rx={eg.rl * 0.95 * blushK} ry={eg.rl * 0.42 * blushK} fill={C.blush} />
-            <ellipse cx={eg.r.x + eg.rr * 0.35} cy={eg.r.y + eg.rr * 0.95} rx={eg.rr * 0.95 * blushK} ry={eg.rr * 0.42 * blushK} fill={C.blush} />
-          </g>
-        )}
-        {!back && (
-          <g>
+        {frontK > 0.01 && (
+          <g opacity={frontK}>
+            {blushK > 0.01 && (
+              <g filter={`url(#${id('blushF')})`} opacity={0.85}>
+                <ellipse cx={eg.l.x - eg.rl * 0.2} cy={eg.l.y + eg.rl * 0.75} rx={eg.rl * 0.78 * blushK} ry={eg.rl * 0.3 * blushK} fill={C.blush} />
+                <ellipse cx={eg.r.x + eg.rr * 0.2} cy={eg.r.y + eg.rr * 0.75} rx={eg.rr * 0.78 * blushK} ry={eg.rr * 0.3 * blushK} fill={C.blush} />
+              </g>
+            )}
             <Eye c={eg.l} r={eg.rl} side={-1} shape={eyeShape} open={eyeOpen} squash={dip} col={eyeC} lx={lookX} ly={lookY} uid={id('eL')} frame={frame} />
             <Eye c={eg.r} r={eg.rr} side={1} shape={eyeShape} open={eyeOpen} squash={dip} col={eyeC} lx={lookX} ly={lookY} uid={id('eR')} frame={frame} />
           </g>
         )}
       </g>
 
-      {/* konuşma halesi gövdenin ALTINDA: bacaklar taşmayı gizler, lime üstünde lila bulanıklık yok */}
+      {/* yatay halesi: gövdenin altında, pencere+yatay üçgenine kırpılı -> yalnızca pencerenin alt kısmı lila aydınlanır */}
       {barLight > 0.01 && (
-        <rect x={bx0 - 2} y={sv.yBar - sv.barHalf - 2} width={bx1 - bx0 + 4} height={sv.barHalf * 2 + 4} rx={sv.barHalf + 2} fill={C.lavender} filter={`url(#${id('barGlow')})`} opacity={barLight} />
+        <g clipPath={`url(#${id('halo')})`}>
+          <rect x={coreX - 2} y={sv.yBar - sv.barHalf - 2} width={coreW + 4} height={sv.barHalf * 2 + 4} rx={sv.barHalf + 2} fill={C.lavender} filter={`url(#${id('barGlow')})`} opacity={barLight} />
+        </g>
       )}
 
       {/* GÖVDE: parçalar + pozlanmış uzayda ışık/gölge; pencere her pozda kesilir */}
       <g mask={`url(#${id('cut')})`}>
-        {parts(baseC)}
+        {parts(baseC, barFill)}
         <g mask={`url(#${id('sil')})`}>
           <polygon points={pts(sv.shadeStrip)} fill={shadeC} />
           <rect x={400} y={50} width={340} height={280} fill={`url(#${id('softG')})`} />
-          <path d={leftEdge} fill="none" stroke={`url(#${id('lightG')})`} strokeWidth={13} opacity={0.85} />
-          {/* sıcak kenar ışığı (rim) */}
+          <g filter={`url(#${id('soft')})`}>
+            <path d={leftEdge} fill="none" stroke={`url(#${id('lightG')})`} strokeWidth={8} opacity={0.5} />
+          </g>
+          {/* sıcak kenar ışığı (rim) — ince bant */}
           <path d={rimOnRight ? rightEdge : leftEdge} fill="none" stroke={rim.color} strokeWidth={rimW} opacity={0.85 * (1 - emo.dim * 0.7)} />
         </g>
       </g>
 
-      {/* yatay = konuşma ışığı (ses nabzı): çekirdek pencere altı boyunca */}
-      {barLight > 0.01 && (
-        <rect x={bx0 + 3} y={sv.yBar - sv.barHalf * 0.72} width={bx1 - bx0 - 6} height={sv.barHalf * 1.44} rx={sv.barHalf * 0.72} fill={C.talkCore} opacity={barLight * 0.85} />
+      {/* yatay = konuşma ışığı (ses nabzı): lila-beyaz çekirdek yalnızca konuşurken, eni ağız şekline göre */}
+      {coreOp > 0.01 && (
+        <rect x={coreX} y={sv.yBar - sv.barHalf * 0.72} width={coreW} height={sv.barHalf * 1.44} rx={sv.barHalf * 0.72} fill={C.talkCore} opacity={coreOp} />
       )}
 
-      {(['alert', 'think', 'sweat'] as StariMark[]).map((m) => (mk(m) > 0 ? <Marks key={m} mark={m} frame={frame} seed={seed} k={mk(m)} eyeCol={eyeC} /> : null))}
+      {(['alert', 'think', 'sweat', 'tear'] as StariMark[]).map((m) => (mk(m) > 0 ? <Marks key={m} mark={m} frame={frame} seed={seed} k={mk(m)} eyeCol={eyeC} tear={tear} /> : null))}
 
       {p.showRig && (
         <g>
