@@ -163,8 +163,8 @@ type ExprSpec = {
   tilt?: number;
 };
 const EXPR: Record<Expr, ExprSpec> = {
-  neutral: {browIn: 0, browOut: 0, browY: 0, lid: 0.14, lower: 0.05, eye: 1, iris: 1, k: 1, mouth: 'X', cheek: 0, forehead: 0.2, bags: 0.45},
-  happy: {browIn: 2, browOut: 3, browY: 5, lid: 0.06, lower: 0.5, eye: 1, iris: 1, k: 9, mouth: 'smile', cheek: 1.4, forehead: 0.2, bags: 0.4, tilt: 2},
+  neutral: {browIn: 0, browOut: 0, browY: 0, lid: 0.26, lower: 0.16, eye: 1, iris: 1, k: 1, mouth: 'X', cheek: 0, forehead: 0.2, bags: 0.45},
+  happy: {browIn: 2, browOut: 3, browY: 8, lid: 0.08, lower: 0.62, eye: 1, iris: 1, k: 9, mouth: 'smile', cheek: 2, forehead: 0.2, bags: 0.4, tilt: 2},
   sad: {browIn: 12, browOut: -6, browY: 0, lid: 0.34, lower: 0.06, eye: 1, iris: 1, k: -7, mouth: 'frown', cheek: 0, forehead: 0.6, bags: 0.6, look: [0, 0.55], tilt: -5},
   surprised: {browIn: 10, browOut: 9, browY: 10, lid: 0, lower: 0, eye: 1.1, iris: 0.8, k: 0, mouth: 'E', cheek: 0, forehead: 1, bags: 0.4},
   tired: {browIn: 0, browOut: -3, browY: -3, lid: 0.52, lower: 0.12, eye: 1, iris: 1, k: -2, mouth: 'frown', cheek: 0, forehead: 0.2, bags: 1, look: [0, 0.25], tilt: 2},
@@ -175,15 +175,42 @@ const EXPR: Record<Expr, ExprSpec> = {
 };
 const EXPR_K: Record<Expr, number> = {neutral: 0.5, happy: 5, sad: -5, surprised: 0, tired: -1, teary: -3, laugh: 6, worried: -3, thinking: -1};
 
-type ExprMix = ExprSpec & {tearO: number; sweatO: number};
+type MouthKey = ExprSpec['mouth'];
+type ExprMix = ExprSpec & {
+  tearO: number;
+  sweatO: number;
+  kLip: number; // dudak senkronunda ağız köşesi (ifadeler arası karışır)
+  // geçiş (rehber §7): iki ağız / kapalı-açık göz opaklıkla üst üste
+  mouthA: MouthKey;
+  mouthB: MouthKey;
+  mx: number; // 0 → A, 1 → B (smoothstep 0.3..0.7)
+  closedA: boolean;
+  closedB: boolean;
+};
 const NUM_KEYS = ['browIn', 'browOut', 'browY', 'lid', 'lower', 'eye', 'iris', 'k', 'cheek', 'forehead', 'bags', 'tilt', 'asym'] as const;
-/** İki ifade arası karışım (rehber §7: 8–16 karelik geçiş). Sayısal alanlar lerp, ağız/kapalı göz 0.5'te değişir. */
+const smooth = (a: number, b: number, v: number) => {
+  const x = clamp((v - a) / (b - a), 0, 1);
+  return x * x * (3 - 2 * x);
+};
+/** İki ifade arası karışım (rehber §7: 8–16 karelik geçiş). Sayısal alanlar lerp; ağız ve kapalı göz opaklıkla çapraz geçer (pat diye değişmez). */
 const blendExpr = (from: Expr, to: Expr | undefined, mix: number): ExprMix => {
   const A = EXPR[from];
   const m = to ? clamp(mix, 0, 1) : 0;
-  if (!to || m <= 0) return {...A, tearO: A.tears ? 1 : 0, sweatO: A.sweat ? 1 : 0};
+  const closedA = !!A.happyClosed;
+  if (!to || m <= 0) return {...A, tearO: A.tears ? 1 : 0, sweatO: A.sweat ? 1 : 0, kLip: EXPR_K[from], mouthA: A.mouth, mouthB: A.mouth, mx: 0, closedA, closedB: closedA};
   const B = EXPR[to];
-  const out: ExprMix = {...(m < 0.5 ? A : B), tearO: (A.tears ? 1 - m : 0) + (B.tears ? m : 0), sweatO: (A.sweat ? 1 - m : 0) + (B.sweat ? m : 0)};
+  const mx = smooth(0.3, 0.7, m);
+  const out: ExprMix = {
+    ...(m < 0.5 ? A : B),
+    tearO: (A.tears ? 1 - m : 0) + (B.tears ? m : 0),
+    sweatO: (A.sweat ? 1 - m : 0) + (B.sweat ? m : 0),
+    kLip: EXPR_K[from] + (EXPR_K[to] - EXPR_K[from]) * m,
+    mouthA: A.mouth,
+    mouthB: B.mouth,
+    mx,
+    closedA,
+    closedB: !!B.happyClosed,
+  };
   for (const key of NUM_KEYS) {
     const va = A[key] ?? 0;
     const vb = B[key] ?? 0;
@@ -194,6 +221,7 @@ const blendExpr = (from: Expr, to: Expr | undefined, mix: number): ExprMix => {
   out.look = [la[0] + (lb[0] - la[0]) * m, la[1] + (lb[1] - la[1]) * m];
   out.tears = out.tearO > 0.01;
   out.sweat = out.sweatO > 0.01;
+  out.happyClosed = mx >= 0.5 ? out.closedB : out.closedA;
   return out;
 };
 
@@ -247,13 +275,14 @@ const stacheFor = (m: ExprSpec['mouth'], k: number) => {
     case 'F':
       return {...base, dy: 2.5, dw: -10};
     case 'G':
-      return {...base, dy: 4, dw: -3};
+      // f/v: bıyık hafif kalkar → üst dişler alt dudağa basarken görünür
+      return {...base, dy: -2.5, dw: -2};
     case 'H':
       return {...base, dy: -1.5, dw: 1};
     case 'laugh':
-      return {...base, dy: -2.5, dw: 5};
+      return {...base, dy: -3, dw: 6, curl: k * 1.35};
     case 'smile':
-      return {...base, dy: -1.5, dw: 5};
+      return {...base, dy: -3, dw: 5, curl: k * 1.5};
     case 'grimace':
       return {...base, dy: -1, dw: 4, curl: -2};
     default:
@@ -301,20 +330,22 @@ const drawMouth = (c: Ctx, m: ExprSpec['mouth'], k: number, sx: number) => {
   if (m === 'G') {
     // f/v: üst dişler alt dudağa basar; alt dudak dişlerin altını örter (karanlık iç yok)
     out.push(
-      <path key="gt" d={D`M -13 -1 L 13 -1 Q 12.5 5 0 5.5 Q -12.5 5 -13 -1 Z`} fill={C.teeth} />,
-      <path key="gd" d={D`M -13 -1 L 13 -1 L 13 1 L -13 1 Z`} fill={shade(C.teeth, 0.12)} />,
-      <path key="gl" d={D`M -15 3.5 Q 0 11 15 3.5 Q 0 20 -15 3.5 Z`} fill={tint(lip, 0.2)} />,
-      <path key="gh" d={D`M -7 10.5 Q 0 13 7 10.5`} stroke={tint(lip, 0.45)} strokeWidth={1.8} fill="none" strokeLinecap="round" />,
+      <path key="gl" d={D`M -16 3 Q 0 9 16 3 Q 0 21 -16 3 Z`} fill={shade(lip, 0.05)} />,
+      <path key="gt" d={D`M -11 -2 L 11 -2 Q 10.5 6.5 0 7 Q -10.5 6.5 -11 -2 Z`} fill={C.teeth} />,
+      <path key="gd" d={D`M -11 -2 L 11 -2 L 11 0.5 L -11 0.5 Z`} fill={shade(C.teeth, 0.12)} />,
+      <path key="gc" d={D`M -0.5 0 L -0.5 6.5`} stroke={shade(C.teeth, 0.14)} strokeWidth={1.2} />,
+      <path key="gh" d={D`M -6 12.5 Q 0 14.5 6 12.5`} stroke={tint(lip, 0.3)} strokeWidth={1.8} fill="none" strokeLinecap="round" />,
       <path key="gs" d={D`M -9 21 Q 0 24 9 21`} stroke={shade(S)} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.6} />,
     );
     return wrap();
   }
   if (!spec.open) {
-    const w = m === 'A' ? 16 : m === 'side' ? 13 : 15.5;
+    const w = m === 'A' ? 16 : m === 'side' ? 13 : m === 'smile' ? 19.5 : 15.5;
     let d: string;
     if (m === 'wavy') d = D`M ${-w} ${-k + 1} C ${-w * 0.45} ${-4} ${w * 0.35} ${4} ${w} ${-k + 1}`;
     else if (m === 'side') d = D`M ${-w * 0.4} ${2} Q ${w * 0.5} ${4} ${w * 1.15} ${-3}`;
-    else if (m === 'A') d = D`M ${-w} 1 Q 0 ${2.4} ${w} 1`;
+    else if (m === 'A') d = D`M ${-w} ${1 - k * 0.6} Q 0 ${2.4 + k * 0.35} ${w} ${1 - k * 0.6}`;
+    else if (m === 'smile') d = D`M ${-w} ${-k * 0.62} Q 0 ${k * 0.95} ${w} ${-k * 0.62}`;
     else d = D`M ${-w} ${-k} Q 0 ${k * 0.55} ${w} ${-k}`;
     const lipY = m === 'A' ? 6 : 4.5;
     if (m === 'A') {
@@ -323,7 +354,7 @@ const drawMouth = (c: Ctx, m: ExprSpec['mouth'], k: number, sx: number) => {
         <path key="ap" d={D`M ${-w * 0.8} -2.6 Q 0 -5 ${w * 0.8} -2.6`} stroke={tint(lip, 0.15)} strokeWidth={1.5} fill="none" strokeLinecap="round" opacity={0.8} />,
         <path key="ll" d={D`M ${-w * 0.7} 4 Q 0 11 ${w * 0.7} 4 Q 0 6 ${-w * 0.7} 4 Z`} fill={tint(lip, 0.16)} />,
         <path key="ml" d={d} stroke={line} strokeWidth={2.6} fill="none" strokeLinecap="round" />,
-        <path key="ac" d={D`M ${-w - 1} -2 Q ${-w + 2} 1 ${-w - 1} 4 M ${w + 1} -2 Q ${w - 2} 1 ${w + 1} 4`} stroke={shade(S, 0.22)} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.8} />,
+        <path key="ac" d={D`M ${-w - 1} ${-2 - k * 0.6} Q ${-w + 2} ${1 - k * 0.6} ${-w - 1} ${4 - k * 0.6} M ${w + 1} ${-2 - k * 0.6} Q ${w - 2} ${1 - k * 0.6} ${w + 1} ${4 - k * 0.6}`} stroke={shade(S, 0.22)} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.8} />,
         <path key="ab" d={D`M ${-w * 0.5} 14 Q 0 18 ${w * 0.5} 14`} stroke={shade(S, 0.18)} strokeWidth={2.8} fill="none" strokeLinecap="round" opacity={0.65} />,
       );
       return wrap();
@@ -335,7 +366,7 @@ const drawMouth = (c: Ctx, m: ExprSpec['mouth'], k: number, sx: number) => {
     );
     if (m === 'smile') {
       out.push(
-        <path key="dl" d={D`M ${-w - 3} ${-k - 2} Q ${-w - 1} ${-k} ${-w + 1} ${-k + 2}  M ${w + 3} ${-k - 2} Q ${w + 1} ${-k} ${w - 1} ${-k + 2}`} stroke={shade(S)} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.7} />,
+        <path key="dl" d={D`M ${-w - 3} ${-k * 0.62 - 3} Q ${-w - 1} ${-k * 0.62} ${-w + 1} ${-k * 0.62 + 2}  M ${w + 3} ${-k * 0.62 - 3} Q ${w + 1} ${-k * 0.62} ${w - 1} ${-k * 0.62 + 2}`} stroke={shade(S)} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.7} />,
       );
     }
     return wrap();
@@ -375,26 +406,32 @@ const drawMouth = (c: Ctx, m: ExprSpec['mouth'], k: number, sx: number) => {
   return wrap();
 };
 
-const drawEye = (c: Ctx, cx: number, cy: number, kx: number, e: ExprMix, o: HeadOpts, far: boolean) => {
+const drawEye = (c: Ctx, cx: number, cy: number, kx: number, e: ExprMix, o: HeadOpts, far: boolean): React.ReactNode => {
+  // geçiş: kapalı mutlu göz (^) ↔ açık göz opaklıkla çapraz geçer
+  if (e.closedA !== e.closedB && e.mx > 0 && e.mx < 1) {
+    const wC = e.closedB ? e.mx : 1 - e.mx;
+    return (
+      <g>
+        <g opacity={r1(1 - wC)}>{drawEye(c, cx, cy, kx, {...e, happyClosed: false, closedA: false, closedB: false}, o, far)}</g>
+        <g opacity={r1(wC)}>{drawEye(c, cx, cy, kx, {...e, happyClosed: true, closedA: true, closedB: true}, o, far)}</g>
+      </g>
+    );
+  }
   const rx = 13.5 * e.eye * kx;
   const ry = 15.5 * e.eye;
   const S = C.skin;
   const lid = clamp(Math.max(e.lid, o.blinkAmt), 0, 1);
-  const top = -ry * 1.12;
-  const lidY = top + (ry * 1.12 + ry * 0.82) * lid; // 1 → tamamen kapalı (alt kirpik hattı)
-  const outer = far ? 1 : -1; // dış köşe yönü
-  const white = D`M ${-rx} 1 C ${-rx} ${-ry * 1.38} ${rx} ${-ry * 1.38} ${rx} 1 C ${rx} ${ry * 1.12} ${-rx} ${ry * 1.12} ${-rx} 1 Z`;
+  const q = far ? 1 : -1; // dış köşe yönü
   const g: React.ReactNode[] = [];
   // yaş: göz altı torbası
   g.push(<path key="bag" d={D`M ${-rx * 0.8} ${ry + 3} Q 0 ${ry + 9 + e.bags * 2} ${rx * 0.85} ${ry + 3}`} stroke={shade(S, 0.16)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.15 + e.bags * 0.25} />);
-  const crow = (y0: number) => <path key="cf" d={D`M ${outer * (rx + 4)} ${y0} l ${outer * 4} -2.5 M ${outer * (rx + 4)} ${y0 + 5} l ${outer * 4} 1`} stroke={shade(S, 0.2)} strokeWidth={1.4} strokeLinecap="round" opacity={0.35} />;
+  const crow = (y0: number) => <path key="cf" d={D`M ${q * (rx + 5)} ${y0} l ${q * 4} -2.5 M ${q * (rx + 5)} ${y0 + 5} l ${q * 4} 1`} stroke={shade(S, 0.2)} strokeWidth={1.4} strokeLinecap="round" opacity={0.35} />;
   if (e.happyClosed) {
     // gülme: ^ ^ kapalı mutlu göz (göz kırpmada yalnızca kavis basılır, göz asla açılmaz)
     const arc = -ry * 0.95 * (1 - o.blinkAmt * 0.35);
     g.push(<path key="hc" d={D`M ${-rx * 0.95} 4 Q 0 ${arc} ${rx * 0.95} 4`} stroke={C.lash} strokeWidth={4.2} fill="none" strokeLinecap="round" />, crow(-1));
     return <g transform={`translate(${r1(cx)} ${r1(cy)})`}>{g}</g>;
   }
-  const crease = <path key="crease" d={D`M ${-rx * 0.8} ${lidY - 6 - (1 - lid) * 2} Q 0 ${lidY - 10 - (1 - lid) * 2} ${rx * 0.85} ${lidY - 6 - (1 - lid) * 2}`} stroke={shade(S, 0.14)} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.6} />;
   if (lid >= 0.95) {
     // tamamen kapalı: beyaz hiç çizilmez → hayalet oval kalmaz
     g.push(
@@ -403,46 +440,45 @@ const drawEye = (c: Ctx, cx: number, cy: number, kx: number, e: ExprMix, o: Head
     );
     return <g transform={`translate(${r1(cx)} ${r1(cy)})`}>{g}</g>;
   }
+  // Badem göz: üst kapak ve alt kapak çizgileri İKİ köşeden geçer → beyaz her zaman sivri köşeli, çerçevesiz "kulakçık" kalmaz.
+  const P0 = {x: -q * rx, y: 2}; // iç köşe (hafif aşağıda)
+  const P2 = {x: q * rx, y: 0}; // dış köşe
+  const lowerY = ry * 1.05 - ry * 1.3 * e.lower; // alt kapak tepe noktası (büyüdükçe yanak iter)
+  const cLow = {x: -q * rx * 0.12, y: 2 * lowerY - 1};
+  const cTop = -ry * 2.25; // kapak tam açık
+  const cLid = {x: q * rx * 0.14, y: Math.min(cTop + (cLow.y - cTop) * lid, cLow.y - 1)};
+  const open = `M ${pt(P0)} Q ${pt(cLid)} ${pt(P2)} Q ${pt(cLow)} ${pt(P0)} Z`;
   const idW = nid(c, 'e');
-  const idL = nid(c, 'l');
-  const lowerY = ry * 1.05 - ry * 1.3 * e.lower;
-  // kapaklar beyazı örtmez; beyaz kapak alanının DIŞINDA kırpılır (kenar yumuşatma artığı kalmaz)
-  const lidArea = D`M ${-rx - 4} ${lidY + 1} Q 0 ${lidY - 2.5} ${rx + 4} ${lidY + 1} L ${rx + 4} ${lowerY + 2} Q 0 ${lowerY - 3} ${-rx - 4} ${lowerY + 2} Z`;
   c.defs.push(
     <clipPath key={idW} id={idW}>
-      <path d={white} />
-    </clipPath>,
-    <clipPath key={idL} id={idL}>
-      <path d={lidArea} />
+      <path d={open} />
     </clipPath>,
   );
   const ix = clamp(o.lookX, -1, 1) * 5.5 * kx;
   const iy = clamp(o.lookY, -1, 1) * 4.5 + 1.5;
   const ir = 9.6 * e.iris;
+  const lidLine = `M ${pt(P0)} Q ${pt(cLid)} ${pt(P2)}`;
+  // kirpik hattı: iç köşede ~2, dış köşede ~6 birim dolu hilal + kısa dış kuyruk
+  const flick = {x: q * (rx + 3 + 2.5 * kx), y: -4};
+  const lash = `${lidLine} L ${pt(flick)} Q ${pt({x: cLid.x + q * 2, y: cLid.y - 5})} ${pt({x: -q * (rx + 0.5), y: 1})} Z`;
+  const creaseY = cTop - 9 + (cLid.y - cTop) * 0.3;
   g.push(
-    <g key="in" clipPath={`url(#${idL})`}>
-      <path d={white} fill={C.eyeWhite} />
-      <g clipPath={`url(#${idW})`}>
-        <ellipse cx={ix} cy={iy} rx={ir * Math.min(1, kx + 0.1)} ry={ir} fill={C.iris} />
-        <path d={D`M ${ix - ir} ${iy + 1} A ${ir} ${ir} 0 0 0 ${ix + ir} ${iy + 1} Q ${ix} ${iy + ir * 0.5} ${ix - ir} ${iy + 1} Z`} fill={tint(C.iris, 0.22)} />
-        <circle cx={ix} cy={iy} r={ir * 0.47} fill={C.pupil} />
-        <circle cx={ix + ir * 0.34} cy={iy - ir * 0.38} r={ir * 0.3} fill="#FFFFFF" />
-        <circle cx={ix - ir * 0.36} cy={iy + ir * 0.38} r={ir * 0.13} fill="#FFFFFF" opacity={0.85} />
-        {/* üst kapak gölgesi */}
-        <path d={D`M ${-rx - 2} ${lidY - 1} Q 0 ${lidY - 3} ${rx + 2} ${lidY - 1} L ${rx + 2} ${lidY + 4} Q 0 ${lidY + 1.5} ${-rx - 2} ${lidY + 4} Z`} fill={shade(C.eyeWhite, 0.2)} opacity={0.45} />
-        {e.tears ? <path d={D`M ${-rx} ${ry * 0.55} Q 0 ${ry * 0.95} ${rx} ${ry * 0.55} L ${rx} ${ry * 2} L ${-rx} ${ry * 2} Z`} fill="#BFE3F7" opacity={0.75 * e.tearO} /> : null}
-        {e.tears ? <circle cx={ix - ir * 0.1} cy={iy + ir * 0.62} r={ir * 0.2} fill="#FFFFFF" opacity={e.tearO} /> : null}
-        {/* üst kontur: kapak açıkken de gözün tepesi tanımlı kalsın */}
-        <path d={D`M ${-rx} 1 C ${-rx} ${-ry * 1.38} ${rx} ${-ry * 1.38} ${rx} 1`} stroke={C.lash} strokeWidth={4} fill="none" />
-      </g>
+    <path key="crease" d={D`M ${-q * rx * 0.75} ${-6} Q ${q * rx * 0.1} ${creaseY * 0.5 - 3} ${q * rx * 0.95} ${-8}`} stroke={shade(S, 0.14)} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.55} />,
+    <g key="in" clipPath={`url(#${idW})`}>
+      <path d={open} fill={C.eyeWhite} />
+      <ellipse cx={ix} cy={iy} rx={ir * Math.min(1, kx + 0.1)} ry={ir} fill={C.iris} />
+      <path d={D`M ${ix - ir} ${iy + 1} A ${ir} ${ir} 0 0 0 ${ix + ir} ${iy + 1} Q ${ix} ${iy + ir * 0.5} ${ix - ir} ${iy + 1} Z`} fill={tint(C.iris, 0.22)} />
+      <circle cx={ix} cy={iy} r={ir * 0.47} fill={C.pupil} />
+      <circle cx={ix + ir * 0.34} cy={iy - ir * 0.38} r={ir * 0.3} fill="#FFFFFF" />
+      <circle cx={ix - ir * 0.36} cy={iy + ir * 0.38} r={ir * 0.13} fill="#FFFFFF" opacity={0.85} />
+      {/* üst kapağın beyaza düşen gölgesi */}
+      <path d={lidLine} stroke={shade(C.eyeWhite, 0.24)} strokeWidth={8} fill="none" opacity={0.45} />
+      {e.tears ? <path d={D`M ${-rx} ${ry * 0.55} Q 0 ${ry * 0.95} ${rx} ${ry * 0.55} L ${rx} ${ry * 2} L ${-rx} ${ry * 2} Z`} fill="#BFE3F7" opacity={0.75 * e.tearO} /> : null}
+      {e.tears ? <circle cx={ix - ir * 0.1} cy={iy + ir * 0.62} r={ir * 0.2} fill="#FFFFFF" opacity={e.tearO} /> : null}
     </g>,
-    // kirpik/kapak kenarı: beyaza kırpılır → yalnızca beyazla örtüştüğü yerde var, kapağa yapışık
-    <g key="ls" clipPath={`url(#${idW})`}>
-      <path d={D`M ${-rx - 4} ${lidY + 1} Q 0 ${lidY - 2.5} ${rx + 4} ${lidY + 1}`} stroke={C.lash} strokeWidth={5} fill="none" />
-      {e.lower > 0.15 ? <path d={D`M ${-rx - 4} ${lowerY + 2} Q 0 ${lowerY - 3} ${rx + 4} ${lowerY + 2}`} stroke={shade(S, 0.25)} strokeWidth={2.4} fill="none" opacity={0.6} /> : null}
-    </g>,
-    <path key="tick" d={D`M ${outer * (rx - 0.5)} ${Math.max(lidY + 2, -1)} l ${outer * 3} 2`} stroke={C.lash} strokeWidth={2.4} strokeLinecap="round" opacity={0.6} />,
-    crease,
+    // alt kapak çizgisi (köşelerden geçer; kalktıkça belirginleşir)
+    <path key="low" d={`M ${pt(P0)} Q ${pt(cLow)} ${pt(P2)}`} stroke={shade(S, 0.25)} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.4 + e.lower * 0.6} />,
+    <path key="lash" d={lash} fill={C.lash} />,
   );
   if (e.tears) {
     // ıslak alt kapak bandı
@@ -452,9 +488,9 @@ const drawEye = (c: Ctx, cx: number, cy: number, kx: number, e: ExprMix, o: Head
   return <g transform={`translate(${r1(cx)} ${r1(cy)})`}>{g}</g>;
 };
 
-const drawBrow = (c: Ctx, cx: number, cy: number, kx: number, side: -1 | 1, inn: number, out: number, y: number) => {
-  // side: -1 sol kaş (iç ucu sağda), 1 sağ kaş (iç ucu solda)
-  const w = 17 * kx;
+const drawBrow = (c: Ctx, cx: number, cy: number, kx: number, side: -1 | 1, inn: number, out: number, y: number, lenK = 1) => {
+  // side: -1 sol kaş (iç ucu sağda), 1 sağ kaş (iç ucu solda); lenK: uzak kaş kısalır (3/4)
+  const w = 17 * kx * lenK;
   const I = {x: -side * w, y: -inn - y};
   const O = {x: side * w, y: -out - y + 2};
   const M = {x: (I.x + O.x) / 2, y: (I.y + O.y) / 2 - 5};
@@ -469,15 +505,18 @@ const drawBrow = (c: Ctx, cx: number, cy: number, kx: number, side: -1 | 1, inn:
   );
 };
 
-const drawStache = (c: Ctx, cx: number, cy: number, sx: number, s: {dy: number; dw: number; curl: number}) => {
+const drawStache = (c: Ctx, cx: number, cy: number, sL: number, sR: number, s: {dy: number; dw: number; curl: number}) => {
+  // sL/sR: yakın ve uzak yarının yatay ölçeği (3/4'te uzak yarı kısalır)
   const mw = 37 + s.dw;
   const cu = s.curl;
-  const d = D`M 0 -1 C 8 -4 20 -4 28 1 C ${mw - 5} 5 ${mw} 11 ${mw + 1} ${18 - cu} C ${mw} ${22 - cu} ${mw - 6} ${23 - cu * 0.5} ${mw - 12} ${20 - cu * 0.3} C 24 17 12 19 0 16 C -12 19 -24 17 ${-mw + 12} ${20 - cu * 0.3} C ${-mw + 6} ${23 - cu * 0.5} ${-mw} ${22 - cu} ${-mw - 1} ${18 - cu} C ${-mw} 11 ${-mw + 5} 5 -28 1 C -20 -4 -8 -4 0 -1 Z`;
-  const under = D`M -50 30 L 50 30 L 50 13 C 24 10 12 13 0 11 C -12 13 -24 10 -50 13 Z`;
-  const hi = D`M 4 1 C 12 -1 22 0 28 4 C 22 4 12 4 4 6 Z M -6 1 C -14 -1 -22 0 -28 4 C -22 4 -14 4 -6 6 Z`;
-  const strands = D`M 6 4 Q 14 8 20 14 M 16 3 Q 26 8 30 15 M -6 4 Q -14 8 -20 14 M -16 3 Q -26 8 -30 15 M 0 3 L 1 12`;
+  const R = (x: number) => x * sR;
+  const L = (x: number) => -x * sL;
+  const d = D`M 0 -1 C ${R(8)} -4 ${R(20)} -4 ${R(28)} 1 C ${R(mw - 5)} 5 ${R(mw)} 11 ${R(mw + 1)} ${18 - cu} C ${R(mw)} ${22 - cu} ${R(mw - 6)} ${23 - cu * 0.5} ${R(mw - 12)} ${20 - cu * 0.3} C ${R(24)} 17 ${R(12)} 19 0 16 C ${L(12)} 19 ${L(24)} 17 ${L(mw - 12)} ${20 - cu * 0.3} C ${L(mw - 6)} ${23 - cu * 0.5} ${L(mw)} ${22 - cu} ${L(mw + 1)} ${18 - cu} C ${L(mw)} 11 ${L(mw - 5)} 5 ${L(28)} 1 C ${L(20)} -4 ${L(8)} -4 0 -1 Z`;
+  const under = D`M ${L(52)} 30 L ${R(52)} 30 L ${R(52)} 13 C ${R(24)} 10 ${R(12)} 13 0 11 C ${L(12)} 13 ${L(24)} 10 ${L(52)} 13 Z`;
+  const hi = D`M ${R(4)} 1 C ${R(12)} -1 ${R(22)} 0 ${R(28)} 4 C ${R(22)} 4 ${R(12)} 4 ${R(4)} 6 Z M ${L(6)} 1 C ${L(14)} -1 ${L(22)} 0 ${L(28)} 4 C ${L(22)} 4 ${L(14)} 4 ${L(6)} 6 Z`;
+  const strands = D`M ${R(6)} 4 Q ${R(14)} 8 ${R(20)} 14 M ${R(16)} 3 Q ${R(26)} 8 ${R(30)} 15 M ${L(6)} 4 Q ${L(14)} 8 ${L(20)} 14 M ${L(16)} 3 Q ${L(26)} 8 ${L(30)} 15 M 0 3 L 1 12`;
   return (
-    <g transform={`translate(${r1(cx)} ${r1(cy + s.dy)}) scale(${r1(sx)} 1)`}>
+    <g transform={`translate(${r1(cx)} ${r1(cy + s.dy)})`}>
       {surf(c, d, C.stache, {
         shadow: under,
         light: hi,
@@ -500,36 +539,30 @@ const reverseSegs = (start: P2, segs: Seg[]): {start: P2; segs: Seg[]} => {
 const drawHead = (c: Ctx, o: HeadOpts) => {
   const e = o.e;
   const t = o.t;
-  const fx = t * 26; // yüz özellikleri kayması
+  const fx = t * 40; // yüz özellikleri kayması (gövdenin 3/4'üyle eşleşir)
   const sgn = t >= 0 ? 1 : -1;
   const at = Math.abs(t);
-  const mouthKey: ExprSpec['mouth'] = o.mouth ?? e.mouth;
-  const k = o.mouth ? EXPR_K[o.expr] : e.k;
-  const spec = mouthSpec(mouthKey);
-  const jd = spec.jaw;
+  // ağız: dudak senkronu verilmişse o; yoksa ifadenin ağzı (geçişte iki ağız opaklıkla üst üste)
+  const lip = !!o.mouth;
+  const mA: MouthKey = o.mouth ?? e.mouthA;
+  const mB: MouthKey = o.mouth ?? e.mouthB;
+  const mxM = mA === mB ? 0 : e.mx;
+  const mouthKey: MouthKey = mxM >= 0.5 ? mB : mA;
+  const k = lip ? e.kLip : e.k;
+  const jd = mouthSpec(mA).jaw + (mouthSpec(mB).jaw - mouthSpec(mA).jaw) * mxM;
   const S = C.skin;
-  const kr = t > 0 ? 1 - t * 0.07 : 1 + -t * 0.04; // sağ yanak ölçeği
-  const kl = t > 0 ? 1 + t * 0.04 : 1 - -t * 0.07;
+  const kr = t > 0 ? 1 - t * 0.18 : 1 + -t * 0.06; // sağ yarı ölçeği (uzak taraf sıkışır)
+  const kl = t > 0 ? 1 + t * 0.06 : 1 - -t * 0.18;
   const X = (x: number) => (x > 0 ? x * kr : x * kl);
   const co = fx * 0.65; // çene kayması
-  // kafatası: konik çene; uzak tarafta kaş çıkıntısı → göz çukuru → elmacık kemiği
+  // kafatası: iki yanda aynı yumuşak elmacık-çene eğrisi (uzak şakakta çentik yok → arka plan sızmaz)
   const half = (s: 1 | -1): Seg[] => {
     const Xs = (x: number) => X(s * x);
-    const far = s * t > 0.05;
-    const ind = 2 + 3 * at;
-    const cb = 3 * at;
-    const segs: Seg[] = [[{x: s * 40 - 2, y: -86}, {x: Xs(62), y: -60}, {x: Xs(62), y: -24}]];
-    if (far) {
-      segs.push(
-        [{x: Xs(62), y: -15}, {x: Xs(58) - s * ind, y: -8}, {x: Xs(58) - s * ind, y: 0}],
-        [{x: Xs(58) - s * ind, y: 7}, {x: Xs(62) + s * cb, y: 10}, {x: Xs(62) + s * cb, y: 18}],
-        [{x: Xs(62) + s * cb, y: 28}, {x: Xs(59), y: 35}, {x: Xs(56), y: 42}],
-      );
-    } else {
-      segs.push([{x: Xs(63), y: 0}, {x: Xs(61), y: 22}, {x: Xs(56), y: 42}]);
-    }
-    segs.push([{x: Xs(50), y: 64 + jd * 0.5}, {x: s * 30 + co, y: 82 + jd}, {x: co, y: 86 + jd}]);
-    return segs;
+    return [
+      [{x: s * 40 - 2, y: -86}, {x: Xs(62), y: -60}, {x: Xs(62), y: -24}],
+      [{x: Xs(63), y: 0}, {x: Xs(61), y: 22}, {x: Xs(56), y: 42}],
+      [{x: Xs(50), y: 64 + jd * 0.5}, {x: s * 30 + co, y: 82 + jd}, {x: co, y: 86 + jd}],
+    ];
   };
   const top = {x: -2, y: -86};
   const L = reverseSegs(top, half(-1));
@@ -547,60 +580,84 @@ const drawHead = (c: Ctx, o: HeadOpts) => {
   );
 
   const g: React.ReactNode[] = [];
-  // uzak kulak (dönüş küçükse)
+  // uzak kulak: yalnızca neredeyse önden bakışta (3/4'te kafanın arkasında kalır)
   const farVis = 1 - at * 2.2;
-  if (farVis > 0.05) g.push(<g key="fe">{drawEar(c, sgn * 60 * (sgn > 0 ? kr : kl), sgn, farVis)}</g>);
+  if (farVis > 0.3) g.push(<g key="fe">{drawEar(c, sgn * 60 * (sgn > 0 ? kr : kl), sgn, farVis)}</g>);
   g.push(<g key="sk">{surf(c, skull, S, {shadow: shadowSide, light: lightD, extra: <path d={hairShadow} fill={shade(S, 0.12)} opacity={0.4} />})}</g>);
-  // yanak allığı
-  const bl = 0.22 + e.cheek * 0.14;
+  // gözler (konumlar önce: yanak kabarıklığı göz altına oturur)
+  const eyeY = -3;
+  const kNear = 1 + at * 0.04;
+  const kFar = 1 - at * 0.55;
+  const leftX = fx - 26 - (t > 0 ? t * 3 : t * 12);
+  const rightX = fx + 25 - (t > 0 ? t * 12 : t * 3);
+  const kL = t >= 0 ? kNear : kFar;
+  const kR = t >= 0 ? kFar : kNear;
+  // yanak allığı + gülümsemede yükselen elmacık kabarıklığı
+  const bl = 0.22 + e.cheek * 0.12;
+  const cheekUp = clamp(e.cheek / 2, 0, 1);
   g.push(
-    <ellipse key="ck1" cx={fx - 33 * (1 + t * 0.15)} cy={26 - e.cheek * 2} rx={13} ry={8} fill="#DA7A62" opacity={bl} />,
-    <ellipse key="ck2" cx={fx + 32 * (1 - t * 0.3)} cy={26 - e.cheek * 2} rx={12 * (1 - at * 0.3)} ry={7.5} fill="#DA7A62" opacity={bl} />,
+    <ellipse key="cb1" cx={leftX - 2} cy={22 - e.cheek * 3} rx={15 * kL} ry={8} fill={tint(S, 0.07)} opacity={0.25 + cheekUp * 0.5} />,
+    <ellipse key="cb2" cx={rightX + 1} cy={22 - e.cheek * 3} rx={13 * kR} ry={7.5} fill={tint(S, 0.07)} opacity={0.25 + cheekUp * 0.5} />,
+    <ellipse key="ck1" cx={leftX - 6} cy={28 - e.cheek * 2.5} rx={13} ry={8} fill="#DA7A62" opacity={bl} />,
+    <ellipse key="ck2" cx={rightX + 5} cy={28 - e.cheek * 2.5} rx={12 * kR} ry={7.5} fill="#DA7A62" opacity={bl} />,
   );
   // alın kırışıkları
   g.push(
-    <path key="fw" d={D`M ${fx - 24} -40 Q ${fx} ${-44 - e.browY * 0.3} ${fx + 22} -40 M ${fx - 18} -32 Q ${fx} ${-35 - e.browY * 0.3} ${fx + 16} -32`} stroke={shade(S, 0.14)} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.12 + e.forehead * 0.38} />,
+    <path key="fw" d={D`M ${fx - 24} -40 Q ${fx} ${-44 - e.browY * 0.3} ${fx + 20} -40 M ${fx - 18} -32 Q ${fx} ${-35 - e.browY * 0.3} ${fx + 14} -32`} stroke={shade(S, 0.14)} strokeWidth={1.8} fill="none" strokeLinecap="round" opacity={0.12 + e.forehead * 0.38} />,
   );
   // saç
   g.push(<g key="hr">{drawHairFront(c, fx, X)}</g>);
-  // yakın kulak
-  g.push(<g key="ne">{drawEar(c, -sgn * 61 * (sgn > 0 ? kl : kr) + sgn * at * 6, -sgn as -1 | 1, 1)}</g>);
-  // gözler
-  const eyeY = -3;
-  const kNear = 1 + at * 0.04;
-  const kFar = 1 - at * 0.3;
-  const leftX = fx - 26 - (t > 0 ? t * 3 : t * 8);
-  const rightX = fx + 25 - (t > 0 ? t * 8 : t * 3);
-  const kL = t >= 0 ? kNear : kFar;
-  const kR = t >= 0 ? kFar : kNear;
+  // yakın kulak (3/4'te kafanın ortasına doğru kayar)
+  g.push(<g key="ne">{drawEar(c, -sgn * 61 * (sgn > 0 ? kl : kr) + sgn * at * 8, -sgn as -1 | 1, 1)}</g>);
   g.push(<g key="el">{drawEye(c, leftX, eyeY, kL, e, o, false)}</g>, <g key="er">{drawEye(c, rightX, eyeY, kR, e, o, true)}</g>);
-  // kaşlar
+  // kaşlar (uzak kaş kısalır)
   const asym = e.asym ?? 0;
   g.push(
-    drawBrow(c, leftX, eyeY - 23, kL, -1, e.browIn, e.browOut - asym * 0.4, e.browY - asym * 0.4),
-    drawBrow(c, rightX, eyeY - 23, kR, 1, e.browIn + asym * 0.6, e.browOut + asym, e.browY + asym * 0.6),
+    drawBrow(c, leftX, eyeY - 23, kL, -1, e.browIn, e.browOut - asym * 0.4, e.browY - asym * 0.4, t < 0 ? 0.9 : 1),
+    drawBrow(c, rightX, eyeY - 23, kR, 1, e.browIn + asym * 0.6, e.browOut + asym, e.browY + asym * 0.6, t > 0 ? 0.9 : 1),
   );
-  // burun
-  const nx = fx * 1.28;
+  // burun (uzak yanak hattına yaklaşır)
+  const nx = fx * 1.45;
   g.push(<g key="ns">{drawNose(c, nx, t)}</g>);
   // nazolabial kıvrımlar (yaş)
   const smileK = Math.max(0, k);
   g.push(
     <path key="nl" d={D`M ${nx - 17} 20 C ${nx - 26} 30 ${fx - 34 - smileK * 0.6} 46 ${fx - 30 - smileK * 0.4} ${62 + jd * 0.4}`} stroke={shade(S, 0.16)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.35 + smileK * 0.05} />,
-    <path key="nr" d={D`M ${nx + 15} 20 C ${nx + 23} 30 ${fx + 30 + smileK * 0.5} 46 ${fx + 27 + smileK * 0.3} ${62 + jd * 0.4}`} stroke={shade(S, 0.16)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={(0.3 + smileK * 0.05) * (1 - at * 0.4)} />,
+    <path key="nr" d={D`M ${nx + 13} 20 C ${nx + 19} 30 ${fx + 28 + smileK * 0.4} 46 ${fx + 25 + smileK * 0.3} ${62 + jd * 0.4}`} stroke={shade(S, 0.16)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={(0.3 + smileK * 0.05) * (1 - at * 0.4)} />,
   );
   // ağız
-  const mx = fx * 1.06;
+  const mx = fx * 1.18;
   const msx = 1 - at * 0.14;
-  g.push(
-    <g key="mo" transform={`translate(${r1(mx + (mouthKey === 'side' ? 4 : 0))} ${r1(49)})`}>
-      {drawMouth(c, mouthKey, k, msx)}
-    </g>,
+  const mouthAt = (m: MouthKey, op: number, key: string) => (
+    <g key={key} opacity={op < 1 ? r1(op) : undefined} transform={`translate(${r1(mx + (m === 'side' ? 4 : 0))} ${r1(49)})`}>
+      {drawMouth(c, m, k, msx)}
+    </g>
   );
-  // bıyık — yüz silüetine kırpılır (dönüşte yanaktan taşmaz)
+  if (mxM > 0 && mxM < 1) g.push(mouthAt(mA, 1 - mxM, 'moA'), mouthAt(mB, mxM, 'moB'));
+  else g.push(mouthAt(mouthKey, 1, 'mo'));
+  // bıyık — ağızla hareket eder (geçişte iki ağzın değerleri karışır); yüz silüetine kırpılır
+  const sA = stacheFor(mA, k);
+  const sB = stacheFor(mB, k);
+  const st = {dy: sA.dy + (sB.dy - sA.dy) * mxM, dw: sA.dw + (sB.dw - sA.dw) * mxM, curl: sA.curl + (sB.curl - sA.curl) * mxM};
+  const stX = fx * 1.24;
+  const sL = (t >= 0 ? 1 + at * 0.06 : 1 - at * 0.42) * msx;
+  const sR = (t >= 0 ? 1 - at * 0.42 : 1 + at * 0.06) * msx;
+  // gülümseme kıvrımları: bıyık uçlarının hemen dışında
+  const crease = clamp((Math.max(e.k, lip ? e.kLip : 0) - 3) / 6, 0, 1);
+  let creaseNode: React.ReactNode = null;
+  if (crease > 0) {
+    const mw = 37 + st.dw;
+    const yA = 25 + st.dy + 15 - st.curl * 0.55;
+    const cxL = stX - (mw + 4) * sL;
+    const cxR = stX + (mw + 4) * sR;
+    creaseNode = (
+      <path key="sc" d={D`M ${cxL + 1} ${yA} Q ${cxL - 3.5} ${yA + 7} ${cxL + 1} ${yA + 14} M ${cxR - 1} ${yA} Q ${cxR + 3} ${yA + 7} ${cxR - 1} ${yA + 13}`} stroke={shade(S, 0.2)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.7 * crease} />
+    );
+  }
   g.push(
     <g key="st" clipPath={`url(#${skId})`}>
-      {drawStache(c, fx * 1.12, 25, msx, stacheFor(mouthKey, k))}
+      {creaseNode}
+      {drawStache(c, stX, 25, sL, sR, st)}
     </g>,
   );
   // gözyaşı: kapaktan yanağa iz + damla
@@ -616,7 +673,7 @@ const drawHead = (c: Ctx, o: HeadOpts) => {
   }
   // ter damlası (endişe): uzak şakakta
   if (e.sweat) {
-    const sx = X(sgn * 42);
+    const sx = X(sgn * 40);
     g.push(
       <g key="sw" opacity={e.sweatO} transform={`translate(${r1(sx)} -52)`}>
         <path d={D`M 0 -11 C -6 -2 -8 4 -6 8 C -4 12 4 12 6 8 C 8 4 6 -2 0 -11 Z`} fill="#BFE3F7" />
@@ -677,14 +734,17 @@ const strand = (x: number, y: number, ln: number, ang: number, w: number) => {
 
 const drawHairFront = (c: Ctx, fx: number, X: (x: number) => number) => {
   const h = fx * 0.5;
-  // dış silüet: tepede 3 sığ tutam kıvrımı; x'ler kafatası gibi dönüşle sıkışır
-  const outer = D`M ${X(-66)} 6 C ${X(-70)} -20 ${X(-70)} -56 ${X(-50)} -78 C ${X(-44)} -86 ${X(-38)} -91 ${X(-31)} -94 Q ${X(-24)} -95 ${X(-16)} -97 Q ${X(-8)} -99 ${X(1)} -97 Q ${X(10)} -99 ${X(19)} -97 Q ${X(26)} -98 ${X(32)} -94 C ${X(44)} -90 ${X(52)} -84 ${X(58)} -76 C ${X(72)} -58 ${X(71)} -22 ${X(66)} 6 L ${X(57)} 8 C ${X(58)} -6 ${X(58)} -22 ${X(54)} -34 C ${X(50 + h * 0.2)} -50 ${X(46 + h * 0.4)} -62 ${X(38 + h * 0.6)} -70 C ${30 + h} -70 ${22 + h} -64 ${12 + h} -59 C ${4 + h} -55 ${-4 + h} -55 ${-12 + h} -59 C ${-22 + h} -64 ${X(-30 + h * 0.6)} -70 ${X(-38 + h * 0.4)} -70 C ${X(-48)} -62 ${X(-54)} -48 ${X(-57)} -32 C ${X(-59)} -18 ${X(-59)} -4 ${X(-58)} 8 Z`;
+  // dış silüet: tepede tutam kıvrımları, şakaklarda birer tutam çentiği; favoriler kafatası kenarına yapışarak sivrilir
+  const outer = D`M ${X(-65)} 10 C ${X(-69)} -8 ${X(-70)} -28 ${X(-68)} -40 Q ${X(-72)} -54 ${X(-62)} -62 Q ${X(-62)} -72 ${X(-50)} -79 C ${X(-44)} -86 ${X(-38)} -91 ${X(-31)} -94 Q ${X(-24)} -99 ${X(-16)} -96 Q ${X(-8)} -103 ${X(1)} -97 Q ${X(10)} -103 ${X(19)} -96 Q ${X(27)} -100 ${X(32)} -94 C ${X(44)} -90 ${X(52)} -84 ${X(58)} -76 Q ${X(67)} -71 ${X(64)} -62 Q ${X(72)} -52 ${X(69)} -40 C ${X(70)} -22 ${X(68)} -4 ${X(65)} 10 C ${X(65)} 15 ${X(61.5)} 16 ${X(60)} 11 C ${X(60.5)} -4 ${X(59.5)} -22 ${X(55)} -34 C ${X(50 + h * 0.2)} -50 ${X(46 + h * 0.4)} -62 ${X(38 + h * 0.6)} -70 C ${30 + h} -70 ${22 + h} -64 ${12 + h} -59 C ${4 + h} -55 ${-4 + h} -55 ${-12 + h} -59 C ${-22 + h} -64 ${X(-30 + h * 0.6)} -70 ${X(-38 + h * 0.4)} -70 C ${X(-48)} -62 ${X(-54)} -48 ${X(-57)} -32 C ${X(-59.5)} -18 ${X(-60.5)} -4 ${X(-60)} 11 C ${X(-61.5)} 16 ${X(-65)} 15 ${X(-65)} 10 Z`;
   const shadow = D`M -80 -110 L ${X(-40)} -110 C ${X(-54)} -90 ${X(-60)} -60 ${X(-56)} -30 C ${X(-54)} -10 ${X(-52)} 0 ${X(-50)} 20 L -80 20 Z M -80 -2 L 80 -2 L 80 30 L -80 30 Z`;
-  const salt = D`M ${X(-66)} 6 C ${X(-68)} -14 ${X(-66)} -30 ${X(-60)} -44 C ${X(-56)} -30 ${X(-55)} -12 ${X(-54)} 8 Z M ${X(66)} 6 C ${X(68)} -14 ${X(67)} -30 ${X(62)} -44 C ${X(58)} -30 ${X(58)} -12 ${X(57)} 8 Z`;
+  // tuz kilidi yalnızca ışık (sağ) tarafında
+  const salt = D`M ${X(66)} 6 C ${X(69)} -14 ${X(68)} -30 ${X(63)} -46 C ${X(59)} -30 ${X(58)} -12 ${X(57)} 8 Z`;
+  // biber alt katı: arka/alt kenar boyunca koyu
+  const pepper = D`M -90 18 L -90 -60 L ${X(-66)} -60 C ${X(-62)} -40 ${X(-58)} -18 ${X(-56)} 18 Z M ${X(52)} 2 C ${X(60)} 4 ${X(68)} 2 ${X(74)} -2 L ${X(74)} 22 L ${X(52)} 22 Z`;
   // tuz tutamları ışık (sağ/üst) tarafında kümelenir; koyu teller gölge tarafında
   const saltStrands =
-    strand(X(6), -92, 24, -4, 3.2) + strand(X(16), -88, 18, 10, 2.8) + strand(X(30), -88, 20, 32, 3) + strand(X(44), -80, 16, 52, 2.6) + strand(X(-12), -91, 14, -14, 2.4) + strand(X(56), -54, 22, 82, 2.8);
-  const darkStrands = strand(X(-48), -70, 22, -62, 2.8) + strand(X(-60), -36, 18, -96, 2.6) + strand(X(-34), -84, 12, -30, 2.4);
+    strand(X(6), -93, 24, -4, 3.2) + strand(X(16), -89, 18, 10, 2.8) + strand(X(30), -89, 20, 32, 3) + strand(X(44), -81, 16, 52, 2.6) + strand(X(-12), -92, 14, -14, 2.4) + strand(X(56), -56, 22, 82, 2.8) + strand(X(62), -36, 18, 94, 2.4) + strand(X(-4), -84, 16, 8, 2.2);
+  const darkStrands = strand(X(-48), -72, 22, -62, 2.8) + strand(X(-62), -38, 18, -96, 2.6) + strand(X(-34), -86, 12, -30, 2.4) + strand(X(-22), -80, 14, -20, 2.2) + strand(X(22), -78, 12, 24, 1.8);
   return (
     <g>
       {surf(c, outer, C.hair, {
@@ -693,8 +753,9 @@ const drawHairFront = (c: Ctx, fx: number, X: (x: number) => number) => {
         lightColor: C.hairSalt,
         extra: (
           <>
-            <path d={D`M ${X(6)} -95 C ${X(30)} -95 ${X(52)} -86 ${X(62)} -66 C ${X(64)} -58 ${X(60)} -56 ${X(56)} -62 C ${X(46)} -78 ${X(28)} -86 ${X(6)} -88 Z`} fill={tint(C.hair, 0.22)} opacity={0.8} />
-            <path d={saltStrands} fill={C.hairSalt} opacity={0.7} />
+            <path d={pepper} fill={C.hairDark} opacity={0.35} />
+            <path d={D`M ${X(6)} -96 C ${X(30)} -96 ${X(52)} -87 ${X(62)} -67 C ${X(64)} -59 ${X(60)} -57 ${X(56)} -63 C ${X(46)} -79 ${X(28)} -87 ${X(6)} -89 Z`} fill={tint(C.hair, 0.22)} opacity={0.8} />
+            <path d={saltStrands} fill={C.hairSalt} opacity={0.85} />
             <path d={darkStrands} fill={C.hairDark} opacity={0.6} />
           </>
         ),
@@ -706,45 +767,74 @@ const drawHairFront = (c: Ctx, fx: number, X: (x: number) => number) => {
 };
 
 // ---------------------------------------------------------------- kafa (arkadan)
+/** Arkadan kulak: kepçenin arka yüzü (iç kıvrım yok), bağlantı tarafı koyu */
+const drawEarBack = (c: Ctx, ex: number, side: -1 | 1) => {
+  const s = side;
+  const w = 15;
+  const d = D`M ${ex - s * 4} -14 C ${ex + s * w * 0.6} -22 ${ex + s * w * 1.15} -6 ${ex + s * w} 10 C ${ex + s * w * 0.9} 24 ${ex + s * w * 0.3} 30 ${ex - s * 4} 24 Z`;
+  return surf(c, d, shade(C.skin, 0.1), {
+    shadow: D`M ${ex - s * 10} -30 L ${ex + s * w * 0.35} -30 C ${ex + s * w * 0.5} -10 ${ex + s * w * 0.5} 12 ${ex + s * w * 0.3} 34 L ${ex - s * 10} 34 Z`,
+    shadowColor: shade(C.skin, 0.26),
+    light: D`M ${ex + s * w * 0.55} -16 C ${ex + s * w * 1.2} -8 ${ex + s * w * 1.1} 12 ${ex + s * w * 0.8} 22 C ${ex + s * w * 0.95} 10 ${ex + s * w * 0.95} -6 ${ex + s * w * 0.55} -16 Z`,
+    lightColor: C.skin,
+    rimK: 0.8,
+  });
+};
+
 const drawHeadBack = (c: Ctx, t: number) => {
-  // t > 0: baş hafif sağa dönük. Kısa saç ensede temiz, hafif sivrilen bir hatla biter; ense derisi görünür.
+  // t > 0: baş hafif sağa dönük. Kısa saç ensede yumuşak bir uçla biter; altta ense derisi → boyna geçiş (yakanın altına girer).
   const S = C.skin;
-  const skull = D`M 0 -86 C 40 -86 62 -60 62 -24 C 63 4 62 26 56 46 C 48 68 30 84 0 87 C -30 84 -48 68 -56 46 C -62 26 -63 4 -62 -24 C -62 -60 -40 -86 0 -86 Z`;
-  const hair = D`M -66 8 C -71 -20 -70 -58 -50 -80 C -44 -88 -38 -92 -30 -95 Q -22 -97 -14 -98 Q -6 -101 2 -98 Q 10 -100 18 -97 Q 26 -97 32 -94 C 40 -90 46 -86 52 -80 C 72 -58 71 -20 66 8 C 64 20 60 26 55 29 Q 49 34 43 31 Q 37 37 29 34 Q 21 41 13 37 Q 6 43 0 40 Q -6 43 -13 37 Q -21 41 -29 34 Q -37 37 -43 31 Q -49 34 -55 29 C -60 26 -64 20 -66 8 Z`;
+  const skull = D`M 0 -86 C 40 -86 62 -60 62 -24 C 63 4 61 24 58 40 C 54 62 46 78 38 98 L -38 98 C -46 78 -54 62 -58 40 C -61 24 -63 4 -62 -24 C -62 -60 -40 -86 0 -86 Z`;
+  const hair = D`M -66 8 C -70 -10 -71 -30 -69 -44 Q -73 -58 -60 -66 Q -60 -76 -48 -82 C -42 -88 -36 -92 -30 -95 Q -22 -100 -14 -98 Q -6 -104 2 -98 Q 10 -103 18 -97 Q 26 -99 32 -94 C 40 -90 46 -86 50 -82 Q 62 -76 61 -66 Q 72 -58 69 -44 C 71 -30 70 -10 66 8 C 64 26 60 38 54 46 Q 48 52 42 49 Q 36 56 28 53 Q 20 60 12 57 Q 6 64 0 62 Q -6 64 -12 57 Q -20 60 -28 53 Q -36 56 -42 49 Q -48 52 -54 46 C -60 38 -64 26 -66 8 Z`;
   const g: React.ReactNode[] = [];
-  g.push(<g key="sk">{surf(c, skull, S, {shadow: D`M -90 -100 L -30 -100 C -50 -40 -40 20 -10 100 L -90 100 Z`, extra: <path d={D`M -40 40 Q 0 52 40 40 L 40 60 Q 0 70 -40 60 Z`} fill={shade(S, 0.12)} opacity={0.6} />})}</g>);
-  g.push(<g key="el">{drawEar(c, -61, -1, 1)}</g>, <g key="er">{drawEar(c, 61, 1, 1)}</g>);
-  const saltStrands = strand(-18, -88, 22, 70, 3) + strand(14, -86, 24, 100, 3.2) + strand(34, -70, 20, 112, 2.8) + strand(48, -40, 22, 98, 2.6) + strand(-2, -60, 20, 92, 2.6) + strand(26, -30, 18, 96, 2.4);
-  const darkStrands = strand(-44, -60, 22, 80, 2.8) + strand(-52, -20, 20, 88, 2.6) + strand(-26, -26, 16, 90, 2.4);
+  // kır bıyığın uçları: her iki yanda yanakların arkasından taşar (stilize "cheat"); dönük taraftaki uç daha büyük
+  const sTurn = t > 0 ? -1 : 1;
+  [-1, 1].forEach((s) => {
+    const kk = s === sTurn ? 1 + Math.abs(t) : 1;
+    const tip = D`M ${s * 52} 26 C ${s * 64} 25 ${s * 75} 31 ${s * 78} 42 C ${s * 70} 45 ${s * 60} 41 ${s * 52} 36 Z`;
+    g.push(
+      <g key={'tip' + s} transform={`translate(${s * 52} 31) scale(${r1(kk)}) translate(${-s * 52} -31)`}>
+        {surf(c, tip, C.stache, {shadow: D`M ${s * 40} 38 L ${s * 95} 37 L ${s * 95} 55 L ${s * 40} 55 Z`, light: D`M ${s * 58} 27 C ${s * 66} 27 ${s * 72} 30 ${s * 75} 35 C ${s * 68} 32 ${s * 62} 31 ${s * 58} 30 Z`, rimK: 0.7})}
+      </g>,
+    );
+  });
+  g.push(
+    <g key="sk">
+      {surf(c, skull, S, {
+        shadow: D`M -90 -100 L -30 -100 C -50 -40 -40 20 -16 110 L -90 110 Z`,
+        extra: <path d={D`M -60 40 Q 0 74 60 40 L 60 58 Q 0 90 -60 58 Z`} fill={shade(S, 0.14)} opacity={0.55} />,
+      })}
+    </g>,
+  );
+  g.push(<g key="el">{drawEarBack(c, -61, -1)}</g>, <g key="er">{drawEarBack(c, 61, 1)}</g>);
+  const saltStrands = strand(-18, -89, 22, 70, 3) + strand(14, -87, 24, 100, 3.2) + strand(34, -71, 20, 112, 2.8) + strand(48, -40, 22, 98, 2.6) + strand(-2, -60, 20, 92, 2.6) + strand(26, -30, 18, 96, 2.4) + strand(10, 0, 18, 96, 2.4) + strand(40, 8, 16, 100, 2.2);
+  const darkStrands = strand(-44, -60, 22, 80, 2.8) + strand(-52, -20, 20, 88, 2.6) + strand(-26, -26, 16, 90, 2.4) + strand(-12, 10, 18, 92, 2.4) + strand(-36, 14, 16, 86, 2.2);
   g.push(
     <g key="hr">
       {surf(c, hair, C.hair, {
         shadow: D`M -90 -110 L -30 -110 C -46 -60 -44 0 -20 80 L -90 80 Z`,
-        light: D`M -30 -88 C -14 -94 14 -94 30 -88 C 14 -84 -14 -84 -30 -88 Z`,
+        light: D`M -30 -89 C -14 -96 14 -96 30 -89 C 14 -85 -14 -85 -30 -89 Z`,
         lightColor: C.hairSalt,
         extra: (
           <>
-            <path d={D`M -64 0 Q 0 26 64 0 L 64 60 Q 0 70 -64 60 Z`} fill={shade(C.hair, 0.1)} opacity={0.55} />
-            <path d={strand(-62, -10, 26, 88, 2.8) + strand(-58, 4, 18, 80, 2.4) + strand(62, -14, 28, 92, 3) + strand(57, 2, 20, 100, 2.4)} fill={C.hairSalt} opacity={0.6} />
-            <path d={saltStrands} fill={C.hairSalt} opacity={0.7} />
+            {/* biber alt katı: ense ve alt kenar koyu */}
+            <path d={D`M -70 10 Q 0 34 70 10 L 70 70 L -70 70 Z`} fill={C.hairDark} opacity={0.35} />
+            <path d={strand(-62, -12, 26, 88, 2.8) + strand(-58, 2, 18, 80, 2.4) + strand(62, -16, 28, 92, 3) + strand(57, 0, 20, 100, 2.4)} fill={C.hairSalt} opacity={0.75} />
+            <path d={saltStrands} fill={C.hairSalt} opacity={0.85} />
             <path d={darkStrands} fill={C.hairDark} opacity={0.55} />
           </>
         ),
       })}
     </g>,
   );
-  // yalnızca belirgin yan dönüşte bıyığın ince ucu yanağın arkasından görünür
-  if (Math.abs(t) > 0.3) {
-    const s = t > 0 ? -1 : 1;
-    g.unshift(<path key="tip" d={D`M ${s * 56} 30 C ${s * 62} 32 ${s * 66} 36 ${s * 67} 41 C ${s * 63} 41 ${s * 59} 39 ${s * 56} 36 Z`} fill={C.stache} opacity={0.9} />);
-  }
   return g;
 };
 
 // ---------------------------------------------------------------- eller
 type HandKind = 'relax' | 'open' | 'point' | 'grip' | 'palmup';
+type HandPart = 'all' | 'body' | 'thumb'; // klasörü kavrarken başparmak ile parmaklar arasına kapak girer
 const HAND_S = 1.36; // açıklayıcı karakter: eller hafif iri
-const drawHand = (c: Ctx, at: P2, rot: number, kind: HandKind, mirror: boolean) => {
+const drawHand = (c: Ctx, at: P2, rot: number, kind: HandKind, mirror: boolean, part: HandPart = 'all') => {
   // yerel: bilek (0,0), parmaklar +y yönünde; başparmak -x tarafında (mirror ile çevrilir)
   const S = C.skin;
   let palm: string;
@@ -769,11 +859,11 @@ const drawHand = (c: Ctx, at: P2, rot: number, kind: HandKind, mirror: boolean) 
       lines = D`M -12 28 Q -6 32 0 30`;
       break;
     case 'grip':
-      palm = D`M -12 0 C -14 12 -14 24 -10 32 C -8 37 -4 38 -1 36 Q 3 40 7 36 Q 12 37 14 30 C 17 22 17 10 15 0 Z`;
-      index = D`M -16 18 C -20 26 -18 36 -11 38 C -6 39 -5 33 -7 27 C -8 22 -11 18 -16 18 Z`;
-      knuckle = D`M -15 24 Q -12 21 -9 24 Q -12 23 -15 24 Z`;
-      thumb = D`M -12 6 C -18 4 -24 10 -20 18 C -16 24 -8 22 -6 14 Z`;
-      lines = D`M -1 30 Q 0 34 -1 36 M 7 29 Q 8 33 7 36`;
+      // tek parça organik siluet: el sırtı + uçta dört parmak boğumu (kapağın önünde); başparmak ayrı, kapağın arkasında
+      palm = D`M -14 0 C -16 10 -16 21 -15 29 Q -15.5 36 -11.5 36.5 Q -8 37 -7.5 33 Q -7 38.5 -3.5 38.5 Q 0 38.5 0 34 Q 0.5 38.5 4 38 Q 7.5 37.5 7.5 33 Q 8.5 36.5 11.5 35.5 Q 15 34 15 28 C 16.5 19 16.5 9 15 0 Z`;
+      thumb = D`M -9 2 C -16 2 -20 8 -21 16 C -22 23 -21 29 -17 30 C -13 31 -12 25 -11 19 C -10 13 -7 8 -9 2 Z`;
+      knuckle = D`M -3 24.5 Q 4 22 12 24.5 Q 4 25.6 -3 24.5 Z`;
+      lines = D`M -12 24 Q 0 20.5 14 23.5 M -7.5 29 L -7.5 33 M 0 30 L 0 34 M 7.5 29 L 7.5 33`;
       break;
     default:
       // dinlenme: eklem tümsekli yumruk sırtı + ayrı işaret parmağı + başparmak işaret parmağına biner
@@ -785,23 +875,38 @@ const drawHand = (c: Ctx, at: P2, rot: number, kind: HandKind, mirror: boolean) 
   }
   const mir = mirror ? -1 : 1;
   const effRot = rot; // rim kompanzasyonu için
+  const showBody = part !== 'thumb';
+  const showThumb = part !== 'body';
+  const thumbNode = () =>
+    surf(c, thumb, S, {
+      shadow: index ? D`M -40 20 C -30 28 -20 30 -8 26 L -8 44 L -40 44 Z` : D`M -40 18 L 0 18 L 0 40 L -40 40 Z`,
+      light: D`M -24 6 C -20 3 -14 3 -12 5 C -16 6 -20 8 -24 12 Z`,
+      lightColor: tint(S, 0.08),
+      rot: effRot,
+      rimK: 0.6,
+    });
   return (
     <g key={nid(c, 'h')} transform={`translate(${r1(at.x)} ${r1(at.y)}) rotate(${r1(rot)}) scale(${mir * HAND_S} ${HAND_S})`}>
-      {surf(c, palm, S, {
-        shadow: D`M -30 -10 L -4 -10 C -6 10 -6 30 -2 70 L -30 70 Z`,
-        rot: effRot,
-        rimK: 0.75,
-      })}
-      <path d={lines} stroke={shade(S, 0.22)} strokeWidth={1.7} fill="none" strokeLinecap="round" opacity={0.75} />
-      {index
-        ? surf(c, index, tint(S, 0.02), {
-            shadow: D`M -30 34 C -20 40 -10 42 0 36 L 0 60 L -30 60 Z`,
+      {showThumb && kind === 'grip' ? thumbNode() : null}
+      {showBody
+        ? surf(c, palm, S, {
+            shadow: kind === 'grip' ? D`M -30 -10 L -6 -10 C -9 8 -9 22 -7 30 C -6 36 -2 40 2 46 L -30 46 Z` : D`M -30 -10 L -4 -10 C -6 10 -6 30 -2 70 L -30 70 Z`,
             rot: effRot,
-            rimK: 0.6,
-            extra: <path d={knuckle} fill={tint(S, 0.06)} />,
+            rimK: 0.75,
           })
         : null}
-      {surf(c, thumb, tint(S, 0.04), {shadow: index ? D`M -40 22 C -30 30 -20 34 -8 30 L -8 44 L -40 44 Z` : D`M -40 18 L 0 18 L 0 40 L -40 40 Z`, rot: effRot, rimK: 0.6})}
+      {showBody && kind === 'grip' && knuckle ? <path d={knuckle} fill={tint(S, 0.1)} opacity={0.9} /> : null}
+      {showBody ? <path d={lines} stroke={shade(S, 0.22)} strokeWidth={1.7} fill="none" strokeLinecap="round" opacity={0.75} /> : null}
+      {showBody && index
+        ? surf(c, index, S, {
+            // işaret parmağı ten renginde; yalnızca alt yüzü gölgeli
+            shadow: kind === 'grip' ? D`M -30 30 C -20 34 -10 36 0 31 L 0 60 L -30 60 Z` : D`M -30 34 C -20 40 -10 42 0 36 L 0 60 L -30 60 Z`,
+            rot: effRot,
+            rimK: 0.6,
+            extra: knuckle ? <path d={knuckle} fill={tint(S, 0.06)} /> : undefined,
+          })
+        : null}
+      {showThumb && kind !== 'grip' ? thumbNode() : null}
     </g>
   );
 };
@@ -825,8 +930,8 @@ const limbPath = (s: P2, e: P2, w: P2, ws: number, we: number, ww: number) => {
   const r = Math.min(20, len(sub(e, s)) * 0.3, len(sub(w, e)) * 0.3);
   const m1 = mul(add(s, e), 0.5);
   const m2 = mul(add(e, w), 0.5);
-  const bu = (ws + we) / 2 + 3; // üst kol şişkinliği
-  const bf = (we + ww) / 2 + 2.5; // ön kol şişkinliği
+  const bu = (ws + we) / 2 + 5; // üst kol (pazı) şişkinliği
+  const bf = (we + ww) / 2 + 1.5; // ön kol manşete doğru incelir
   const d = `M ${pt(a1)} Q ${pt(add(m1, mul(n1, bu)))} ${pt(sub(b1, mul(u1, r)))} Q ${pt(b1)} ${pt(add(b1, mul(u2, r)))} Q ${pt(add(m2, mul(n2, bf)))} ${pt(c1)} A ${r1(ww)} ${r1(ww)} 0 0 0 ${pt(c2)} Q ${pt(sub(m2, mul(n2, bf)))} ${pt(add(b2, mul(u2, r)))} Q ${pt(b2)} ${pt(sub(b2, mul(u1, r)))} Q ${pt(sub(m1, mul(n1, bu)))} ${pt(a2)} A ${r1(ws)} ${r1(ws)} 0 0 0 ${pt(a1)} Z`;
   // cel gölge şeridi (ışıktan uzak taraf)
   const sd = dot(n1, LIGHT) < 0 ? 1 : -1;
@@ -837,32 +942,45 @@ const limbPath = (s: P2, e: P2, w: P2, ws: number, we: number, ww: number) => {
   const i2 = add(add(w, mul(u2, ww + 6)), mul(n2, sd2 * ww * 0.15));
   const ie = add(e, mul(ne, sd * weA * 0.15));
   const i1 = add(sub(s, mul(u1, 40)), mul(n1, sd * ws * 0.15));
-  const sh = `M ${pt(o1)} L ${pt(oe)} L ${pt(o2)} L ${pt(i2)} L ${pt(ie)} L ${pt(i1)} Z`;
+  // terminatör (iç kenar) eğri: pazı şişkinliğini izler, dirsekte yuvarlanır → düz poligon kenarı yok
+  const rr = Math.min(16, len(sub(e, s)) * 0.3, len(sub(w, e)) * 0.3);
+  const ieA = add(ie, mul(u2, rr));
+  const ieB = sub(ie, mul(u1, rr));
+  const tc2 = add(mul(add(i2, ieA), 0.5), mul(n2, sd2 * 3));
+  const tc1 = add(mul(add(ieB, i1), 0.5), mul(n1, sd * 4));
+  const oc1 = add(mul(add(o1, oe), 0.5), mul(n1, sd * 4));
+  const oc2 = add(mul(add(oe, o2), 0.5), mul(n2, sd2 * 3));
+  const sh = `M ${pt(o1)} Q ${pt(oc1)} ${pt(oe)} Q ${pt(oc2)} ${pt(o2)} L ${pt(i2)} Q ${pt(tc2)} ${pt(ieA)} Q ${pt(ie)} ${pt(ieB)} Q ${pt(tc1)} ${pt(i1)} Z`;
   return {d, sh, u2, n2, ne, sd};
 };
 
-const armOutline = (a: ArmDef) => limbPath(a.s, a.e, a.w, 22 * (a.k ?? 1), 19 * (a.k ?? 1), 16 * (a.k ?? 1)).d;
-const drawArm = (c: Ctx, a: ArmDef, opt: {noHand?: boolean} = {}) => {
+const ARM_W = [26, 22, 18] as const; // omuz · dirsek · bilek yarı genişliği (uzak kol ×0.9)
+const armOutline = (a: ArmDef) => limbPath(a.s, a.e, a.w, ARM_W[0] * (a.k ?? 1), ARM_W[1] * (a.k ?? 1), ARM_W[2] * (a.k ?? 1)).d;
+const handPose = (a: ArmDef) => {
+  const u2 = norm(sub(a.w, a.e));
+  return {at: sub(a.w, mul(u2, 2)), rot: deg(Math.atan2(u2.y, u2.x)) - 90 + (a.handRot ?? 0)};
+};
+const drawArm = (c: Ctx, a: ArmDef, opt: {noHand?: boolean; handPart?: HandPart} = {}) => {
   const k = a.k ?? 1;
-  const {d, sh, u2} = limbPath(a.s, a.e, a.w, 22 * k, 19 * k, 16 * k);
-  const cuffS = sub(a.w, mul(u2, 15));
-  const cr = 17.5 * k;
-  // kırışıklar (dirsek)
+  const {d, sh, u2} = limbPath(a.s, a.e, a.w, ARM_W[0] * k, ARM_W[1] * k, ARM_W[2] * k);
   const n2 = perp(u2);
+  // kırışıklar (dirsek)
   const fold1 = add(a.e, mul(u2, 14));
   const crease = `M ${pt(add(fold1, mul(n2, -10)))} Q ${pt(add(add(fold1, mul(u2, 5)), mul(n2, 0)))} ${pt(add(fold1, mul(n2, 9)))}`;
-  const handAt = sub(a.w, mul(u2, 2));
-  const rot = deg(Math.atan2(u2.y, u2.x)) - 90 + (a.handRot ?? 0);
-  // manşet: kısa segment
-  const cuffD = `M ${pt(add(cuffS, mul(n2, cr)))} L ${pt(add(a.w, mul(n2, cr)))} A ${r1(cr)} ${r1(cr)} 0 0 0 ${pt(sub(a.w, mul(n2, cr)))} L ${pt(sub(cuffS, mul(n2, cr)))} Z`;
+  const hp = handPose(a);
+  // manşet: elin bilek kısmını örter (el önce çizilir), en az el genişliğinde → basamak kalmaz
+  const cr = Math.max(20.5, ARM_W[2] + 2.5) * k;
+  const cuffS = sub(a.w, mul(u2, 16));
+  const cuffE = add(hp.at, mul(u2, 4));
+  const cuffD = `M ${pt(add(cuffS, mul(n2, cr - 1)))} L ${pt(add(cuffE, mul(n2, cr)))} A ${r1(cr)} ${r1(6)} ${r1(deg(Math.atan2(n2.y, n2.x)))} 0 0 ${pt(sub(cuffE, mul(n2, cr)))} L ${pt(sub(cuffS, mul(n2, cr - 1)))} Z`;
   return (
     <g key={nid(c, 'a')}>
       {surf(c, d, C.shirt, {
         shadow: sh,
         extra: <path d={crease} stroke={shade(C.shirt, 0.2)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.7} />,
       })}
-      {surf(c, cuffD, tint(C.shirt, 0.15), {shadow: sh, rimK: 0.8})}
-      {opt.noHand ? null : drawHand(c, handAt, rot, a.hand, a.mirror)}
+      {opt.noHand ? null : drawHand(c, hp.at, hp.rot, a.hand, a.mirror, opt.handPart ?? 'all')}
+      {surf(c, cuffD, tint(C.shirt, 0.15), {shadow: sh, rimK: 0.8, extra: <path d={`M ${pt(add(cuffE, mul(n2, cr - 2)))} L ${pt(sub(cuffE, mul(n2, cr - 2)))}`} stroke={shade(C.shirt, 0.1)} strokeWidth={2} opacity={0.6} />})}
     </g>
   );
 };
@@ -899,7 +1017,25 @@ const drawFolderClosed = (c: Ctx, cx: number, cy: number, rot: number, w = 112, 
   );
 };
 
-const drawFolderOpen = (c: Ctx, cx: number, cy: number, rot: number) => {
+/** Sayfa kenarını önden kavrayan başparmak (klasör koordinatında; dir: +1 sağa, -1 sola uzanır) */
+const drawThumbOver = (c: Ctx, x: number, y: number, dir: 1 | -1, ang: number) => {
+  const S = C.skin;
+  const d = D`M -4 -9 C 8 -11 20 -9 27 -4 C 31 -1 31 5 27 7 C 20 10 8 10 -4 10 Z`;
+  return (
+    <g key={nid(c, 'tb')} transform={`translate(${r1(x)} ${r1(y)}) scale(${dir} 1) rotate(${r1(ang)})`}>
+      <path d={D`M -2 10 C 8 12 20 12 28 9 L 28 13 C 18 15 6 15 -2 14 Z`} fill={shade(C.paper, 0.25)} opacity={0.5} />
+      {surf(c, d, S, {
+        shadow: D`M -10 3 C 6 5 18 5 34 2 L 34 20 L -10 20 Z`,
+        light: D`M 17 -6 C 22 -6 26 -4 27 -1 C 23 -2 20 -2 17 -3 Z`,
+        lightColor: tint(S, 0.18),
+        rimK: 0.6,
+      })}
+      <path d={D`M 6 -1 Q 9 1 6 4`} stroke={shade(S, 0.24)} strokeWidth={1.5} fill="none" strokeLinecap="round" opacity={0.7} />
+    </g>
+  );
+};
+
+const drawFolderOpen = (c: Ctx, cx: number, cy: number, rot: number, thumbs?: {l: number; r: number}) => {
   const W = 104; // tek panel genişliği
   const H = 140;
   const back = D`M ${-W - 4} ${-H / 2 - 2} Q ${0} ${-H / 2 + 6} ${W + 4} ${-H / 2 - 2} L ${W + 6} ${H / 2 + 4} Q 0 ${H / 2 + 10} ${-W - 6} ${H / 2 + 4} Z`;
@@ -916,6 +1052,25 @@ const drawFolderOpen = (c: Ctx, cx: number, cy: number, rot: number) => {
       <path d={checks} stroke="#4CC38A" strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx={W - 30} cy={H / 2 - 26} r={14} fill="none" stroke="#E5534B" strokeWidth={3} opacity={0.8} />
       <path d={D`M ${W - 38} ${H / 2 - 26} H ${W - 22}`} stroke="#E5534B" strokeWidth={3} opacity={0.8} strokeLinecap="round" />
+      {thumbs ? drawThumbOver(c, -W - 6, thumbs.l, 1, -12) : null}
+      {thumbs ? drawThumbOver(c, W + 6, thumbs.r, -1, -14) : null}
+    </g>
+  );
+};
+
+/** Açık klasörün arkadan görünüşü: yalnızca mavi dış kapak (ortada sırt kıvrımı) */
+const drawFolderBack = (c: Ctx, cx: number, cy: number, rot: number) => {
+  const W = 128;
+  const H = 146;
+  const back = D`M ${-W} ${-H / 2 + 2} Q 0 ${-H / 2 - 6} ${W} ${-H / 2 + 2} L ${W + 2} ${H / 2 - 2} Q 0 ${H / 2 - 10} ${-W - 2} ${H / 2 - 2} Z`;
+  return (
+    <g key={nid(c, 'fk')} transform={`translate(${r1(cx)} ${r1(cy)}) rotate(${r1(rot)})`}>
+      {surf(c, back, C.folder, {
+        shadow: D`M -200 -100 L ${-W + 18} -100 L ${-W + 18} 100 L -200 100 Z M -200 ${H / 2 - 16} H 200 V 200 H -200 Z`,
+        light: D`M 4 ${-H / 2} H ${W} V ${-H / 2 + 8} Q ${W / 2} ${-H / 2 + 12} 4 ${-H / 2 + 8} Z`,
+        rot,
+        extra: <path d={D`M 0 ${-H / 2 - 4} L 0 ${H / 2}`} stroke={shade(C.folder, 0.25)} strokeWidth={4} />,
+      })}
     </g>
   );
 };
@@ -985,8 +1140,8 @@ const armSet = (arms: Arms, back: boolean, frame: number, seed: number): ArmSet 
       };
     case 'prop':
       return {
-        a: {s: SH_L, e: {x: -116, y: -476}, w: {x: -54, y: -452}, hand: 'grip', mirror: true, handRot: -40},
-        b: {s: SH_R, e: {x: 118, y: -482}, w: {x: 128, y: -470}, hand: 'grip', mirror: false, handRot: 40},
+        a: {s: SH_L, e: {x: -124, y: -470}, w: {x: -72, y: -500}, hand: 'grip', mirror: true, handRot: 28},
+        b: {s: SH_R, e: {x: 128, y: -476}, w: {x: 148, y: -516}, hand: 'grip', mirror: false, handRot: -122},
         folder: 'open',
         handsFront: true,
       };
@@ -1190,11 +1345,11 @@ const drawLegsBack = (c: Ctx) => {
   );
 };
 
+const drawNeckBack = (c: Ctx) => surf(c, D`M -40 -700 L -41 -640 Q 0 -630 41 -640 L 40 -700 Z`, C.skin, {shadow: D`M -50 -700 L -14 -700 L -18 -620 L -50 -620 Z`, rimK: 0.8});
 const drawTorsoBack = (c: Ctx) => {
   const V = C.vest;
   const vest = D`M -42 -652 C -72 -648 -102 -638 -110 -616 C -116 -598 -112 -576 -106 -558 C -104 -520 -106 -470 -104 -432 C -103 -400 -103 -376 -102 -352 Q 0 -340 102 -352 C 103 -376 103 -400 104 -432 C 106 -470 104 -520 106 -558 C 112 -576 116 -598 110 -616 C 102 -638 72 -648 42 -652 Q 0 -642 -42 -652 Z`;
-  const neck = D`M -30 -700 L -32 -640 Q 0 -630 32 -640 L 30 -700 Z`;
-  const collar = D`M -40 -654 C -38 -670 -34 -680 -30 -684 Q 0 -676 30 -684 C 34 -680 38 -670 40 -654 Q 0 -644 -40 -654 Z`;
+  const collar = D`M -47 -652 C -46 -668 -44 -680 -42 -689 Q 0 -679 42 -689 C 44 -680 46 -668 47 -652 Q 0 -642 -47 -652 Z`;
   let ribs = '';
   for (let x = -96; x <= 96; x += 7) {
     const yb = -352 + 12 * (1 - Math.pow(x / 110, 2));
@@ -1202,7 +1357,6 @@ const drawTorsoBack = (c: Ctx) => {
   }
   return (
     <g>
-      {surf(c, neck, C.skin, {shadow: D`M -40 -700 L -10 -700 L -14 -620 L -40 -620 Z`, rimK: 0.8})}
       {surf(c, vest, V, {
         shadow: VEST_BACK_SH,
         light: VEST_BACK_LI,
@@ -1360,9 +1514,13 @@ export const Hasan: React.FC<HasanProps> = (p) => {
     if (back) {
       // arkadan: klasör ve öndeki kollar gövdenin arkasında
       if (showFolder && set.folder === 'tuck') parts.push(B('fb', drawFolderClosed(c, 118, -500, 12, 104, 144)));
+      // prop: açık klasörün mavi arka kapağı sırtın iki yanından taşar
+      if (showFolder && arms === 'prop') parts.push(B('fob', drawFolderBack(c, -18, -548, 5)));
       if (set.handsFront) parts.push(B('af', <>{drawArm(c, set.a, {noHand: true})}{drawArm(c, set.b, {noHand: true})}</>));
-      parts.push(B('tb', drawTorsoBack(c)));
+      // ense: boyun → baş → yelek + yaka (yaka ensenin önünde kalır)
+      parts.push(B('nb', drawNeckBack(c)));
       parts.push(<g key="hd">{head}</g>);
+      parts.push(B('tb', drawTorsoBack(c)));
       if (!set.handsFront) parts.push(B('ar', <>{drawArm(c, set.a)}{drawArm(c, set.b)}</>));
       parts.push(B('cap', drawVestCaps(c, true)));
       return parts;
@@ -1373,20 +1531,32 @@ export const Hasan: React.FC<HasanProps> = (p) => {
     if (set.farBehind) parts.push(B('ab', drawArm(c, set.b)));
     parts.push(B('tf', drawTorsoFront(c, {hemY: sitting ? SIT_HEM : HEM_Y})));
     parts.push(<g key="hd">{head}</g>);
-    if (showFolder && set.folder === 'tuck' && !lap) {
+    const tuck = showFolder && set.folder === 'tuck' && !lap;
+    const gripA = tuck && set.a.hand === 'grip';
+    if (gripA) {
+      // başparmak kapağın arkasında, parmak boğumları önünde
+      const hp = handPose(set.a);
+      parts.push(B('tha', drawHand(c, hp.at, hp.rot, 'grip', set.a.mirror, 'thumb')));
+    }
+    if (tuck) {
       // kolun klasöre düşen gölgesi: ışık sağ üstten → gölge sol alta (≈12 px bant)
       parts.push(B('ft', drawFolderClosed(c, FOLDER_TUCK.x, FOLDER_TUCK.y, FOLDER_TUCK.rot, 112, 150, {d: armOutline(set.a), dx: -12, dy: 8})));
     }
     if (lap && showFolder) parts.push(B('fl', drawFolderClosed(c, -6, -392, -82, 96, 146)));
     if (showFolder && set.folder === 'hug') parts.push(B('fh', drawFolderClosed(c, FOLDER_HUG.x, FOLDER_HUG.y, FOLDER_HUG.rot, 104, 140)));
-    parts.push(B('aa', drawArm(c, set.a, {noHand: openF})));
-    if (!set.farBehind) parts.push(B('ab', drawArm(c, set.b, {noHand: openF})));
+    // prop: avuç + parmaklar klasörün ARKASINDA (kollarla birlikte), başparmaklar sayfaların önünde
+    parts.push(B('aa', drawArm(c, set.a, {handPart: gripA ? 'body' : openF ? 'body' : 'all'})));
+    if (!set.farBehind) parts.push(B('ab', drawArm(c, set.b, {handPart: openF ? 'body' : 'all'})));
     parts.push(B('cap', drawVestCaps(c, false, set.farBehind ? 'near' : 'both')));
-    if (openF && showFolder) parts.push(B('fo', drawFolderOpen(c, FOLDER_OPEN.x, FOLDER_OPEN.y, FOLDER_OPEN.rot)));
-    if (openF) {
+    if (openF && showFolder) {
+      // başparmaklar bilek hizasında sayfaların önünde (klasör koordinatına çevrilir)
+      const ty = (a: ArmDef) => rotV(sub(a.w, FOLDER_OPEN), -FOLDER_OPEN.rot).y + 4;
+      parts.push(B('fo', drawFolderOpen(c, FOLDER_OPEN.x, FOLDER_OPEN.y, FOLDER_OPEN.rot, {l: ty(set.a), r: ty(set.b)})));
+    }
+    if (openF && !showFolder) {
       [set.a, set.b].forEach((a, i) => {
-        const u2 = norm(sub(a.w, a.e));
-        parts.push(B('ph' + i, drawHand(c, sub(a.w, mul(u2, 2)), deg(Math.atan2(u2.y, u2.x)) - 90 + (a.handRot ?? 0), a.hand, a.mirror)));
+        const hp = handPose(a);
+        parts.push(B('ph' + i, drawHand(c, hp.at, hp.rot, a.hand, a.mirror, 'thumb')));
       });
     }
     return parts;

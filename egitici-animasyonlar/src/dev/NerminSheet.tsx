@@ -73,7 +73,7 @@ const ARMS: [NerminArms, string, string][] = [
   ['explain', 'Anlatma', 'explain'],
   ['hands-mouth', 'Eller ağzında', 'hands-mouth · endişe/şaşkınlık'],
   ['prop', 'Gözlüğünü düzeltir', 'prop · imza objesi'],
-  ['clasp', 'Eller kavuşmuş', 'clasp · Nermin ek durumu'],
+  ['clasp', 'Eller kavuşmuş', "armsExt='clasp' · Nermin ek durumu"],
 ];
 
 export const NerminSheet: React.FC = () => {
@@ -157,7 +157,7 @@ export const NerminSheet: React.FC = () => {
         <Row y={r4} h={700} title="4 · Kol durumları" />
         {ARMS.map(([a, label, sub], i) => (
           <Cell key={a} x={c4[i].x} y={r4 + 70} w={c4[i].w} h={610} label={label} sub={sub} vb={[-300, -870, 600, 900]}>
-            <Nermin x={0} y={0} pose="stand" arms={a} expr={a === 'hands-mouth' ? 'worried' : a === 'wave' ? 'happy' : a === 'prop' ? 'thinking' : a === 'clasp' ? 'happy' : 'neutral'} seed={30 + i} />
+            <Nermin x={0} y={0} pose="stand" arms={a === 'clasp' ? undefined : a} armsExt={a === 'clasp' ? 'clasp' : undefined} expr={a === 'hands-mouth' ? 'worried' : a === 'wave' ? 'happy' : a === 'prop' ? 'thinking' : a === 'clasp' ? 'happy' : 'neutral'} seed={30 + i} />
           </Cell>
         ))}
 
@@ -237,7 +237,7 @@ const Stage: React.FC<{children: React.ReactNode; caption?: boolean}> = ({childr
 
 export const NerminHero: React.FC = () => (
   <Stage>
-    <Nermin x={540} y={1270} scale={1.3} pose="stand" expr="happy" arms="clasp" headTilt={4} seed={3} />
+    <Nermin x={540} y={1270} scale={1.3} pose="stand" expr="happy" armsExt="clasp" headTilt={7} lean={2} lookX={-0.15} seed={3} />
   </Stage>
 );
 

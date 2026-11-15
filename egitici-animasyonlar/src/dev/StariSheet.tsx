@@ -1,8 +1,10 @@
 // Stari geliştirme sayfası (contact sheet) + kahraman kare + idle kontrolü. Yalnızca Stari ajanı düzenler.
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Sequence, useCurrentFrame} from 'remotion';
 import type {Expr, MouthShape, Pose} from '../characters/contracts';
-import {STARI_COLORS, STARI_HEIGHT, Stari, StariFeel, stariAnchors} from '../characters/Stari';
+import {STARI_COLORS, STARI_HEIGHT, STARI_METRICS, Stari, StariFeel, StariProps, stariAnchors} from '../characters/Stari';
+import {LOGO_GLYPHS} from '../characters/stari/logoPaths';
+import {blink, crossfade} from '../characters/shared';
 
 const BG = '#0E1B2C';
 const PANEL = '#15263D';
@@ -41,7 +43,7 @@ const POSES: {pose: Pose; label: string; scale: number; flip?: boolean; rig?: bo
   {pose: 'stand', label: 'Ayakta · kökler', scale: 0.9, rig: true},
   {pose: 'stand-back', label: 'Arkadan (ayna, göz yok)', scale: 0.9},
   {pose: 'sit', label: 'Oturuyor = yerleşik', scale: 0.9},
-  {pose: 'bust', label: 'Yakın plan (bust)', scale: 1.05},
+  {pose: 'bust', label: 'Bust · kesim çizgisi = y', scale: 0.9},
   {pose: 'stand', label: 'Ayna (flip)', scale: 0.9, flip: true},
 ];
 
@@ -123,7 +125,7 @@ export const StariSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
         </Label>
 
         {/* SATIR 1 — pozlar */}
-        <Row y={r1y} h={r1h} title="1 · Pozlar" note="kollar yok sayılır · sit = bacaklar açık, gövde alçak · stand-back = ayna + karanlık pencere">
+        <Row y={r1y} h={r1h} title="1 · Pozlar" note="kollar yok sayılır · sit = bacaklar açık, gövde alçak · stand-back = ayna + karanlık pencere · bust = yatayın altından kırpılır, gölge yok">
           {POSES.map((c, i) => {
             const cx = 330 + i * 590;
             const gy = r1y + r1h - 80;
@@ -133,6 +135,7 @@ export const StariSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
             return (
               <g key={i}>
                 <Stari {...props} showRig={c.rig} />
+                {c.pose === 'bust' && <line x1={cx - 230} x2={cx + 230} y1={gy} y2={gy} stroke={ACCENT} strokeWidth={2} strokeDasharray="10 8" />}
                 {showAnchors && (
                   <g>
                     <circle cx={hd.x} cy={hd.y} r={7} fill="none" stroke="#5BD1FF" strokeWidth={3} />
@@ -147,10 +150,10 @@ export const StariSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
             );
           })}
           <Label x={3240} y={r1y + 110} size={22} color={INK_SOFT} anchor="middle">
-            ● turuncu: dönme kökleri
+            <tspan fill={ACCENT}>●</tspan> turuncu: pergel kökü (tepe) · dikiş
           </Label>
           <Label x={3240} y={r1y + 142} size={22} color={INK_SOFT} anchor="middle">
-            ○ mavi: head anchor · ● eller
+            <tspan fill="#5BD1FF">○</tspan> mavi: baş çapası (head) · <tspan fill="#5BD1FF">●</tspan> eller
           </Label>
         </Row>
 
@@ -180,7 +183,7 @@ export const StariSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
             const gy = r3y + r3h - 70;
             return (
               <g key={c.m}>
-                <Stari x={cx} y={gy} pose="stand" scale={0.62} mouth={c.m} seed={30 + i} />
+                <Stari x={cx} y={gy} pose="stand" scale={0.5} mouth={c.m} seed={30 + i} />
                 <Label x={cx} y={gy + 46} size={24}>
                   {c.label}
                 </Label>
@@ -190,7 +193,7 @@ export const StariSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
         </Row>
 
         {/* SATIR 4 — küçük boyutlar + kadraj */}
-        <Row y={r4y} h={r4h} title="4 · Küçük boyut + kadraj" note="60 / 120 / 240 px okunurluk · 1080×1920 ve 1920×1080 içinde scale=1 (0.2 ölçekli çizim)">
+        <Row y={r4y} h={r4h} title="4 · Küçük boyut + kadraj" note="60 / 120 / 240 px okunurluk · 1080×1920 ve 1920×1080 içinde scale=1 (0,19 ölçekli çizim)">
           {[60, 120, 240].map((hpx, i) => {
             const cx = 170 + [0, 150, 380][i];
             const gy = r4y + 400;
@@ -205,10 +208,10 @@ export const StariSheet: React.FC<{showAnchors?: boolean}> = ({showAnchors = tru
           })}
           {/* açık zemin + konuşurken */}
           <rect x={860} y={r4y + 90} width={520} height={400} rx={20} fill="#F4F1EA" />
-          <Stari x={980} y={r4y + 420} pose="stand" scale={120 / STARI_HEIGHT} seed={44} />
-          <Stari x={1200} y={r4y + 420} pose="stand" scale={120 / STARI_HEIGHT} mouth="D" seed={45} />
+          <Stari x={980} y={r4y + 420} pose="stand" scale={120 / STARI_HEIGHT} seed={44} edge />
+          <Stari x={1200} y={r4y + 420} pose="stand" scale={120 / STARI_HEIGHT} mouth="D" seed={45} edge />
           <text x={980} y={r4y + 470} fontFamily={FONT} fontSize={22} fill="#33415A" textAnchor="middle">
-            açık zemin
+            açık zemin · edge
           </text>
           <text x={1200} y={r4y + 470} fontFamily={FONT} fontSize={22} fill="#33415A" textAnchor="middle">
             konuşurken (D)
@@ -337,3 +340,110 @@ export const StariHero: React.FC<{expr?: Expr; seed?: number; caption?: boolean;
 );
 
 export const StariIdle: React.FC = () => <StariHero expr="neutral" seed={1.3} caption={false} />;
+
+// ---------------------------------------------------------------------------
+// Animasyon QC: film şeritleri (<Sequence from={-f}> ile her hücre kendi karesinde). Tek kare render edilir.
+// Geç kare geçişleri (faz sıçraması), konuşma dizisi, göz kırpma, flip+duygu, en geniş açılma, baş eğme.
+// ---------------------------------------------------------------------------
+type MCell = {f: number; props: Partial<StariProps>; label: string};
+const MCW = 240;
+const MCH = 290;
+export const MOTION_COLS = 14;
+const MOTION_ROWS: {title: string; cells: MCell[]}[] = (() => {
+  const cross = (from: StariProps['expr'], to: StariProps['expr'], start: number): MCell[] =>
+    Array.from({length: MOTION_COLS}, (_, k) => {
+      const f = start - 1 + k;
+      const m = crossfade(f, start, 12);
+      return {f, props: {expr: to, exprFrom: from, exprMix: m, seed: 3}, label: `k${f} · ${m.toFixed(2)}`};
+    });
+  const seq: StariProps['mouth'][] = ['X', 'X', 'B', 'C', 'D', 'D', 'B', 'A', 'C', 'E', 'F', 'B', 'X'];
+  const seed = 3;
+  const bStart = Array.from({length: 400}, (_, f) => f).find((f) => blink(f, seed) > 0) ?? 0;
+  return [
+    {title: 'nötr → mutlu, kare 900 (geç kare: salınım fazı sıçramamalı)', cells: cross('neutral', 'happy', 900)},
+    {title: 'mutlu → gülme, kare 1500', cells: cross('happy', 'laugh', 1500)},
+    {
+      title: 'konuşma dizisi X X B C D D B A C E F B X (kare 300+) — gözler yerinde kalmalı',
+      cells: seq.map((m, i) => ({f: 300 + i, props: {mouth: m, seed: 0}, label: `k${300 + i} · ${m}`})),
+    },
+    {
+      title: `göz kırpma (seed ${seed}) + geçiş nötr → dinleme (feelFrom) + stand → sit (poseMix)`,
+      cells: [
+        ...Array.from({length: 7}, (_, k) => ({f: bStart - 1 + k, props: {seed}, label: `k${bStart - 1 + k} kırp`})),
+        ...[0, 0.33, 0.66, 1].map((m) => ({f: 40, props: {feel: 'dinleme' as StariFeel, feelFrom: 'notr' as StariFeel, exprMix: m, seed: 1}, label: `→dinleme ${m}`})),
+        ...[0.33, 0.66, 1].map((m) => ({f: 40, props: {pose: 'sit' as const, poseFrom: 'stand' as const, poseMix: m, seed: 1}, label: `→sit ${m}`})),
+      ],
+    },
+    {
+      title: 'flip + duygu (bakış işarete dönük kalmalı) · en geniş açılma · baş eğme',
+      cells: [
+        {f: 20, props: {feel: 'dinleme'}, label: 'dinleme'},
+        {f: 20, props: {feel: 'dinleme', flip: true}, label: 'dinleme flip'},
+        {f: 20, props: {expr: 'thinking'}, label: 'thinking'},
+        {f: 20, props: {expr: 'thinking', flip: true}, label: 'thinking flip'},
+        {f: 20, props: {lookX: 1, flip: true}, label: 'lookX=1 flip'},
+        {f: 20, props: {pose: 'sit', expr: 'surprised'}, label: 'sit+surprised'},
+        {f: 20, props: {pose: 'sit', expr: 'laugh'}, label: 'sit+laugh'},
+        {f: 20, props: {emotion: {spread: 30}}, label: 'spread 30 (sınır)'},
+        {f: 20, props: {emotion: {spread: -20}}, label: 'spread −20 (sınır)'},
+        {f: 20, props: {headTilt: -10}, label: 'headTilt −10'},
+        {f: 20, props: {headTilt: 10}, label: 'headTilt +10'},
+        {f: 20, props: {expr: 'teary'}, label: 'teary'},
+        {f: 20, props: {feel: 'utanma'}, label: 'utanma'},
+        {f: 20, props: {feel: 'sefkat'}, label: 'şefkat'},
+      ],
+    },
+    {
+      title: 'tüm ifadeler, kare 37 (yakın)',
+      cells: [
+        ...(['neutral', 'happy', 'laugh', 'sad', 'teary', 'tired', 'surprised', 'worried', 'thinking'] as const).map((x): MCell => ({f: 37, props: {expr: x, seed: 0}, label: x})),
+        {f: 37, props: {pose: 'stand-back', expr: 'happy', mouth: 'D'}, label: 'back + D'},
+        {f: 37, props: {pose: 'bust'}, label: 'bust'},
+        {f: 37, props: {expr: 'happy', edge: true}, label: 'edge (açık zemin)'},
+      ],
+    },
+  ];
+})();
+export const MOTION_W = MOTION_COLS * MCW;
+export const MOTION_H = MOTION_ROWS.length * (MCH + 40) + 20;
+
+export const StariMotion: React.FC = () => (
+  <AbsoluteFill style={{backgroundColor: BG}}>
+    {MOTION_ROWS.map((row, ri) => {
+      const top = 20 + ri * (MCH + 40);
+      return (
+        <React.Fragment key={ri}>
+          <div style={{position: 'absolute', left: 16, top, fontFamily: FONT, fontSize: 22, fontWeight: 700, color: ACCENT}}>{`${ri + 1} · ${row.title}`}</div>
+          {row.cells.map((c, i) => (
+            <Sequence key={i} from={-c.f} layout="none">
+              <svg style={{position: 'absolute', left: i * MCW, top: top + 34}} width={MCW} height={MCH} viewBox={`0 0 ${MCW} ${MCH}`}>
+                <rect x={3} y={3} width={MCW - 6} height={MCH - 6} rx={10} fill={PANEL} />
+                <line x1={10} x2={MCW - 10} y1={MCH - 52} y2={MCH - 52} stroke="#33415A" />
+                <Stari x={MCW / 2} y={MCH - 52} pose="stand" scale={0.5} {...c.props} />
+                <text x={MCW / 2} y={MCH - 18} fill={INK} fontSize={18} fontFamily={FONT} textAnchor="middle">
+                  {c.label}
+                </text>
+              </svg>
+            </Sequence>
+          ))}
+        </React.Fragment>
+      );
+    })}
+  </AbsoluteFill>
+);
+
+// ---------------------------------------------------------------------------
+// Sadakat QC: notr + idle=0, 1 logo birimi = 1 px (viewBox), siyah zemin. mode="logo" aynı kadrajda logodaki A.
+// src/dev/stari-concepts/qc_iou.py iki render'ı karşılaştırır, IoU ≥ 0.97 bekler.
+// ---------------------------------------------------------------------------
+export const StariFidelity: React.FC<{mode: 'stari' | 'logo'}> = ({mode}) => (
+  <AbsoluteFill style={{backgroundColor: '#000000'}}>
+    <svg viewBox="380 0 400 360" width={1600} height={1440}>
+      {mode === 'stari' ? (
+        <Stari x={580} y={312.4} pose="stand" scale={1 / STARI_METRICS.pxPerLogoUnit} feel="notr" emotion={{idle: 0, glow: 0}} groundShadow={false} seed={0} />
+      ) : (
+        <path d={LOGO_GLYPHS.A.d} fill="#FFFFFF" fillRule="evenodd" />
+      )}
+    </svg>
+  </AbsoluteFill>
+);

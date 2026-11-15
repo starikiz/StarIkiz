@@ -32,8 +32,8 @@ export const ELIF_COLORS = {
   stripe: '#D3DAE0',
   shirt: '#23858B',
   pants: '#4B505A',
-  boot: '#7A4B2A',
-  sole: '#2E2622',
+  boot: '#9A6234',
+  sole: '#3B302A',
   iris: '#6B3E22',
   brow: '#2F1B16',
   lash: '#2A1612',
@@ -46,7 +46,8 @@ export const ELIF_COLORS = {
   tie: '#1B5E63',
   chairWood: '#A06E40',
   chairMetal: '#8893A0',
-  tabletBody: '#2A3340',
+  tabletBody: '#5C6878',
+  tabletBumper: '#F2A93B',
   screen: '#173447',
   screenLine: '#86DCEB',
   earring: '#F2C14E',
@@ -69,6 +70,8 @@ const BASE_TURN = -0.35; // 3/4 görünüm: hafif ekranın soluna dönük
 type P = Point;
 const pt = (x: number, y: number): P => ({x, y});
 const f = (n: number) => (Math.round(n * 100) / 100).toString();
+/** Ölçek/oran için hassas biçimleyici (f() 0.01'e yuvarlar → ölçekte basamaklanma olur). */
+const fk = (n: number) => (Math.round(n * 1e5) / 1e5).toString();
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const rotAround = (q: P, deg: number, c: P): P => {
@@ -260,8 +263,8 @@ type EP = {
   mouth: MouthKey;
 };
 const EXPR: Record<Expr, EP> = {
-  neutral: {open: 1, kIn: 1, kOut: 1, lower: 0.1, iris: 1, happyClosed: 0, bInL: 0, bOutL: 0, bInR: 0, bOutR: 0, arch: 4, squeeze: 0, smile: 0.45, blush: 0.3, tear: 0, bags: 0, lookX: 0, lookY: 0, tilt: 0, drop: 0, mouth: 'smile'},
-  happy: {open: 0.92, kIn: 1, kOut: 1.05, lower: 0.42, iris: 1, happyClosed: 0, bInL: 4, bOutL: 3, bInR: 4, bOutR: 3, arch: 6, squeeze: 0, smile: 1, blush: 0.55, tear: 0, bags: 0, lookX: 0, lookY: 0, tilt: -2, drop: 0, mouth: 'grin'},
+  neutral: {open: 0.86, kIn: 1, kOut: 1, lower: 0.1, iris: 1, happyClosed: 0, bInL: 0, bOutL: 0, bInR: 0, bOutR: 0, arch: 4, squeeze: 0, smile: 0.45, blush: 0.3, tear: 0, bags: 0, lookX: 0, lookY: 0, tilt: 0, drop: 0, mouth: 'smile'},
+  happy: {open: 0.8, kIn: 1, kOut: 1.05, lower: 0.42, iris: 1, happyClosed: 0, bInL: 4, bOutL: 3, bInR: 4, bOutR: 3, arch: 6, squeeze: 0, smile: 1, blush: 0.55, tear: 0, bags: 0, lookX: 0, lookY: 0, tilt: -2, drop: 0, mouth: 'grin'},
   sad: {open: 0.7, kIn: 1.2, kOut: 0.6, lower: 0.05, iris: 1, happyClosed: 0, bInL: 9, bOutL: -4, bInR: 9, bOutR: -4, arch: 1, squeeze: 3, smile: -1, blush: 0.15, tear: 0, bags: 0, lookX: 0, lookY: 0.7, tilt: 4, drop: 4, mouth: 'frown'},
   surprised: {open: 1.22, kIn: 1, kOut: 1, lower: 0, iris: 0.82, happyClosed: 0, bInL: 11, bOutL: 9, bInR: 11, bOutR: 9, arch: 8, squeeze: 0, smile: 0, blush: 0.25, tear: 0, bags: 0, lookX: 0, lookY: -0.1, tilt: -2, drop: -1, mouth: 'o'},
   tired: {open: 0.52, kIn: 0.95, kOut: 0.8, lower: 0.12, iris: 1, happyClosed: 0, bInL: -1, bOutL: -3, bInR: -1, bOutR: -3, arch: 2, squeeze: 0, smile: -0.2, blush: 0.1, tear: 0, bags: 1, lookX: 0, lookY: 0.25, tilt: 4, drop: 2, mouth: 'flat'},
@@ -308,14 +311,14 @@ const Eye: React.FC<{x: number; y: number; sx: number; side: 1 | -1; ep: EP; bl:
       </g>
     );
   }
-  const top = -h * 1.3 * open;
+  const top = -h * 1.12 * open;
   const bot = h * 0.95 * (1 - ep.lower * 0.7) * Math.min(1, open + 0.35);
   const topPath = `M${f(I.x)} ${f(I.y)}C${f(I.x + side * w * 0.12)} ${f(top * ep.kIn)} ${f(O.x - side * w * 0.28)} ${f(top * ep.kOut)} ${f(O.x)} ${f(O.y)}`;
   const botPath = `C${f(O.x - side * w * 0.15)} ${f(bot)} ${f(I.x + side * w * 0.22)} ${f(bot)} ${f(I.x)} ${f(I.y)}Z`;
   const eyeD = topPath + botPath;
-  const ir = 9.4 * ep.iris * Math.min(1.08, sx + 0.04);
+  const ir = 10.2 * ep.iris * Math.min(1.08, sx + 0.04);
   const ix = clamp(lx, -1, 1) * w * 0.4;
-  const iy = clamp(ly, -1, 1) * 4.5 + 1.5;
+  const iy = clamp(ly, -1, 1) * 4.5 - 1.0;
   const wet = ep.tear > 0.01;
   return (
     <g transform={`translate(${f(x)} ${f(y)})`}>
@@ -344,6 +347,8 @@ const Eye: React.FC<{x: number; y: number; sx: number; side: 1 | -1; ep: EP; bl:
       </g>
       {/* alt kirpik çizgisi (ince) */}
       <path d={`M${f(O.x - side * 1.5)} ${f(O.y + 1)}C${f(O.x - side * w * 0.15)} ${f(bot)} ${f(I.x + side * w * 0.22)} ${f(bot)} ${f(I.x + side * 2)} ${f(I.y + 0.6)}`} fill="none" stroke={lash} strokeWidth={1.2} opacity={0.35} />
+      {/* üst kapak kıvrımı (kapak kapak gibi okunsun) */}
+      <path d={`M${f(I.x + side * 3)} ${f(I.y - 4)}C${f(I.x + side * w * 0.2)} ${f(top * ep.kIn - 4.5)} ${f(O.x - side * w * 0.3)} ${f(top * ep.kOut - 4.5)} ${f(O.x - side * 2)} ${f(O.y - 4.5)}`} fill="none" stroke={shade(C.skin, 0.26)} strokeWidth={1.6} strokeLinecap="round" opacity={0.55} />
       {/* üst kirpik çizgisi + dış köşe kanadı */}
       <path d={topPath} fill="none" stroke={lash} strokeWidth={3.6} strokeLinecap="round" />
       <path d={`M${f(O.x - side * 2)} ${f(O.y - 0.5)}q${f(side * 4)} -1 ${f(side * 6.5)} -5`} fill="none" stroke={lash} strokeWidth={2.4} strokeLinecap="round" />
@@ -409,7 +414,8 @@ const Mouth: React.FC<{k: MouthKey; smile: number}> = ({k, smile}) => {
           {o.tongueTip ? (
             <>
               <ellipse cx={0} cy={hb * 0.9} rx={w * 0.34} ry={hb * 0.4} fill={shade(C.tongue, 0.1)} />
-              <ellipse cx={0} cy={te + ht * 0.45} rx={w * 0.2} ry={ht * 0.62} fill={C.tongue} />
+              <ellipse cx={0} cy={te + ht * 0.55} rx={w * 0.27} ry={ht * 0.8} fill="#E2766E" />
+              <ellipse cx={-w * 0.06} cy={te + ht * 0.4} rx={w * 0.09} ry={ht * 0.3} fill={tint('#E2766E', 0.35)} opacity={0.7} />
             </>
           ) : null}
           {o.tt ? <path d={`M${f(-w)} -60H${f(w)}V${f(te)}Q0 ${f(te + 1.5)} ${f(-w)} ${f(te)}Z`} fill={C.teeth} /> : null}
@@ -440,7 +446,7 @@ const Mouth: React.FC<{k: MouthKey; smile: number}> = ({k, smile}) => {
       );
     case 'B':
       // iki diş sırası arasında net koyu aralık, ince dudak
-      return open(32, 6.5, 6.5, {tt: 5, tb: 4.5, c: cl * 0.4, lipK: 0.75});
+      return open(34, 7, 7, {tt: 4.6, tb: 4, c: cl * 0.4, lipK: 0.75});
     case 'C':
       return open(30, 9, 11, {tt: 5.5, tongue: 0.6});
     case 'D':
@@ -460,16 +466,17 @@ const Mouth: React.FC<{k: MouthKey; smile: number}> = ({k, smile}) => {
       // f/v: yalnız üst dişler, alt dudak içeri kıvrılıp dişlerin altına dayanır, ağız köşeleri düz
       return (
         <g>
-          <path d="M-11 -3C-6 -6.6 6 -6.6 11 -3L10.4 2.4Q0 3.6 -10.4 2.4Z" fill={C.teeth} />
-          <path d="M-11 -3C-6 -6.6 6 -6.6 11 -3" fill="none" stroke={shade(C.lip, 0.15)} strokeWidth={2.6} strokeLinecap="round" />
-          <path d="M-11 1.6Q0 -1.2 11 1.6Q8 9.4 0 9.8Q-8 9.4 -11 1.6Z" fill={C.lip} />
-          <path d="M-5 4.4Q0 5.6 5 4.4" fill="none" stroke={tint(C.lip, 0.38)} strokeWidth={1.4} strokeLinecap="round" />
-          <path d="M-7 12.4Q0 14.6 7 12.4" fill="none" stroke={shade(C.skin, 0.3)} strokeWidth={1.8} strokeLinecap="round" opacity={0.7} />
+          <path d="M-14.5 -1.6C-13 -4 -12 -4.4 -10 -4L-11 2.4Q-13.6 1.6 -14.5 -1.6ZM14.5 -1.6C13 -4 12 -4.4 10 -4L11 2.4Q13.6 1.6 14.5 -1.6Z" fill={C.mouth} />
+          <path d="M-13 -3.4C-7 -7.6 7 -7.6 13 -3.4L12.4 2.2Q0 3.6 -12.4 2.2Z" fill={C.teeth} />
+          <path d="M-13 -3.4C-7 -7.6 7 -7.6 13 -3.4" fill="none" stroke={shade(C.lip, 0.15)} strokeWidth={2.6} strokeLinecap="round" />
+          <path d="M-13.4 0.4Q0 -2.8 13.4 0.4Q9.6 10.4 0 10.8Q-9.6 10.4 -13.4 0.4Z" fill={C.lip} />
+          <path d="M-6 4Q0 5.4 6 4" fill="none" stroke={tint(C.lip, 0.38)} strokeWidth={1.4} strokeLinecap="round" />
+          <path d="M-8.5 13.2Q0 15.8 8.5 13.2" fill="none" stroke={shade(C.skin, 0.38)} strokeWidth={2.4} strokeLinecap="round" opacity={0.85} />
         </g>
       );
     case 'H':
       // l: dil ucu üst dişlerin arkasına değer; çene C'den az açık
-      return open(24, 8, 9, {tt: 4, tongueTip: true});
+      return open(20, 10, 10, {tt: 3.6, tongueTip: true});
     case 'smile':
       return <g>{stroke(`M-12 ${f(-2 - cl * 0.8)}Q0 ${f(5 + cl * 0.4)} 12 ${f(-2 - cl * 0.8)}`, 3)}{lipSh(8.2, 4.5)}</g>;
     case 'grin':
@@ -506,6 +513,8 @@ type HeadP = {
   sway: number;
   layer: 'back' | 'front';
   back: boolean;
+  /** ağız büyütmesi (uzak çekimde dudak senkronu okunsun) */
+  ms?: number;
 };
 
 /** İnşaat bareti: kubbe + öne (bakış yönüne) çıkan siper + ince yan/arka kenar + orta sırt + 2 yan kaburga. */
@@ -568,10 +577,10 @@ const Hat: React.FC<{cx: number; t: number; back: boolean}> = ({cx, t, back}) =>
   );
 };
 
-const Head: React.FC<HeadP> = ({turn, ep, bl, lx, ly, mouth, mouth2, mouthT = 0, sway, layer, back}) => {
+const Head: React.FC<HeadP> = ({turn, ep, bl, lx, ly, mouth, mouth2, mouthT = 0, sway, layer, back, ms = 1}) => {
   const id = useSid();
   const Lc = useContext(LightCtx);
-  const fx = turn * 16;
+  const fx = turn * 30; // yüz öğeleri uzak tarafa belirgin kayar (gövdeyle birlikte dönsün)
   const cx = turn * 8;
   const skin = C.skin;
   const hair = C.hair;
@@ -626,12 +635,18 @@ const Head: React.FC<HeadP> = ({turn, ep, bl, lx, ly, mouth, mouth2, mouthT = 0,
     );
   }
   const jaw = lerp(JAW[mouth] ?? 0, mouth2 ? JAW[mouth2] ?? 0 : JAW[mouth] ?? 0, mouthT);
-  const lk = turn < 0 ? 1 - turn * 0.12 : 1;
-  const rk = turn > 0 ? 1 + turn * 0.12 : 1;
+  const lk = turn < 0 ? 1 + turn * 0.05 : 1;
+  const rk = turn > 0 ? 1 - turn * 0.05 : 1;
   const L = (x: number) => f(x * lk + (turn < 0 ? -turn * 4 : 0));
   const R = (x: number) => f(x * rk - (turn > 0 ? turn * 4 : 0));
-  const chin = cx + turn * 4;
-  const face = `M${L(-60)} -34C${L(-62)} 4 ${L(-58)} 34 ${L(-43)} ${f(56 + jaw * 0.3)}C${L(-31)} ${f(71 + jaw * 0.7)} ${f(chin - 13)} ${f(80 + jaw)} ${f(chin)} ${f(80 + jaw)}C${f(chin + 14)} ${f(80 + jaw)} ${R(32)} ${f(70 + jaw * 0.7)} ${R(44)} ${f(56 + jaw * 0.3)}C${R(58)} 36 ${R(62)} 4 ${R(60)} -34C${R(58)} -70 32 -92 0 -92C-32 -92 ${L(-58)} -70 ${L(-60)} -34Z`;
+  const chin = cx + turn * 10;
+  // uzak yanakta elmacık kemiği çıkıntısı (3/4 hissi)
+  const bL = Math.max(0, -turn) * 9;
+  const bR = Math.max(0, turn) * 9;
+  const face =
+    `M${L(-60)} -34C${L(-61)} -16 ${L(-61 - bL)} 0 ${L(-60 - bL)} 12C${L(-59 - bL)} 26 ${L(-56 + bL * 0.4)} 40 ${L(-43)} ${f(56 + jaw * 0.3)}` +
+    `C${L(-31)} ${f(71 + jaw * 0.7)} ${f(chin - 13)} ${f(80 + jaw)} ${f(chin)} ${f(80 + jaw)}C${f(chin + 14)} ${f(80 + jaw)} ${R(32)} ${f(70 + jaw * 0.7)} ${R(44)} ${f(56 + jaw * 0.3)}` +
+    `C${R(56 - bR * 0.4)} 40 ${R(59 + bR)} 26 ${R(60 + bR)} 12C${R(61 + bR)} 0 ${R(61)} -16 ${R(60)} -34C${R(58)} -70 32 -92 0 -92C-32 -92 ${L(-58)} -70 ${L(-60)} -34Z`;
   // tasarlanmış terminatör: ışığın ters yanağında hilal
   const sh = Lc.lx >= 0 ? -1 : 1;
   const S_ = (x: number) => (sh < 0 ? L(-x) : R(x));
@@ -640,7 +655,7 @@ const Head: React.FC<HeadP> = ({turn, ep, bl, lx, ly, mouth, mouth2, mouthT = 0,
   const earR = turn < 0.2;
   const earL = turn > -0.2;
   const ear = (s: number) => {
-    const ex = s * (57 + (s > 0 ? turn * 6 : -turn * 6));
+    const ex = s * (57 + (s > 0 ? turn * 10 : -turn * 10));
     return (
       <g key={s}>
         <Surface d={`M${f(ex - s * 4)} -2C${f(ex + s * 8)} -12 ${f(ex + s * 14)} 4 ${f(ex + s * 11)} 18C${f(ex + s * 9)} 28 ${f(ex + s * 2)} 31 ${f(ex - s * 3)} 27Z`} c={skin} a={3} />
@@ -653,9 +668,9 @@ const Head: React.FC<HeadP> = ({turn, ep, bl, lx, ly, mouth, mouth2, mouthT = 0,
   const eyeY = 10;
   const eLx = fx - 25 + turn * 2;
   const eRx = fx + 25 + turn * 2;
-  const sxL = 1 + turn * 0.25;
-  const sxR = 1 - turn * 0.25;
-  const nx = fx - 2 + turn * 8;
+  const sxL = turn < 0 ? 1 + turn * 0.42 : 1 + turn * 0.2;
+  const sxR = turn < 0 ? 1 - turn * 0.2 : 1 - turn * 0.42;
+  const nx = fx - 2 + turn * 14;
   const ny = 32;
   const mx = fx - 1 + turn * 3;
   const msx = 1 - Math.abs(turn) * 0.18;
@@ -668,7 +683,7 @@ const Head: React.FC<HeadP> = ({turn, ep, bl, lx, ly, mouth, mouth2, mouthT = 0,
   );
   const hc = ep.happyClosed;
   const mouthAt = (k: MouthKey) => (
-    <g transform={`translate(${f(mx)} ${f(54 + jaw * 0.45)}) scale(${f(msx)} 1)`}>
+    <g transform={`translate(${f(mx)} ${f(54 + jaw * 0.45)}) scale(${fk(msx * ms)} ${fk(ms)})`}>
       <Mouth k={k} smile={ep.smile} />
     </g>
   );
@@ -798,10 +813,11 @@ const armSet = (arms: ElifArms, pose: CharacterProps['pose'], frame: number, see
         r: {T: pt(130, -458), bend: 1, hand: 'open', ts: 1, L1: 112, L2: 86, dir: pt(0.7, -0.72)},
       };
     case 'hands-mouth':
-      // dirsekler omuzların altında, avuçlar ağzın üstünde; yakın el uzak elin önüne biner
+      // dirsekler omuzların altında, açık avuçlar çenenin önünde, parmak uçları dudak hizasında
+      // (burun açıkta kalır); yakın el uzak elin önüne ~8 px kayarak biner
       return {
-        l: {T: pt(-36, -604), bend: 1, hand: 'relaxed', ts: -1, L1: 84, L2: 112, dir: pt(0.55, -0.8)},
-        r: {T: pt(12, -602), bend: -1, hand: 'relaxed', ts: 1, L1: 84, L2: 112, dir: pt(-0.55, -0.8)},
+        l: {T: pt(-44, -574), bend: 1, hand: 'open', ts: 1, L1: 84, L2: 112, dir: pt(0.4, -0.92)},
+        r: {T: pt(8, -572), bend: -1, hand: 'open', ts: -1, L1: 84, L2: 112, dir: pt(-0.4, -0.92)},
       };
     case 'prop':
       return {
@@ -827,8 +843,9 @@ const armGeom = (S: P, a: ArmSpec) => {
   const Cp = pt(E.x + (W.x - E.x) * 0.42, E.y + (W.y - E.y) * 0.42);
   const c1 = pt(Cp.x - fd.x * 4, Cp.y - fd.y * 4);
   const c2 = pt(Cp.x + fd.x * Math.min(10, fl * 0.2), Cp.y + fd.y * Math.min(10, fl * 0.2));
-  const sleeve = limb(S, E, Cp, 17, 14.5, 13.5);
-  return {E, W, dir, fd, Cp, c1, c2, sleeve, fore: capsule(Cp, W, 11.5, 9.8)};
+  // kol ucu manşetin içinde biter; ön kol manşetin içinden başlar (manşet üstünde ten hilali kalmaz)
+  const sleeve = limb(S, E, pt(Cp.x - fd.x * 3, Cp.y - fd.y * 3), 17, 14.5, 13.5);
+  return {E, W, dir, fd, Cp, c1, c2, sleeve, fore: capsule(pt(Cp.x + fd.x * 7, Cp.y + fd.y * 7), W, 11, 9.8)};
 };
 const solveArm = (S: P, a: ArmSpec) => armGeom(S, a);
 
@@ -860,16 +877,20 @@ const Arm: React.FC<{S: P; a: ArmSpec; back?: boolean; part?: 'all' | 'lower'; h
 // ───────────────────────── gövde path'leri (frontal; mkWarp ile 3/4'e bükülür) ─────────────────────────
 const SHIRT_FRONT = 'M-40 -612C-58 -610 -76 -604 -82 -588C-86 -570 -82 -544 -76 -516C-70 -490 -62 -466 -62 -446C-62 -420 -66 -396 -68 -374L68 -374C66 -396 62 -420 62 -446C62 -466 70 -490 76 -516C82 -544 86 -570 82 -588C76 -604 58 -610 40 -612L18 -612L0 -562L-18 -612Z';
 const SHIRT_BACK = 'M-40 -612C-58 -610 -76 -604 -82 -588C-86 -570 -82 -544 -76 -516C-70 -490 -62 -466 -62 -446C-62 -420 -66 -396 -68 -374L68 -374C66 -396 62 -420 62 -446C62 -466 70 -490 76 -516C82 -544 86 -570 82 -588C76 -604 58 -610 40 -612C20 -618 -20 -618 -40 -612Z';
-const VEST_SIDES = 'C-66 -578 -64 -552 -74 -526C-70 -496 -62 -470 -62 -448C-62 -424 -68 -400 -70 -384C-70 -378 -66 -374 -60 -372C-20 -368 20 -368 60 -372C66 -374 70 -378 70 -384C68 -400 62 -424 62 -448C62 -470 70 -496 74 -526C64 -552 66 -578 76 -598';
+const VEST_SIDES = 'C-68 -582 -70 -552 -70 -528C-70 -502 -62 -472 -62 -448C-62 -424 -68 -400 -70 -384C-70 -378 -66 -374 -60 -372C-20 -368 20 -368 60 -372C66 -374 70 -378 70 -384C68 -400 62 -424 62 -448C62 -472 70 -502 70 -528C70 -552 68 -582 76 -598';
 const VEST_FRONT = `M-38 -612C-54 -612 -68 -608 -76 -598${VEST_SIDES}C68 -608 54 -612 38 -612C30 -590 14 -558 0 -532C-14 -558 -30 -590 -38 -612Z`;
 const VEST_BACK = `M-38 -612C-54 -612 -68 -608 -76 -598${VEST_SIDES}C68 -608 54 -612 38 -612C20 -604 -20 -604 -38 -612Z`;
 const NECK = 'M-19 -656L19 -656L21 -600L4 -552L-8 -552L-21 -600Z';
 const COLLAR_BACK = 'M-24 -616C-10 -624 10 -624 24 -616L22 -604C8 -610 -8 -610 -22 -604Z';
 const COLLAR_L = 'M-22 -614C-32 -612 -42 -606 -47 -599L-29 -571C-23 -583 -16 -596 -11 -605Z';
 const COLLAR_R = 'M22 -614C32 -612 42 -606 47 -599L28 -571C22 -583 15 -596 10 -605Z';
-/** Askı kopyası kırpması: kol köklerini yeleğin omuz/kol oyuğu bölgesinin altına alır (eğri alt kenar = kol oyuğu). */
-const STRAP_L = 'M-150 -700L-24 -700L-24 -606C-32 -590 -42 -572 -50 -558C-56 -546 -64 -536 -80 -528L-150 -528Z';
-const STRAP_R = 'M150 -700L24 -700L24 -606C32 -590 42 -572 50 -558C56 -546 64 -536 80 -528L150 -528Z';
+/**
+ * Askı kopyası kırpması: kol köklerini yeleğin omuz/kol oyuğu bölgesinin altına alır.
+ * İç kenar dikey reflektör şeridin DIŞ kenarını izler (renk zaten orada değişir → kırpma kenarı görünmez,
+ * yaka hiç kesilmez); alt kenar koltuk altında kol oyuğunun dibine iner.
+ */
+const STRAP_L = 'M-150 -700L-59.5 -700L-58.6 -616L-52.5 -542L-80 -522L-150 -522Z';
+const STRAP_R = 'M150 -700L59.5 -700L58.6 -616L52.5 -542L80 -522L150 -522Z';
 const hStripe = (y: number) => `M-130 ${y}H130V${y + 14}H-130Z`;
 const hShine = (y: number) => `M-130 ${y + 5.5}H130V${y + 8.5}H-130Z`;
 
