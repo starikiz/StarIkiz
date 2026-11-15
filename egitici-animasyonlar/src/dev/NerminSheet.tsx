@@ -237,7 +237,7 @@ const Stage: React.FC<{children: React.ReactNode; caption?: boolean}> = ({childr
 
 export const NerminHero: React.FC = () => (
   <Stage>
-    <Nermin x={540} y={1270} scale={1.3} pose="stand" expr="happy" armsExt="clasp" headTilt={7} lean={2} lookX={-0.15} seed={3} />
+    <Nermin x={540} y={1270} scale={1.3} pose="stand" expr="happy" armsExt="clasp" headTilt={7} lean={1} lookX={-0.15} seed={3} />
   </Stage>
 );
 

@@ -358,7 +358,7 @@ const MOTION_ROWS: {title: string; cells: MCell[]}[] = (() => {
     });
   const seq: StariProps['mouth'][] = ['X', 'X', 'B', 'C', 'D', 'D', 'B', 'A', 'C', 'E', 'F', 'B', 'X'];
   const seed = 3;
-  const bStart = Array.from({length: 400}, (_, f) => f).find((f) => blink(f, seed) > 0) ?? 0;
+  const bStart = Array.from({length: 400}, (_, f) => f).find((f) => f > 10 && blink(f, seed) > 0 && blink(f - 1, seed) === 0) ?? 20;
   return [
     {title: 'nötr → mutlu, kare 900 (geç kare: salınım fazı sıçramamalı)', cells: cross('neutral', 'happy', 900)},
     {title: 'mutlu → gülme, kare 1500', cells: cross('happy', 'laugh', 1500)},

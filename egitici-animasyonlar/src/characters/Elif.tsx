@@ -22,6 +22,8 @@ export type ElifProps = Omit<CharacterProps, 'arms'> & {
   exprMix?: number;
   /** Sanal kamera yakınlaştırması dahil toplam ekran büyütmesi (rim kalınlığını sabit tutmak için). */
   pxScale?: number;
+  /** Kenar ışığı modu: 'filter' (varsayılan) ya da 'off' (kalabalık/uzak çekimde hız için). */
+  rimMode?: 'filter' | 'off';
 };
 
 export const ELIF_COLORS = {
@@ -816,7 +818,8 @@ const armSet = (arms: ElifArms, pose: CharacterProps['pose'], frame: number, see
       // dirsekler omuzların altında, açık avuçlar çenenin önünde, parmak uçları dudak hizasında
       // (burun açıkta kalır); yakın el uzak elin önüne ~8 px kayarak biner
       return {
-        l: {T: pt(-44, -574), bend: 1, hand: 'open', ts: 1, L1: 84, L2: 112, dir: pt(0.4, -0.92)},
+        // uzak kol kısaltılmış (ön kol kameraya doğru): dirsek göğsün önünde aşağıda kalır, yana fırlamaz
+        l: {T: pt(-38, -574), bend: 1, hand: 'open', ts: 1, L1: 78, L2: 84, dir: pt(0.4, -0.92)},
         r: {T: pt(8, -572), bend: -1, hand: 'open', ts: -1, L1: 84, L2: 112, dir: pt(-0.4, -0.92)},
       };
     case 'prop':
@@ -973,9 +976,18 @@ const VestBack: React.FC<{X: Warp}> = ({X}) => {
 const TABLET_TF = 'translate(-14 -488) rotate(-7)';
 const TABLET_OUT = 'M-58 -40H58A8 8 0 0 1 66 -32V32A8 8 0 0 1 58 40H-58A8 8 0 0 1 -66 32V-32A8 8 0 0 1 -58 -40Z';
 const TABLET_SCREEN = 'M-56 -33H56A3 3 0 0 1 59 -30V30A3 3 0 0 1 56 33H-56A3 3 0 0 1 -59 30V-30A3 3 0 0 1 -56 -33Z';
+/** Sağlam kılıfın köşe tamponları (marka turuncusu). */
+const bumpers = (x0: number, y0: number, x1: number, y1: number, r: number, k: number) =>
+  `M${x0} ${y0 + k}V${y0 + r}A${r} ${r} 0 0 1 ${x0 + r} ${y0}H${x0 + k}V${y0 + 5}H${x0 + 9}A4 4 0 0 0 ${x0 + 5} ${y0 + 9}V${y0 + k}Z` +
+  `M${x1} ${y0 + k}V${y0 + r}A${r} ${r} 0 0 0 ${x1 - r} ${y0}H${x1 - k}V${y0 + 5}H${x1 - 9}A4 4 0 0 1 ${x1 - 5} ${y0 + 9}V${y0 + k}Z` +
+  `M${x0} ${y1 - k}V${y1 - r}A${r} ${r} 0 0 0 ${x0 + r} ${y1}H${x0 + k}V${y1 - 5}H${x0 + 9}A4 4 0 0 1 ${x0 + 5} ${y1 - 9}V${y1 - k}Z` +
+  `M${x1} ${y1 - k}V${y1 - r}A${r} ${r} 0 0 1 ${x1 - r} ${y1}H${x1 - k}V${y1 - 5}H${x1 - 9}A4 4 0 0 0 ${x1 - 5} ${y1 - 9}V${y1 - k}Z`;
 const Tablet: React.FC = () => (
   <g transform={TABLET_TF}>
-    <Surface d={TABLET_OUT} c={C.tabletBody} a={4} noGrad />
+    <Surface d={TABLET_OUT} c={shade(C.tabletBody, 0.12)} a={4} noGrad>
+      <path d="M-66 -40H66V-37.6H-66ZM-66 -40H-63.6V40H-66Z" fill={tint(C.tabletBody, 0.3)} />
+    </Surface>
+    <path d={bumpers(-66, -40, 66, 40, 8, 18)} fill={C.tabletBumper} />
     <path d={TABLET_SCREEN} fill={C.screen} />
     {/* genel bir yapı kesiti + kontrol listesi (marka yok) */}
     <g stroke={C.screenLine} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -988,17 +1000,25 @@ const Tablet: React.FC = () => (
     <circle cx={62} cy={0} r={1.6} fill="#55606E" />
   </g>
 );
-/** Tablet arkası (yanda, elde sarkarken). Üst kenarı avuçta. */
+/**
+ * Tablet yanda sarkarken: üst kenarı avuçta, ekran hafif dışa dönük (açılı) — ekranın parlak şeridi ve
+ * turuncu köşe tamponları lacivert zeminde ve gri pantolonda okunur.
+ */
 const TabletBack: React.FC<{at: P; dir: P}> = ({at, dir}) => {
   const deg = (Math.atan2(dir.y, dir.x) * 180) / Math.PI - 90;
   return (
     <Rot deg={deg} x={at.x} y={at.y}>
-      <Surface d="M-20 6H20A6 6 0 0 1 26 12V116A6 6 0 0 1 20 122H-20A6 6 0 0 1 -26 116V12A6 6 0 0 1 -20 6Z" c={C.tabletBody} a={5} noGrad>
-        <path d="M-30 0H-19V130H-30Z" fill={shade(C.tabletBody, 0.35)} />
-        <circle cx={12} cy={22} r={3.4} fill="#141A22" />
-        <circle cx={12.8} cy={21.2} r={1} fill="#5B6878" />
-        <path d="M0 4L20 4L-8 124L-20 124Z" fill="#fff" opacity={0.05} />
+      {/* kılıf kalınlığı (uzak yan kenar) */}
+      <path d="M-27 10H-21V120H-27A3 3 0 0 1 -30 117V13A3 3 0 0 1 -27 10Z" fill={shade(C.tabletBody, 0.32)} />
+      <Surface d="M-21 4H21A7 7 0 0 1 28 11V117A7 7 0 0 1 21 124H-21A7 7 0 0 1 -28 117V11A7 7 0 0 1 -21 4Z" c={C.tabletBody} a={4} noGrad>
+        <path d="M-28 4H28V5.8H-28ZM-28 4H-26.2V124H-28Z" fill={tint(C.tabletBody, 0.32)} />
+        {/* ekran: açılı, üst köşesinde yansıyan sahne ışığı */}
+        <path d="M-20 12H20A2 2 0 0 1 22 14V114A2 2 0 0 1 20 116H-20A2 2 0 0 1 -22 114V14A2 2 0 0 1 -20 12Z" fill={C.screen} />
+        <path d="M-15 26H8M-15 36H14M-15 46H4" stroke={C.screenLine} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+        <path d="M-15 98H12M-12 98V68L0 60L12 68V98M-12 80H12" stroke={C.screenLine} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.6} />
+        <path d="M6 12H22V40Z" fill="#fff" opacity={0.12} />
       </Surface>
+      <path d={bumpers(-28, 4, 28, 124, 7, 15)} fill={C.tabletBumper} />
     </Rot>
   );
 };
@@ -1013,54 +1033,82 @@ const pantsPath = (L: LegP, R: LegP, tilt: number) => {
     `M-62 ${f(wy(-62))}`,
     `C-66 ${f(wy(-62) + 18)} -71 ${f(hy(-70) - 22)} -70 ${f(hy(-70))}`,
     `C-69 ${f(hy(-70) + 44)} ${f(L.k - 25)} ${f(L.ky - 46)} ${f(L.k - 23)} ${f(L.ky)}`,
-    `C${f(L.k - 21)} ${f(L.ky + 50)} ${f(L.a - 20)} ${f(L.hem - 50)} ${f(L.a - 19)} ${f(L.hem - 6)}`,
-    `L${f(L.a - 19.5)} ${f(L.hem)}L${f(L.a + 18.5)} ${f(L.hem)}L${f(L.a + 18)} ${f(L.hem - 6)}`,
-    `C${f(L.a + 18)} ${f(L.hem - 50)} ${f(L.k + 20)} ${f(L.ky + 50)} ${f(L.k + 20)} ${f(L.ky)}`,
+    `C${f(L.k - 21)} ${f(L.ky + 50)} ${f(L.a - 21)} ${f(L.hem - 50)} ${f(L.a - 21.5)} ${f(L.hem - 6)}`,
+    `L${f(L.a - 22.5)} ${f(L.hem)}L${f(L.a + 21.5)} ${f(L.hem)}L${f(L.a + 20.5)} ${f(L.hem - 6)}`,
+    `C${f(L.a + 19)} ${f(L.hem - 50)} ${f(L.k + 20)} ${f(L.ky + 50)} ${f(L.k + 20)} ${f(L.ky)}`,
     `C${f(L.k + 19)} ${f(L.ky - 50)} -8 -276 0 -296`,
     `C8 -276 ${f(R.k - 19)} ${f(R.ky - 50)} ${f(R.k - 20)} ${f(R.ky)}`,
-    `C${f(R.k - 20)} ${f(R.ky + 50)} ${f(R.a - 18)} ${f(R.hem - 50)} ${f(R.a - 18)} ${f(R.hem - 6)}`,
-    `L${f(R.a - 18.5)} ${f(R.hem)}L${f(R.a + 19.5)} ${f(R.hem)}L${f(R.a + 19)} ${f(R.hem - 6)}`,
-    `C${f(R.a + 20)} ${f(R.hem - 50)} ${f(R.k + 21)} ${f(R.ky + 50)} ${f(R.k + 23)} ${f(R.ky)}`,
+    `C${f(R.k - 20)} ${f(R.ky + 50)} ${f(R.a - 19)} ${f(R.hem - 50)} ${f(R.a - 20.5)} ${f(R.hem - 6)}`,
+    `L${f(R.a - 21.5)} ${f(R.hem)}L${f(R.a + 22.5)} ${f(R.hem)}L${f(R.a + 21.5)} ${f(R.hem - 6)}`,
+    `C${f(R.a + 21)} ${f(R.hem - 50)} ${f(R.k + 21)} ${f(R.ky + 50)} ${f(R.k + 23)} ${f(R.ky)}`,
     `C${f(R.k + 25)} ${f(R.ky - 46)} 69 ${f(hy(70) + 44)} 70 ${f(hy(70))}`,
     `C71 ${f(hy(70) - 22)} 66 ${f(wy(62) + 18)} 62 ${f(wy(62))}Z`,
   ].join('');
 };
 
-/** İş botu (3/4): yuvarlak burun bakış yönüne, burun kalkışı, ön tabandan 3 px yüksek topuk, burun kapağı dikişi. */
+/**
+ * Sağlam iş botu (3/4): yüksek konç, yuvarlak çelik burun kapağı, tabanla aynı hizada biten burun,
+ * kalın (16 birim) tırtıklı taban + üstünde açık renkli taban dikişi (welt).
+ */
 const Boot: React.FC<{bx: number; dir: number; ang?: number; lift?: number; back?: boolean}> = ({bx, dir, ang = 1, lift = 0, back}) => {
   const X = (x: number) => bx + (back ? x : -dir * x); // yazım: burun solda (−x)
   const w = (d: string) => warpPath(d, X);
+  const SOLE = 16;
+  /** tırtık oyukları: taban alt kenarına açılan koyu çentikler */
+  const tread = (x0: number, x1: number) => {
+    const n = Math.max(3, Math.round((x1 - x0) / 10));
+    const st = (x1 - x0) / n;
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const a = x0 + i * st + st * 0.6;
+      d += `M${f(a)} 0.5V-3.2Q${f(a + st * 0.2)} -4.4 ${f(a + st * 0.4)} -3.2V0.5Z`;
+    }
+    return d;
+  };
   if (back) {
     return (
       <g transform={lift ? `translate(0 ${-lift})` : undefined}>
-        <Surface d={w('M-21 -58L21 -58C23 -40 25 -26 23 -13L-23 -13C-25 -26 -23 -40 -21 -58Z')} c={C.boot} a={6}>
-          <path d={w('M-20 -30C-8 -26 8 -26 20 -30V-13H-20Z')} fill={shade(C.boot, 0.18)} />
-          <path d={w('M-14 -54Q0 -50 14 -54')} fill="none" stroke={tint(C.boot, 0.3)} strokeWidth={2} strokeLinecap="round" />
+        <Surface d={w('M-19 -70L19 -70C24 -52 28 -34 26 -15L-26 -15C-28 -34 -24 -52 -19 -70Z')} c={C.boot} a={6}>
+          <path d={w('M-26 -34C-10 -29 10 -29 26 -34V-14H-26Z')} fill={shade(C.boot, 0.2)} />
+          {/* topuk çekme kulağı + saya dikişi */}
+          <path d={w('M-5 -70H5V-58Q0 -55 -5 -58Z')} fill={shade(C.boot, 0.28)} />
+          <path d={w('M-19 -33C-8 -29 8 -29 19 -33')} fill="none" stroke={tint(C.boot, 0.35)} strokeWidth={1.4} strokeDasharray="3 3" />
         </Surface>
-        <Surface d={w('M-25 -14L25 -14L25 -1.5Q25 0 23.5 0L-23.5 0Q-25 0 -25 -1.5Z')} c={C.sole} a={3}>
-          <path d={w('M-30 -6H30')} stroke={tint(C.sole, 0.3)} strokeWidth={1.4} />
+        <Surface d={w(`M-28 ${-SOLE}L28 ${-SOLE}L28 -2Q28 0 26 0L-26 0Q-28 0 -28 -2Z`)} c={C.sole} a={3}>
+          <path d={w('M-30 -6H30V0H-30Z')} fill={shade(C.sole, 0.18)} />
+          <path d={w(tread(-26, 26))} fill={shade(C.sole, 0.55)} />
+          <path d={w(`M-28 ${-SOLE + 0.5}H28`)} stroke={tint(C.sole, 0.28)} strokeWidth={2} />
         </Surface>
       </g>
     );
   }
-  const hx = 21 + 3 * (1 - ang);
-  const tx = -(30 + 14 * ang);
-  const upper = `M-18 -58L18 -58C19 -44 ${f(hx - 1)} -30 ${f(hx)} -18L${f(hx)} -12L3 -12L${f(tx + 10)} -9C${f(tx + 3)} -9 ${f(tx - 2)} -11 ${f(tx - 1)} -16C${f(tx)} -27 ${f(tx * 0.5)} -33 -16 -40C-17 -46 -17 -52 -18 -58Z`;
-  const sole = `M${f(hx + 1.5)} -13L${f(hx + 1.5)} -1.5Q${f(hx + 1.5)} 0 ${f(hx)} 0L${f(tx + 12)} 0C${f(tx + 4)} 0 ${f(tx - 2)} -2 ${f(tx - 3)} -6C${f(tx - 3.5)} -9 ${f(tx - 1)} -10.5 ${f(tx + 2)} -10L4 -9.5L3 -13Z`;
+  const hx = 24 + 3 * (1 - ang);
+  const tx = -(36 + 14 * ang);
+  const upper =
+    `M-18.5 -70L18.5 -70C21 -56 ${f(hx - 1)} -38 ${f(hx)} -22L${f(hx)} ${-SOLE + 1}L${f(tx + 6)} ${-SOLE + 1}` +
+    `C${f(tx - 1)} ${-SOLE + 1} ${f(tx - 3)} -20 ${f(tx - 3)} -25C${f(tx - 3)} -34 ${f(tx * 0.72)} -40 ${f(tx * 0.5)} -42` +
+    `C-22 -44 -21 -54 -18.5 -70Z`;
+  const sole = `M${f(hx + 2)} ${-SOLE}L${f(hx + 2)} -2Q${f(hx + 2)} 0 ${f(hx)} 0L${f(tx + 3)} 0Q${f(tx - 3)} 0 ${f(tx - 3.5)} -5L${f(tx - 3.5)} ${-SOLE + 3}Q${f(tx - 3.5)} ${-SOLE} ${f(tx)} ${-SOLE}Z`;
+  const cap = `M${f(tx - 3)} -25C${f(tx - 3)} -34 ${f(tx * 0.72)} -40 ${f(tx * 0.5)} -42C${f(tx * 0.42)} -34 ${f(tx * 0.42)} -24 ${f(tx * 0.46)} ${-SOLE + 1}L${f(tx + 6)} ${-SOLE + 1}C${f(tx - 1)} ${-SOLE + 1} ${f(tx - 3)} -20 ${f(tx - 3)} -25Z`;
   return (
     <g transform={lift ? `translate(0 ${-lift})` : undefined}>
       <Surface d={w(upper)} c={C.boot} a={6}>
-        {/* burun kapağı: burnu izleyen hilal + dikiş */}
-        <path d={w(`M${f(tx - 4)} -30C${f(tx + 2)} -36 ${f(tx * 0.62)} -34 ${f(tx * 0.52)} -31C${f(tx * 0.5 - 4)} -24 ${f(tx * 0.5 - 4)} -16 ${f(tx * 0.5)} -8L${f(tx - 4)} -8Z`)} fill={shade(C.boot, 0.12)} />
-        <path d={w(`M${f(tx * 0.52)} -31C${f(tx * 0.5 - 4)} -24 ${f(tx * 0.5 - 4)} -16 ${f(tx * 0.5)} -9`)} fill="none" stroke={shade(C.boot, 0.3)} strokeWidth={1.5} />
-        <path d={w(`M${f(tx + 1)} -18C${f(tx + 3)} -26 ${f(tx * 0.72)} -31 ${f(tx * 0.56)} -32`)} fill="none" stroke={tint(C.boot, 0.38)} strokeWidth={2.6} strokeLinecap="round" opacity={0.75} />
-        {/* bağcıklar */}
-        <path d={w('M-14 -51H-2M-15 -45H-3M-16 -39H-5')} stroke={tint(C.boot, 0.5)} strokeWidth={2.2} strokeLinecap="round" />
-        {/* topuk sayası */}
-        <path d={w(`M${f(hx - 6)} -40C${f(hx - 4)} -30 ${f(hx - 3)} -22 ${f(hx - 3)} -12`)} fill="none" stroke={shade(C.boot, 0.22)} strokeWidth={1.5} opacity={0.7} />
+        {/* çelik burun kapağı: açık ton + dikiş + parlama */}
+        <path d={w(cap)} fill={tint(C.boot, 0.12)} />
+        <path d={w(`M${f(tx * 0.5)} -42C${f(tx * 0.42)} -34 ${f(tx * 0.42)} -24 ${f(tx * 0.46)} ${-SOLE + 1}`)} fill="none" stroke={shade(C.boot, 0.3)} strokeWidth={1.6} />
+        <path d={w(`M${f(tx + 1)} -27C${f(tx + 2)} -33 ${f(tx * 0.76)} -37 ${f(tx * 0.6)} -38.5`)} fill="none" stroke={tint(C.boot, 0.45)} strokeWidth={2.8} strokeLinecap="round" opacity={0.8} />
+        {/* bağcıklar + kancalar */}
+        <path d={w('M-17 -66H-4M-18 -59H-5M-19 -52H-6M-20 -45H-8')} stroke={tint(C.boot, 0.5)} strokeWidth={2.4} strokeLinecap="round" />
+        {/* konç üst yastığı + topuk sayası */}
+        <path d={w('M-22 -70H22V-64H-22Z')} fill={shade(C.boot, 0.22)} />
+        <path d={w(`M${f(hx - 7)} -48C${f(hx - 5)} -36 ${f(hx - 4)} -26 ${f(hx - 4)} ${-SOLE}`)} fill="none" stroke={shade(C.boot, 0.24)} strokeWidth={1.6} opacity={0.75} />
       </Surface>
       <Surface d={w(sole)} c={C.sole} a={3}>
-        <path d={w(`M${f(tx - 6)} -5H${f(hx + 4)}`)} stroke={tint(C.sole, 0.3)} strokeWidth={1.4} />
+        <path d={w(`M${f(tx - 6)} -6H${f(hx + 6)}V1H${f(tx - 6)}Z`)} fill={shade(C.sole, 0.18)} />
+        <path d={w(tread(tx + 1, hx))} fill={shade(C.sole, 0.55)} />
+        {/* taban dikişi (welt) */}
+        <path d={w(`M${f(tx - 2)} ${-SOLE + 1}H${f(hx + 2)}`)} stroke={tint(C.sole, 0.28)} strokeWidth={2} />
+        <path d={w(`M${f(tx + 4)} ${-SOLE + 4.5}H${f(hx - 2)}`)} stroke={tint(C.sole, 0.2)} strokeWidth={1} strokeDasharray="2.5 2.5" opacity={0.8} />
       </Surface>
     </g>
   );
@@ -1109,7 +1157,7 @@ const SitLegs: React.FC<{turn: number; Xp: Warp}> = ({turn, Xp}) => {
   ]
     .map((l) => ({...l, k: pt(l.h.x + fx, kneeY)}))
     .sort((a, b) => Number(b.far) - Number(a.far));
-  const shin = (kx: number, ax: number, lift: number) => `M${f(kx - 21)} ${kneeY}L${f(ax - 18.5)} ${f(-52 - lift)}Q${f(ax)} ${f(-48 - lift)} ${f(ax + 18.5)} ${f(-52 - lift)}L${f(kx + 21)} ${kneeY}Z`;
+  const shin = (kx: number, ax: number, lift: number) => `M${f(kx - 21)} ${kneeY}L${f(ax - 22.5)} ${f(-52 - lift)}Q${f(ax)} ${f(-48 - lift)} ${f(ax + 22.5)} ${f(-52 - lift)}L${f(kx + 21)} ${kneeY}Z`;
   return (
     <g>
       <Surface d={warpPath(`M-70 -300C-76 -270 -70 ${SEAT_Y - 6} -44 ${SEAT_Y + 2}H44C70 ${SEAT_Y - 6} 76 -270 72 -300Z`, Xp)} c={shade(C.pants, 0.08)} a={6} />
@@ -1161,6 +1209,11 @@ const layoutOf = (p: ElifProps) => {
   const upperDeg = p.pose === 'stand' ? 1.5 : p.pose === 'stand-back' ? -1.5 : 0;
   return {turn, Xt, Xp, SL, SR, upperDeg, headX: turn * 14, dy: upperDy(p.pose)};
 };
+// Nefes genlikleri (yerel px): omuz toplamı ≈ ±1.1, baş ≈ ±1.4, göğüs ölçeği ±0.003 (≈ ±0.7 px yelek üstünde).
+const BR_RISE = 0.8;
+const BR_UPPER = 0.3;
+const BR_HEAD = 0.3;
+const BR_CHEST = 0.003;
 const breathOf = (frame: number, seed: number) => breathe(frame * ((22 * 2 * Math.PI) / LOOP), seed); // 90 karelik döngü
 const idleOf = (frame: number, seed: number) => seeded(frame, seed + 3, (2 * Math.PI) / (0.05 * LOOP));
 const headTiltOf = (p: ElifProps, frame?: number) => {
@@ -1182,8 +1235,8 @@ export const elifAnchors: ElifAnchors = {
     const br = frame !== undefined ? breathOf(frame, p.seed ?? 0) : 0;
     const t = (headTiltOf(p, frame) * Math.PI) / 180;
     const ox = lay.headX;
-    const oy = HEAD_Y - NECK_PIVOT.y + e.drop - br * 0.3;
-    let q = pt(NECK_PIVOT.x + ox * Math.cos(t) - oy * Math.sin(t), NECK_PIVOT.y + ox * Math.sin(t) + oy * Math.cos(t) - br * 1.76);
+    const oy = HEAD_Y - NECK_PIVOT.y + e.drop - br * BR_HEAD;
+    let q = pt(NECK_PIVOT.x + ox * Math.cos(t) - oy * Math.sin(t), NECK_PIVOT.y + ox * Math.sin(t) + oy * Math.cos(t) - br * (BR_RISE + BR_UPPER));
     q = rotAround(q, lay.upperDeg, HIP_PIVOT);
     return toScene(p, pt(q.x, q.y + lay.dy));
   },
@@ -1194,7 +1247,7 @@ export const elifAnchors: ElifAnchors = {
     const br = breathOf(frame, p.seed ?? 0);
     const g = (S: P, a: ArmSpec) => {
       const {W, dir} = armGeom(S, a);
-      const q = rotAround(pt(W.x + dir.x * 16 * HAND_SCALE, W.y + dir.y * 16 * HAND_SCALE - br * 1.76), lay.upperDeg, HIP_PIVOT);
+      const q = rotAround(pt(W.x + dir.x * 16 * HAND_SCALE, W.y + dir.y * 16 * HAND_SCALE - br * (BR_RISE + BR_UPPER)), lay.upperDeg, HIP_PIVOT);
       return pt(q.x, q.y + lay.dy);
     };
     const l = back ? g(lay.SL, mirrorSpec(set.r)) : g(lay.SL, set.l);
@@ -1246,8 +1299,8 @@ export const Elif: React.FC<ElifProps> = (p) => {
   const tilt = (p.headTilt ?? 0) + (mix < 1 ? lerp(from.tilt, to.tilt, mix) : to.tilt) + idle * 0.9 + (prop ? 4 : 0);
   const sway = Math.sin((frame * 4 * Math.PI) / LOOP + seed * 2) * 2.2 + idle * 1.2;
   const breathY = -br; // ±1 yerel
-  const rise = -br * 1.26; // göğüs genişleyince omuzlar yükselir
-  const chestTf = `translate(0 -374) scale(1 ${f(1 + br * 0.006)}) translate(0 374)`;
+  const rise = -br * BR_RISE; // göğüs genişleyince omuzlar yükselir
+  const chestTf = `translate(0 -374) scale(1 ${fk(1 + br * BR_CHEST)}) translate(0 374)`;
 
   const set = armSet(arms, pose, frame, seed, SL, SR);
   const L = back ? mirrorSpec(set.r) : set.l;
@@ -1261,10 +1314,13 @@ export const Elif: React.FC<ElifProps> = (p) => {
   const farA: ArmSpec = farFront ? farA0 : {...farA0, L1: (farA0.L1 ?? 116) * 0.92};
   const nearG = armGeom(nearS, nearA);
 
-  const headProps = {turn, ep, bl, lx: lookX, ly: lookY, mouth, mouth2, mouthT, sway, back};
+  // uzak çekimde (ekranda küçük yüz) ağız şekilleri hafif büyür → dudak senkronu okunur
+  const scr = s * (p.pxScale ?? 1);
+  const ms = scr < 0.8 ? 1.15 : scr < 1 ? 1.15 - (scr - 0.8) * 0.75 : 1;
+  const headProps = {turn, ep, bl, lx: lookX, ly: lookY, mouth, mouth2, mouthT, sway, back, ms};
   const headEl = (layer: 'back' | 'front') => (
     <Rot deg={tilt} x={NECK_PIVOT.x} y={NECK_PIVOT.y + rise}>
-      <g transform={`translate(${f(headX)} ${f(HEAD_Y - NECK_PIVOT.y + ep.drop + breathY * 0.3)})`}>
+      <g transform={`translate(${f(headX)} ${f(HEAD_Y - NECK_PIVOT.y + ep.drop + breathY * BR_HEAD)})`}>
         <Head {...headProps} layer={layer} />
       </g>
     </Rot>
@@ -1287,7 +1343,7 @@ export const Elif: React.FC<ElifProps> = (p) => {
       return <Surface key={side} d={limb(S, E, W, 17, 14.5, 13)} c={C.shirt} a={8} b={0} />;
     };
     upper = (
-      <g transform={`translate(0 ${f(breathY * 0.5)})`}>
+      <g transform={`translate(0 ${f(breathY * BR_UPPER)})`}>
         <RotAbout deg={upperDeg} x={HIP_PIVOT.x} y={HIP_PIVOT.y}>
           <g transform={`translate(0 ${f(rise)})`}>
             {flared ? (
@@ -1330,7 +1386,7 @@ export const Elif: React.FC<ElifProps> = (p) => {
     })();
     const hipTablet = arms === 'hip' ? (W: P, d: P) => <TabletBack at={pt(W.x + d.x * 10, W.y + d.y * 10)} dir={d} /> : undefined;
     upper = (
-      <g transform={`translate(0 ${f(breathY * 0.5)})`}>
+      <g transform={`translate(0 ${f(breathY * BR_UPPER)})`}>
         <RotAbout deg={upperDeg} x={HIP_PIVOT.x} y={HIP_PIVOT.y}>
           {headEl('back')}
           <g transform={`translate(0 ${f(rise)})`}>
@@ -1431,8 +1487,35 @@ export const Elif: React.FC<ElifProps> = (p) => {
 
   const so = turn * 20;
   const groundX = pose === 'sit' ? turn * 80 : back ? 0 : Xp(-8);
+  const rimOn = (p.rimMode ?? 'filter') !== 'off';
+  // Filtre bölgesi: pozun bilinen yerel sınırları (userSpaceOnUse) → filtre yalnız gereken alanda çalışır.
+  const pointL = arms === 'point' && back;
+  const pointR = arms === 'point' && !back;
+  const bx0 = pointL ? -350 : -215;
+  const bx1 = pointR ? 350 : 215;
+  const upTop = pose === 'bust' ? BUST_CUT - 4 : -880 + dy;
+  const lowTop = pose === 'sit' ? -480 : -420;
+  /**
+   * Kenar ışığı: silüetin ışığa bakan kenarında yumuşatılmış bir bant; renk ÜSTÜNE BİNMEZ, alttaki yüzeyi
+   * aydınlatır (arithmetic: kaynak + k3·rim) → teal'de açık teal, turuncuda sıcak açık turuncu olur.
+   * `k` gücü: gövde/baş 0.62, bacaklar 0.3 (ışık aşağı doğru söner).
+   */
+  const rimFilter = (id: string, k: number, y0: number, y1: number) => (
+    <filter id={id} filterUnits="userSpaceOnUse" x={bx0} y={y0} width={bx1 - bx0} height={y1 - y0} colorInterpolationFilters="sRGB">
+      <feOffset in="SourceAlpha" dx={f(-light.lx * rimW)} dy={f(-light.ly * rimW)} result="o" />
+      <feComposite in="SourceAlpha" in2="o" operator="out" result="edge" />
+      <feGaussianBlur in="edge" stdDeviation={f(rimW * 0.3)} result="edgeS" />
+      <feComposite in="edgeS" in2="SourceAlpha" operator="in" result="edgeIn" />
+      <feFlood floodColor={rimColor} floodOpacity={0.95} />
+      <feComposite in2="edgeIn" operator="in" result="rim" />
+      <feComposite in="SourceGraphic" in2="rim" operator="arithmetic" k1={0} k2={1} k3={k} k4={0} />
+    </filter>
+  );
+  const upperRim = gid + 'rim';
+  const lowerRim = gid + 'rimL';
+  const fil = (id: string) => (rimOn ? `url(#${id})` : undefined);
   return (
-    <g transform={`translate(${f(p.x)} ${f(p.y)}) scale(${f(s * (flip ? -1 : 1))} ${f(s)})`}>
+    <g transform={`translate(${f(p.x)} ${f(p.y)}) scale(${fk(s * (flip ? -1 : 1))} ${fk(s)})`}>
       <defs>
         <linearGradient id={gid + 'g'} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" stopOpacity={0.1} />
@@ -1454,37 +1537,32 @@ export const Elif: React.FC<ElifProps> = (p) => {
         <clipPath id={clipId}>
           <rect x={-400} y={-1200} width={800} height={1200} />
         </clipPath>
-        {/* silüet kenar ışığı: tek filtre, yalnız dış kenarda */}
-        <filter id={gid + 'rim'} x="-12%" y="-8%" width="124%" height="116%" colorInterpolationFilters="sRGB">
-          <feOffset in="SourceAlpha" dx={f(-light.lx * rimW)} dy={f(-light.ly * rimW)} result="o" />
-          <feComposite in="SourceAlpha" in2="o" operator="out" result="edge" />
-          <feFlood floodColor={rimColor} floodOpacity={0.9} />
-          <feComposite in2="edge" operator="in" result="rim" />
-          <feMerge>
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="rim" />
-          </feMerge>
-        </filter>
+        {rimOn ? rimFilter(upperRim, 0.62, upTop, pose === 'bust' ? 4 : 24) : null}
+        {rimOn && pose !== 'bust' ? rimFilter(lowerRim, 0.3, lowTop, 24) : null}
       </defs>
       <LightCtx.Provider value={light}>
         {pose !== 'bust' ? <ellipse cx={groundX} cy={0} rx={pose === 'sit' ? 112 : 96} ry={11} fill="#000" opacity={0.28} /> : null}
-        <g filter={`url(#${gid}rim)`}>
-          <g clipPath={pose === 'bust' ? `url(#${clipId})` : undefined}>
-            {pose === 'sit' ? (
-              <>
-                <ChairBack so={so} />
-                <ChairSeat so={so} />
-                <SitLegs turn={turn} Xp={Xp} />
-                <g transform={`translate(0 ${dy})`}>{upper}</g>
-              </>
-            ) : (
-              <>
-                {pose !== 'bust' ? legsStand : null}
+        {pose === 'sit' ? (
+          <>
+            <g filter={fil(lowerRim)}>
+              <ChairBack so={so} />
+              <ChairSeat so={so} />
+              <SitLegs turn={turn} Xp={Xp} />
+            </g>
+            <g filter={fil(upperRim)}>
+              <g transform={`translate(0 ${dy})`}>{upper}</g>
+            </g>
+          </>
+        ) : (
+          <>
+            {pose !== 'bust' ? <g filter={fil(lowerRim)}>{legsStand}</g> : null}
+            <g filter={fil(upperRim)}>
+              <g clipPath={pose === 'bust' ? `url(#${clipId})` : undefined}>
                 <g transform={dy ? `translate(0 ${dy})` : undefined}>{upper}</g>
-              </>
-            )}
-          </g>
-        </g>
+              </g>
+            </g>
+          </>
+        )}
       </LightCtx.Provider>
     </g>
   );

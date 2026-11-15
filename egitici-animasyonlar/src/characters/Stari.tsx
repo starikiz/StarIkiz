@@ -32,7 +32,7 @@ export type StariEmotion = {
   droop: number; // 0..1 sarkma: ezilir, bacaklar kapanır, bakış düşer, ışık kısılır
   stretch: number; // −1..1 ezilme/uzama (sy = 1 + 0.15·s, sx = 1 − 0.08·s), tabandan
   size: number; // tekdüze ölçek (şefkat/utanmada hafif küçülme)
-  tilt: number; // derece, tüm gövde; yaslandığı taraftaki ayağın üstünde döner
+  tilt: number; // derece, duruş eğimi: bacakların toplu yaslanmasına çevrilir (iki ayak yerde, tepe yana kayar)
   lift: number; // logo birimi, havada tutulan yükseklik
   hop: number; // saniyede zıplama (0 = yok)
   hopH: number; // zıplama yüksekliği (logo birimi)
@@ -129,14 +129,14 @@ const REGION = {
   ]),
   // kalın bacak + tepe: dikişin sağı; altta pencere sağ kenarı, yatayın altında gerçek iç kenar
   legR: pts([
-    SEAM_UP,
+    {x: SEAM_UP.x - OV, y: -40},
     {x: 820, y: -40},
     {x: 820, y: 340},
     {x: 600.2, y: 340},
     {x: 600.2, y: 311.1},
     {x: L2(BAR_BOT) - 0.4, y: BAR_BOT},
     {x: L2(BAR_TOP) - 0.4, y: BAR_TOP},
-    C_APEX,
+    {x: C_APEX.x - OV, y: C_APEX.y},
   ]),
 };
 
@@ -151,20 +151,19 @@ const unit = (a: P, b: P): P => {
   return {x: (b.x - a.x) / l, y: (b.y - a.y) / l};
 };
 const U_L = unit(APEX, FOOT_L_C);
-// Kalın bacak gölge şeridi: sağ dış kenara paralel, sabit genişlik (bacak dik kalınlığının ~%22'si)
-const U_RE = unit(APEX, FOOT_R_OUT);
-const N_RE: P = {x: -U_RE.y, y: U_RE.x}; // içe dönük normal
-const SHADE_W = 22;
+// Kalın bacak cel gölgesi: tepeden tabana TEK düz çizgiyle ayrılan dar yüz (tabanda bacağın ~%24'ü).
+// Kalın bacakla aynı afin dönüşümü alır -> her pozda düz kalır, eklem kırığı yok. Tepede şapka/leke oluşmaz.
 const SHADE_STRIP: P[] = [
-  [-30, -12],
-  [330, -12],
-  [330, SHADE_W],
-  [-30, SHADE_W],
-].map(([t, w]) => ({x: APEX.x + U_RE.x * t + N_RE.x * w, y: APEX.y + U_RE.y * t + N_RE.y * w}));
+  {x: APEX.x, y: APEX.y - 2},
+  {x: APEX.x + 40, y: APEX.y - 2},
+  {x: 760, y: 340},
+  {x: FOOT_R_OUT.x - 28 + (340 - FOOT_R_OUT.y) * ((FOOT_R_OUT.x - 28 - APEX.x) / (FOOT_R_OUT.y - APEX.y)), y: 340},
+];
 
 /** Pergel açısı: duygu derecesi başına bacak derecesi (tepe kökü orta eklemden ~2× uzun kol verir). */
 const ANG = 0.6;
 const MAX_ANG = 10; // bacak başına üst sınır (pencere tepesi tepeyi geçmez, silüet kırılmaz)
+const MAX_CLOSE = 8; // iki bacağın toplam içe kapanma sınırı (derece)
 const DROP_K = 0.5; // açılınca ayak yükselmesinin gövdeyi çökerten kısmı (kalanı eksen ölçeği kapatır)
 
 // ---------------------------------------------------------------------------
@@ -369,9 +368,10 @@ const solve = (p: StariProps, frame: number, live: boolean): Solved => {
     p.poseFrom !== undefined && p.poseMix !== undefined && p.poseMix < 1 ? lerp(sitW(p.poseFrom), sitW(pose), smooth(p.poseMix)) : sitW(pose);
   emo.spread += 3 * sitAmt;
   emo.stretch -= 0.2 * sitAmt;
-  // headTilt: çoğu bacakların toplu yaslanmasına (ayaklar yerde), azı gövde eğimine
+  // Duruş eğimi (emo.tilt) ve headTilt: bacakların toplu yaslanmasına çevrilir (tepe yana kayar, iki ayak
+  // yerde kalır; devrilme yok). Tüm gövdenin tek ayak üstünde dönmesi yalnızca sallanmada + headTilt'in %15'i.
   const headTilt = p.headTilt ?? 0;
-  emo.curl += headTilt * 0.7;
+  emo.curl += (emo.tilt + headTilt * 0.8) / ANG;
   const idle = live ? emo.idle : 0;
   const fr = live ? frame : 0;
 
@@ -384,8 +384,15 @@ const solve = (p: StariProps, frame: number, live: boolean): Solved => {
   const stretch = emo.stretch - 0.9 * emo.droop;
 
   // Pergel açıları (SVG: + saat yönü). İnce bacak dışa = +, kalın bacak dışa = −. curl: ikisi aynı yöne (+ sağa yaslanma).
-  const rL = clamp(ANG * (spread - emo.spreadBias * 0.5 + emo.curl), -MAX_ANG, MAX_ANG);
-  const rR = clamp(ANG * (-(spread * 0.85 + emo.spreadBias * 0.5) + emo.curl), -MAX_ANG, MAX_ANG);
+  // Toplam açıklık (rL − rR) −MAX_CLOSE..2·MAX_ANG arasında tutulur: pencere kapanıp çizgiye dönmez.
+  let rL = clamp(ANG * (spread - emo.spreadBias * 0.5 + emo.curl), -MAX_ANG, MAX_ANG);
+  let rR = clamp(ANG * (-(spread * 0.85 + emo.spreadBias * 0.5) + emo.curl), -MAX_ANG, MAX_ANG);
+  const open0 = rL - rR;
+  if (open0 < -MAX_CLOSE) {
+    const fix = (-MAX_CLOSE - open0) / 2;
+    rL += fix;
+    rR -= fix;
+  }
 
   // Zemin teması: tepe kökünden dönen ayak yükselir/alçalır. Gövde ortalama farkın DROP_K kadarı çöker;
   // kalan fark bacağın TEPEDEN eksen boyunca ölçeklenmesiyle kapanır (bükme yok). Kalın ayakta yukarı
@@ -456,7 +463,7 @@ const solve = (p: StariProps, frame: number, live: boolean): Solved => {
   const scaleM = about(S(sx, sy), BASE);
 
   // eğim: yaslandığı taraftaki ayağın üstünde (devrilme değil, tek ayağa yüklenme)
-  const tilt = clamp(emo.tilt + headTilt * 0.3 + swayDeg, -6, 6);
+  const tilt = clamp(headTilt * 0.15 + swayDeg, -6, 6);
   const pre = chain(scaleM, T(-shiftX, drop));
   const pivot = tilt >= 0 ? ap(pre, ap(mR, FOOT_R_OUT)) : ap(pre, ap(mL, FOOT_L_OUT));
   const jx = emo.jitter * seeded(fr * 7, seed + 1, 9);
@@ -496,7 +503,7 @@ const placeEyes = (win: Win, emo: StariEmotion, lookX: number, lookY: number): E
   const ey = bottomY - 4.5 - rad * 1.02 + Math.min(0, lookY) * 3;
   const xl = xAtY(win.apex, win.bl, ey);
   const xr = xAtY(win.apex, win.br, ey);
-  const inset = rad * 1.17 + 2.5;
+  const inset = rad * (1 + Math.abs(emo.eyeAsym) * 0.5) * 1.17 + 2.5; // büyük göz de pencereye sığsın
   const cMid = (xl + xr) / 2;
   const half = Math.max(rad * 1.06, Math.min((xr - xl) / 2 - inset, rad * 1.45));
   const slack = Math.max(0, (xr - xl) / 2 - inset - half);
@@ -862,8 +869,8 @@ export const Stari: React.FC<StariProps> = (p) => {
         {warm > 0.01 && <polygon points={pts(W)} fill="none" stroke={C.lavender} strokeWidth={4} strokeLinejoin="round" opacity={0.15 + 0.35 * warm} />}
         {!back && blushK > 0.01 && (
           <g filter={`url(#${id('blushF')})`} opacity={0.55}>
-            <ellipse cx={eg.l.x} cy={eg.l.y + eg.rl * 1.25} rx={eg.rl * 1.05 * blushK} ry={eg.rl * 0.42 * blushK} fill={C.blush} />
-            <ellipse cx={eg.r.x} cy={eg.r.y + eg.rr * 1.25} rx={eg.rr * 1.05 * blushK} ry={eg.rr * 0.42 * blushK} fill={C.blush} />
+            <ellipse cx={eg.l.x - eg.rl * 0.35} cy={eg.l.y + eg.rl * 0.95} rx={eg.rl * 0.95 * blushK} ry={eg.rl * 0.42 * blushK} fill={C.blush} />
+            <ellipse cx={eg.r.x + eg.rr * 0.35} cy={eg.r.y + eg.rr * 0.95} rx={eg.rr * 0.95 * blushK} ry={eg.rr * 0.42 * blushK} fill={C.blush} />
           </g>
         )}
         {!back && (

@@ -738,7 +738,10 @@ const drawHairFront = (c: Ctx, fx: number, X: (x: number) => number) => {
   const outer = D`M ${X(-65)} 10 C ${X(-69)} -8 ${X(-70)} -28 ${X(-68)} -40 Q ${X(-72)} -54 ${X(-62)} -62 Q ${X(-62)} -72 ${X(-50)} -79 C ${X(-44)} -86 ${X(-38)} -91 ${X(-31)} -94 Q ${X(-24)} -99 ${X(-16)} -96 Q ${X(-8)} -103 ${X(1)} -97 Q ${X(10)} -103 ${X(19)} -96 Q ${X(27)} -100 ${X(32)} -94 C ${X(44)} -90 ${X(52)} -84 ${X(58)} -76 Q ${X(67)} -71 ${X(64)} -62 Q ${X(72)} -52 ${X(69)} -40 C ${X(70)} -22 ${X(68)} -4 ${X(65)} 10 C ${X(65)} 15 ${X(61.5)} 16 ${X(60)} 11 C ${X(60.5)} -4 ${X(59.5)} -22 ${X(55)} -34 C ${X(50 + h * 0.2)} -50 ${X(46 + h * 0.4)} -62 ${X(38 + h * 0.6)} -70 C ${30 + h} -70 ${22 + h} -64 ${12 + h} -59 C ${4 + h} -55 ${-4 + h} -55 ${-12 + h} -59 C ${-22 + h} -64 ${X(-30 + h * 0.6)} -70 ${X(-38 + h * 0.4)} -70 C ${X(-48)} -62 ${X(-54)} -48 ${X(-57)} -32 C ${X(-59.5)} -18 ${X(-60.5)} -4 ${X(-60)} 11 C ${X(-61.5)} 16 ${X(-65)} 15 ${X(-65)} 10 Z`;
   const shadow = D`M -80 -110 L ${X(-40)} -110 C ${X(-54)} -90 ${X(-60)} -60 ${X(-56)} -30 C ${X(-54)} -10 ${X(-52)} 0 ${X(-50)} 20 L -80 20 Z M -80 -2 L 80 -2 L 80 30 L -80 30 Z`;
   // tuz kilidi yalnızca ışık (sağ) tarafında
-  const salt = D`M ${X(66)} 6 C ${X(69)} -14 ${X(68)} -30 ${X(63)} -46 C ${X(59)} -30 ${X(58)} -12 ${X(57)} 8 Z`;
+  // 3/4'te sağ taraf uzak yanaksa kilit kısalır (göz hizasına inmez)
+  const farR = fx > 4;
+  const saltEnd = farR ? -18 : 6;
+  const salt = D`M ${X(67)} ${saltEnd} C ${X(70)} ${saltEnd - 14} ${X(68)} -32 ${X(63)} -46 C ${X(60)} -32 ${X(60)} ${saltEnd - 10} ${X(61)} ${saltEnd + 2} Z`;
   // biber alt katı: arka/alt kenar boyunca koyu
   const pepper = D`M -90 18 L -90 -60 L ${X(-66)} -60 C ${X(-62)} -40 ${X(-58)} -18 ${X(-56)} 18 Z M ${X(52)} 2 C ${X(60)} 4 ${X(68)} 2 ${X(74)} -2 L ${X(74)} 22 L ${X(52)} 22 Z`;
   // tuz tutamları ışık (sağ/üst) tarafında kümelenir; koyu teller gölge tarafında
@@ -760,8 +763,9 @@ const drawHairFront = (c: Ctx, fx: number, X: (x: number) => number) => {
           </>
         ),
       })}
-      {/* favori: yuvarlak biten, dönüşle sıkışan */}
-      <path d={D`M ${X(-60)} 2 C ${X(-60)} 8 ${X(-59)} 14 ${X(-57)} 20 C ${X(-56)} 22 ${X(-54)} 21 ${X(-54)} 18 C ${X(-55)} 12 ${X(-55)} 6 ${X(-55)} 2 Z M ${X(60)} 2 C ${X(60)} 8 ${X(59)} 14 ${X(57)} 20 C ${X(56)} 22 ${X(54)} 21 ${X(54)} 18 C ${X(55)} 12 ${X(55)} 6 ${X(55)} 2 Z`} fill={C.hairSalt} opacity={0.9} />
+      {/* favori (yalnızca yakın yanakta; uzak yanakta göz köşesine yapışık açık leke yapmasın) */}
+      {fx >= -4 ? <path d={D`M ${X(-61)} 0 C ${X(-61)} 6 ${X(-61)} 12 ${X(-60)} 16 C ${X(-59)} 18 ${X(-57)} 17 ${X(-57.5)} 14 C ${X(-58)} 10 ${X(-58)} 5 ${X(-58)} 0 Z`} fill={C.hairSalt} opacity={0.75} /> : null}
+      {fx <= 4 ? <path d={D`M ${X(61)} 0 C ${X(61)} 6 ${X(61)} 12 ${X(60)} 16 C ${X(59)} 18 ${X(57)} 17 ${X(57.5)} 14 C ${X(58)} 10 ${X(58)} 5 ${X(58)} 0 Z`} fill={C.hairSalt} opacity={0.75} /> : null}
     </g>
   );
 };
@@ -1152,8 +1156,9 @@ const armSet = (arms: Arms, back: boolean, frame: number, seed: number): ArmSet 
 const FOLDER_OPEN = {x: 40, y: -532, rot: -5};
 const FOLDER_TUCK = {x: -94, y: -492, rot: -13};
 const FOLDER_HUG = {x: -16, y: -560, rot: -28};
-const SIT_REST_A: Pick<ArmDef, 'e' | 'w' | 'hand' | 'handRot'> = {e: {x: -118, y: -476}, w: {x: -74, y: -398}, hand: 'relax', handRot: -50};
-const SIT_REST_B: Pick<ArmDef, 'e' | 'w' | 'hand' | 'handRot'> = {e: {x: 100, y: -480}, w: {x: 84, y: -396}, hand: 'relax', handRot: 30};
+// oturma: dirsekler bükük, eller kucaktaki klasörün üstünde buluşur
+const SIT_REST_A: Pick<ArmDef, 'e' | 'w' | 'hand' | 'handRot'> = {e: {x: -134, y: -472}, w: {x: -46, y: -404}, hand: 'relax', handRot: -60};
+const SIT_REST_B: Pick<ArmDef, 'e' | 'w' | 'hand' | 'handRot'> = {e: {x: 110, y: -478}, w: {x: 58, y: -400}, hand: 'relax', handRot: 40};
 
 // ---------------------------------------------------------------- gövde (ayakta, önden 3/4)
 const bez = (a: P2, b: P2, cc: P2, d: P2, t: number): P2 => {
@@ -1376,35 +1381,40 @@ const drawTorsoBack = (c: Ctx) => {
 };
 
 // ---------------------------------------------------------------- oturma (sandalye karakterin parçası)
+// sandalye 3/4: arka dikmeler ve sırt +CX kayar (uzakta), oturağın uzak yarısı %15 dar
+const CH_FAR = 0.85;
+const chX = (x: number) => (x > 0 ? x * CH_FAR : x);
 const drawChairBack = (c: Ctx) => {
   const W = C.chair;
-  const postL = D`M -124 -470 C -126 -400 -124 -300 -120 -220 L -104 -220 C -106 -300 -108 -400 -106 -470 Z`;
-  const postR = D`M 108 -472 C 106 -400 104 -300 104 -222 L 120 -222 C 124 -300 126 -400 126 -472 Z`;
-  const rail = D`M -134 -486 C -60 -500 60 -502 136 -488 C 140 -474 138 -454 134 -444 C 60 -456 -60 -454 -132 -442 C -138 -454 -138 -474 -134 -486 Z`;
-  const rail2 = D`M -116 -392 C -50 -400 50 -400 116 -392 L 116 -374 C 50 -382 -50 -382 -116 -374 Z`;
-  const legBL = D`M -98 -210 L -90 -32 L -80 -32 L -84 -210 Z`;
-  const legBR = D`M 84 -210 L 82 -32 L 92 -32 L 98 -210 Z`;
+  const o = CX + 6;
+  const postL = D`M ${-124 + o} -470 C ${-126 + o} -400 ${-124 + o} -300 ${-120 + o} -220 L ${-104 + o} -220 C ${-106 + o} -300 ${-108 + o} -400 ${-106 + o} -470 Z`;
+  const postR = D`M ${chX(108) + o} -472 C ${chX(106) + o} -400 ${chX(104) + o} -300 ${chX(104) + o} -222 L ${chX(118) + o} -222 C ${chX(122) + o} -300 ${chX(124) + o} -400 ${chX(124) + o} -472 Z`;
+  const rail = D`M ${-134 + o} -486 C ${-60 + o} -500 ${chX(60) + o} -501 ${chX(136) + o} -490 C ${chX(140) + o} -476 ${chX(138) + o} -456 ${chX(134) + o} -446 C ${chX(60) + o} -456 ${-60 + o} -454 ${-132 + o} -442 C ${-138 + o} -454 ${-138 + o} -474 ${-134 + o} -486 Z`;
+  const rail2 = D`M ${-116 + o} -392 C ${-50 + o} -400 ${chX(50) + o} -400 ${chX(116) + o} -393 L ${chX(116) + o} -375 C ${chX(50) + o} -382 ${-50 + o} -382 ${-116 + o} -374 Z`;
+  const legBL = D`M ${-98 + o} -210 L ${-90 + o} -40 L ${-80 + o} -40 L ${-84 + o} -210 Z`;
+  const legBR = D`M ${chX(84) + o} -210 L ${chX(82) + o} -44 L ${chX(92) + o} -44 L ${chX(98) + o} -210 Z`;
   return (
     <g>
       {surf(c, legBL, shade(W, 0.15), {rim: false})}
       {surf(c, legBR, shade(W, 0.15), {rimK: 0.7})}
-      {surf(c, postL, W, {shadow: D`M -140 -600 L -114 -600 L -114 -200 L -140 -200 Z`})}
-      {surf(c, postR, W, {shadow: D`M 100 -600 L 112 -600 L 112 -200 L 100 -200 Z`})}
-      {surf(c, rail2, W, {shadow: D`M -130 -384 H 130 V -360 H -130 Z`})}
-      {surf(c, rail, W, {shadow: D`M -140 -460 Q 0 -470 140 -460 L 140 -420 L -140 -420 Z`, light: D`M -100 -492 Q 0 -502 100 -492 L 100 -486 Q 0 -494 -100 -486 Z`, lightColor: tint(W, 0.3)})}
+      {surf(c, postL, W, {shadow: D`M -140 -600 L ${-114 + o} -600 L ${-114 + o} -200 L -140 -200 Z`})}
+      {surf(c, postR, W, {shadow: D`M 60 -600 L ${chX(112) + o} -600 L ${chX(112) + o} -200 L 60 -200 Z`})}
+      {surf(c, rail2, W, {shadow: D`M -130 -384 H 160 V -360 H -130 Z`})}
+      {surf(c, rail, W, {shadow: D`M -140 -460 Q 0 -470 170 -460 L 170 -420 L -140 -420 Z`, light: D`M ${-100 + o} -492 Q ${o} -502 ${chX(100) + o} -494 L ${chX(100) + o} -488 Q ${o} -496 ${-100 + o} -486 Z`, lightColor: tint(W, 0.3)})}
     </g>
   );
 };
 const drawChairFront = (c: Ctx) => {
   const W = C.chair;
-  const seat = D`M -136 -232 C -100 -248 100 -248 138 -232 L 134 -206 C 100 -196 -100 -196 -132 -206 Z`;
-  const legFL = D`M -126 -206 L -122 -6 L -106 -6 L -108 -204 Z`;
-  const legFR = D`M 110 -204 L 108 -6 L 124 -6 L 128 -206 Z`;
+  // oturak: yakın kenar önde ve geniş, uzak kenar dar; ön yüz (kalınlık) görünür
+  const seat = D`M -136 -230 C -100 -250 ${chX(100) + 14} -252 ${chX(138) + 14} -238 L ${chX(134) + 6} -212 C ${chX(100)} -200 -100 -196 -132 -204 Z`;
+  const legFL = D`M -126 -204 L -122 -6 L -106 -6 L -108 -202 Z`;
+  const legFR = D`M ${chX(110)} -206 L ${chX(108)} -10 L ${chX(122)} -10 L ${chX(126)} -208 Z`;
   return (
     <g>
       {surf(c, legFL, W, {shadow: D`M -140 -220 L -118 -220 L -118 0 L -140 0 Z`})}
-      {surf(c, legFR, W, {shadow: D`M 100 -220 L 114 -220 L 114 0 L 100 0 Z`})}
-      {surf(c, seat, C.chairSeat, {shadow: D`M -160 -216 Q 0 -206 160 -216 L 160 -190 L -160 -190 Z`, light: D`M -110 -240 Q 0 -250 110 -240 L 110 -236 Q 0 -244 -110 -236 Z`, lightColor: tint(C.chairSeat, 0.3)})}
+      {surf(c, legFR, W, {shadow: D`M 80 -220 L ${chX(114)} -220 L ${chX(114)} 0 L 80 0 Z`})}
+      {surf(c, seat, C.chairSeat, {shadow: D`M -160 -214 Q 0 -206 180 -222 L 180 -190 L -160 -190 Z`, light: D`M -110 -238 Q 0 -250 ${chX(110) + 14} -242 L ${chX(110) + 14} -238 Q 0 -246 -110 -234 Z`, lightColor: tint(C.chairSeat, 0.3)})}
     </g>
   );
 };
@@ -1426,23 +1436,23 @@ const drawLegsSit = (c: Ctx) => {
 };
 const drawThighs = (c: Ctx) => {
   const T = C.trousers;
-  // kalça/uyluk tabanı (yeleğin altında kalır) + öne bakan iki diz kütlesi
-  const slab = D`M -106 -262 C -110 -240 -106 -220 -98 -206 L 104 -206 C 108 -222 108 -246 102 -262 C 40 -270 -40 -270 -106 -262 Z`;
-  const kneeL = D`M -106 -202 C -106 -220 -84 -228 -56 -228 C -28 -228 -6 -220 -6 -200 C -6 -182 -28 -172 -56 -172 C -84 -172 -106 -182 -106 -202 Z`;
-  const kneeR = D`M 14 -198 C 14 -216 36 -225 62 -225 C 88 -225 110 -216 110 -198 C 110 -180 88 -171 62 -171 C 36 -171 14 -180 14 -198 Z`;
+  // kısalmış uyluk tüpleri: kalçadan izleyiciye doğru gelir; yakın diz daha aşağıda ve büyük (3/4)
+  const slab = D`M -106 -262 C -110 -240 -106 -222 -98 -210 L 100 -214 C 106 -226 106 -246 102 -262 C 40 -270 -40 -270 -106 -262 Z`;
+  const farT = D`M 0 -262 C 4 -240 8 -222 14 -208 C 22 -190 40 -182 62 -182 C 86 -182 102 -192 106 -208 C 110 -226 108 -246 104 -262 Z`;
+  const nearT = D`M -112 -262 C -114 -236 -112 -214 -106 -198 C -98 -176 -80 -166 -56 -166 C -30 -166 -10 -176 -4 -196 C 0 -214 4 -240 8 -262 Z`;
   return (
     <g>
-      {surf(c, slab, shade(T, 0.06), {flat: true, rim: false})}
-      <path d={D`M -14 -222 Q 4 -214 22 -220 L 14 -176 Q 4 -170 -6 -176 Z`} fill={shade(T, 0.28)} />
-      {surf(c, kneeL, T, {
-        shadow: D`M -130 -240 L -86 -240 C -96 -214 -94 -190 -80 -164 L -130 -164 Z M -110 -186 Q -56 -168 0 -186 L 0 -160 L -110 -160 Z`,
-        light: D`M -70 -222 Q -46 -230 -26 -214 Q -46 -222 -70 -222 Z`,
-        lightColor: tint(T, 0.14),
+      {surf(c, slab, shade(T, 0.1), {flat: true, rim: false})}
+      {surf(c, farT, T, {
+        shadow: D`M -20 -280 L 26 -280 C 18 -240 22 -210 36 -186 C 50 -176 80 -176 110 -196 L 120 -160 L -20 -160 Z`,
+        light: D`M 50 -206 C 66 -212 86 -210 98 -200 C 86 -204 68 -205 50 -206 Z`,
+        lightColor: tint(T, 0.16),
       })}
-      {surf(c, kneeR, T, {
-        shadow: D`M 0 -240 L 30 -240 C 22 -214 24 -190 34 -164 L 0 -164 Z M 10 -184 Q 62 -166 114 -184 L 114 -160 L 10 -160 Z`,
-        light: D`M 50 -219 Q 74 -227 94 -211 Q 74 -219 50 -219 Z`,
-        lightColor: tint(T, 0.14),
+      {surf(c, nearT, T, {
+        shadow: D`M -140 -280 L -92 -280 C -100 -240 -96 -210 -84 -188 C -72 -176 -40 -174 -2 -190 L 10 -150 L -140 -150 Z`,
+        light: D`M -66 -200 C -48 -208 -26 -206 -14 -196 C -28 -200 -46 -202 -66 -200 Z`,
+        lightColor: tint(T, 0.16),
+        extra: <path d={D`M -86 -230 Q -60 -222 -30 -232`} stroke={shade(T, 0.14)} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.6} />,
       })}
     </g>
   );
@@ -1463,6 +1473,17 @@ const sitAdjust = (set: ArmSet) => {
   set.a = {...set.a, ...SIT_REST_A, s: SH_L, mirror: true};
   set.b = {...set.b, ...SIT_REST_B, s: SH_R, mirror: false, k: 0.9};
   set.farBehind = false;
+};
+/** Poza özel kol ayarı (bileşen ve çapalar aynı sonucu kullanır).
+ *  bust + explain: bilekler göğüs hizasına (y ≈ -520) kalkar → avuçlar yakın plan kadrajına girer. */
+const poseArms = (pose: CharacterProps['pose'], arms: Arms, frame: number, seed: number): ArmSet => {
+  const set = armSet(arms, pose === 'stand-back', frame, seed);
+  if (pose === 'sit' && arms === 'rest') sitAdjust(set);
+  if (pose === 'bust' && arms === 'explain') {
+    set.a = {s: SH_L, e: {x: -132, y: -466}, w: {x: -66, y: -520}, hand: 'palmup', mirror: true, handRot: -30};
+    set.b = {s: SH_R, e: {x: 116, y: -470}, w: {x: 178, y: -522}, hand: 'palmup', mirror: false, handRot: -30};
+  }
+  return set;
 };
 
 export const Hasan: React.FC<HasanProps> = (p) => {
@@ -1486,13 +1507,12 @@ export const Hasan: React.FC<HasanProps> = (p) => {
   const br = breathe(frame, seed);
   const bl = blink(frame, seed);
   const look = e.look ?? [0, 0];
-  // lookX ekran yönündedir: +1 her zaman ekranın sağına bakar (flip dahil)
-  const lookX = p.lookX !== undefined ? p.lookX * (flip ? -1 : 1) : arms === 'prop' ? 0.25 : look[0];
+  // lookX karakter yönündedir (Elif/Nermin ile aynı): flip'te ayna ile birlikte döner
+  const lookX = p.lookX ?? (arms === 'prop' ? 0.25 : look[0]);
   const lookY = p.lookY ?? (arms === 'prop' ? 0.7 : look[1]);
   const t = headT(p);
   const tilt = headTiltOf(p, frame, e);
-  const set = armSet(arms, back, frame, seed);
-  if (pose === 'sit' && arms === 'rest') sitAdjust(set);
+  const set = poseArms(pose, arms, frame, seed);
   const showFolder = p.folder !== false;
 
   // nefes: omuz/üst gövde 1.5 px
@@ -1633,10 +1653,15 @@ const toScene = (p: CharacterProps, l: P2): Point => {
 const poseDy = (pose: CharacterProps['pose']) => (pose === 'sit' ? SIT_DY : pose === 'bust' ? BUST_CUT : 0);
 const anchorFrame = (p: CharacterProps) => (p as HasanProps).frame ?? 0;
 
-export const hasanAnchors: Anchors = {
-  head: (p) => {
+/** Çapalar: kare (frame) ikinci argüman olarak ya da p.frame ile verilebilir (Elif ile aynı imza). Sallanan el / nefes için kareyi verin. */
+export type HasanAnchors = {
+  head: (p: CharacterProps, frame?: number) => Point;
+  hands: (p: CharacterProps, frame?: number) => {left: Point; right: Point};
+};
+export const hasanAnchors: HasanAnchors = {
+  head: (p, frame) => {
     // baş (0,70) etrafında döner: eğimi ve nefesi hesaba kat
-    const f = anchorFrame(p);
+    const f = frame ?? anchorFrame(p);
     const seed = p.seed ?? 0;
     const e = blendExpr(p.expr ?? 'neutral', (p as HasanProps).exprTo, (p as HasanProps).exprMix ?? 0);
     const tilt = headTiltOf(p as HasanProps, f, e);
@@ -1644,24 +1669,28 @@ export const hasanAnchors: Anchors = {
     const upY = -breathe(f, seed) * 1.5;
     return toScene(p, {x: headX(p.pose === 'stand-back') + off.x, y: HEAD_Y + off.y + upY * 1.2 + poseDy(p.pose)});
   },
-  hands: (p) => {
-    const f = anchorFrame(p);
+  hands: (p, frame) => {
+    const f = frame ?? anchorFrame(p);
     const seed = p.seed ?? 0;
     const arms = p.arms ?? 'rest';
-    const set = armSet(arms, p.pose === 'stand-back', f, seed);
-    if (p.pose === 'sit' && arms === 'rest') sitAdjust(set);
+    const set = poseArms(p.pose, arms, f, seed);
     const dy = poseDy(p.pose) - breathe(f, seed) * 1.5;
     const handPt = (a: ArmDef) => {
       const u = norm(sub(a.w, a.e));
       const rotd = rotV(u, a.handRot ?? 0);
       const q = add(a.w, mul(rotd, 18 * HAND_S));
-      return {x: q.x * BODY_SX, y: q.y + dy};
+      // bust: kadraj dışında kalan el kırpma çizgisine sıkıştırılır (nokta her zaman görüntüde)
+      const y = p.pose === 'bust' ? Math.min(q.y, -BUST_CUT - 6) : q.y;
+      return {x: q.x * BODY_SX, y: y + dy};
     };
     const A = toScene(p, handPt(set.a));
     const B = toScene(p, handPt(set.b));
     return A.x <= B.x ? {left: A, right: B} : {left: B, right: A};
   },
 };
+// sözleşmeye uygunluk denetimi (ek opsiyonel argüman Anchors'a atanabilir)
+const _anchorsContract: Anchors = hasanAnchors;
+void _anchorsContract;
 
 /** Sahne yerleşimi için (scale=1, px): ayakta boy, oturma boyu, yakın plan yüksekliği */
 export const HASAN_METRICS = {standHeight: 820, sitHeight: Math.round(668 * NORM), bustHeight: Math.round((835 - BUST_CUT) * NORM), bustCut: BUST_CUT, unit: NORM} as const;

@@ -1,6 +1,6 @@
 // Hasan Bey geliştirme sayfası (contact sheet) + kahraman kare + idle animasyon kontrolü
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import type {Arms, Expr, MouthShape, Pose} from '../characters/contracts';
 import {HASAN_PALETTE, Hasan, hasanAnchors} from '../characters/Hasan';
 
@@ -40,8 +40,9 @@ const POSES: {pose: Pose; label: string; scale: number; flip?: boolean; dx?: num
 const POSE_SEEDS = [1, 5, 12, 20, 27];
 
 const AnchorDots: React.FC<{p: React.ComponentProps<typeof Hasan>; r?: number}> = ({p, r = 6}) => {
-  const hd = hasanAnchors.head(p);
-  const hn = hasanAnchors.hands(p);
+  const frame = useCurrentFrame();
+  const hd = hasanAnchors.head(p, frame);
+  const hn = hasanAnchors.hands(p, frame);
   return (
     <g opacity={0.9}>
       <circle cx={hd.x} cy={hd.y} r={r * 1.4} fill="none" stroke={ACCENT} strokeWidth={r * 0.6} />

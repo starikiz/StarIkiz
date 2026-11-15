@@ -306,17 +306,19 @@ const frontHair = (t: number) => {
 };
 // Arkadan: saç yukarı toplanmış (topuz) — ense çizgisi yumuşak W, kulak hizasının üstünde
 const HAIRBACK_FULL =
-  'M 0 -106 C 46 -106 76 -66 72 -16 C 70 4 60 18 44 22 C 32 25 20 18 10 24 Q 4 28 0 30 Q -4 28 -10 24 C -20 18 -32 25 -44 22 C -60 18 -70 4 -72 -16 C -76 -66 -46 -106 0 -106 Z';
+  'M 0 -106 C 46 -106 76 -66 72 -16 C 70 6 60 22 44 26 C 32 29 20 22 10 28 Q 4 32 0 34 Q -4 32 -10 28 C -20 22 -32 29 -44 26 C -60 22 -70 6 -72 -16 C -76 -66 -46 -106 0 -106 Z';
 const BUN = (bx: number, r = 29) => `M ${bx - r} -112 A ${r} ${r - 1} 0 1 1 ${bx + r} -112 A ${r} ${r - 1} 0 1 1 ${bx - r} -112 Z`;
 const neckPath = (x: number, top: number, w = 17, fl = 0, sp = 10) =>
   `M ${x - w} ${top} C ${x - w} ${top + 30} ${x - w - 1} ${-608 - fl} ${x - w - 2} ${-603 - fl} Q ${x - w - 3 - sp * 0.4} ${-596 - fl * 0.5} ${x - w - sp} -593 L ${x + w + sp} -593 Q ${x + w + 3 + sp * 0.4} ${-596 - fl * 0.5} ${x + w + 2} ${-603 - fl} C ${x + w + 1} ${-608 - fl} ${x + w} ${top + 30} ${x + w} ${top} Z`;
 // Yumuşak gövde: eğimli dar omuz, göğüs kavisi, hafif karın, yuvarlak etek köşeleri
 const TORSO =
   'M -26 -598 C -48 -596 -68 -590 -79 -579 C -88 -570 -91 -556 -91 -540 C -91 -524 -97 -514 -98 -500 C -99 -480 -105 -460 -106 -436 C -107 -414 -105 -398 -97 -390 C -40 -380 40 -380 97 -390 C 105 -398 107 -414 106 -436 C 105 -460 99 -480 98 -500 C 97 -514 91 -524 91 -540 C 91 -556 88 -570 79 -579 C 68 -590 48 -596 26 -598 Q 0 -592 -26 -598 Z';
+// Arkadan: yaka enseye daha yakın oturur (boyun daha kısa görünür)
+const TORSO_BACK = TORSO.replace('M -26 -598 C -48 -596', 'M -30 -608 C -50 -603').replace('C 68 -590 48 -596 26 -598 Q 0 -592 -26 -598 Z', 'C 68 -590 50 -603 30 -608 Q 0 -624 -30 -608 Z');
 // Dışbükey A kesim etek, hafif dalgalı etek ucu
 const SKIRT =
-  'M -88 -462 C -30 -466 30 -466 88 -462 C 96 -400 108 -300 111 -206 Q 114 -184 102 -178 C 84 -170 62 -162 40 -162 C 26 -162 14 -158 0 -159 C -14 -158 -26 -162 -40 -162 C -62 -162 -84 -170 -102 -178 Q -114 -184 -111 -206 C -108 -300 -96 -400 -88 -462 Z';
-const HEM_D = 'M -104 -180 C -84 -172 -62 -164 -40 -164 C -26 -164 -14 -160 0 -161 C 14 -160 26 -164 40 -164 C 62 -164 84 -172 104 -180';
+  'M -88 -462 C -30 -466 30 -466 88 -462 C 98 -400 106 -300 107 -214 C 108 -194 102 -182 90 -175 C 74 -168 58 -162 40 -162 C 26 -162 14 -158 0 -159 C -14 -158 -26 -162 -40 -162 C -58 -162 -74 -168 -90 -175 C -102 -182 -108 -194 -107 -214 C -106 -300 -98 -400 -88 -462 Z';
+const HEM_D = 'M -94 -179 C -78 -171 -60 -164 -40 -164 C -26 -164 -14 -160 0 -161 C 14 -160 26 -164 40 -164 C 60 -164 78 -171 94 -179';
 const hemY = (x: number) => HEM - 17 * Math.pow((x - SKIRT_DX) / 112, 2);
 const SKIRT_SIT =
   'M -88 -318 C -100 -290 -112 -250 -116 -214 C -118 -196 -112 -182 -98 -178 C -70 -172 -50 -176 -36 -174 Q 0 -170 40 -174 C 54 -176 74 -172 100 -178 C 114 -182 120 -196 118 -214 C 114 -250 102 -290 90 -318 Z';
@@ -511,8 +513,8 @@ const Arm: React.FC<{g: ArmGeo; id: string; back?: boolean}> = ({g, id, back}) =
         <path d={`M ${P(add(S, mul(n1, -sd1 * 9)))} Q ${P(add(mul(add(S, E), 0.5), mul(n1, -sd1 * 11)))} ${P(add(E, mul(n1, -sd1 * 8)))}`} stroke={p.t} strokeWidth={3.5} fill="none" strokeLinecap="round" opacity={0.55} />
         <path d={`M ${P(add(E, mul(n2, -sd2 * 8)))} L ${P(add(sub(W, mul(u2, 18)), mul(n2, -sd2 * 8)))}`} stroke={p.t} strokeWidth={2.6} strokeLinecap="round" opacity={0.35} />
         <path d={`M ${P(sub(add(E, mul(ins, sg.we * 0.85)), mul(u1, 5)))} Q ${P(add(E, mul(ins, sg.we * 0.45)))} ${P(add(add(E, mul(ins, sg.we * 0.2)), mul(u2, 6)))}`} stroke={p.s} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.75} />
-        {/* gövdeye bakan iç kenarda okluzyon şeridi: kol gövdeden ayrılır */}
-        <path d={g.s > 0 ? sg.edgeA : sg.edgeB} stroke={shade(C.plum, 0.32)} strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.85} />
+        {/* gövdeye bakan iç kenarda okluzyon şeridi: kol gövdeden ayrılır (dirsek çok katlıysa çizilmez) */}
+        {dot(u1, u2) > -0.1 && <path d={g.s > 0 ? sg.edgeA : sg.edgeB} stroke={shade(C.plum, 0.32)} strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.85} />}
         <path d={band} fill={C.plumBand} />
         <path d={`M ${P(add(bandA, mul(n2, 20)))} L ${P(sub(bandA, mul(n2, 20)))}`} stroke={shade(C.plumBand, 0.2)} strokeWidth={1.4} />
       </Surf>
@@ -946,17 +948,17 @@ const HeadBack: React.FC<{u: string}> = ({u}) => {
           <>
             <path d="M -90 -120 L -40 -120 C -60 -80 -64 -20 -50 40 L -90 40 Z" fill={h.s} />
             {/* ense: saç yukarı taranmış, alt kenarda koyu bant */}
-            <path d="M -80 6 C -50 20 -30 14 0 24 C 30 14 50 20 80 6 L 80 40 L -80 40 Z" fill={h.s} opacity={0.55} />
+            <path d="M -80 10 C -50 24 -30 18 0 28 C 30 18 50 24 80 10 L 80 44 L -80 44 Z" fill={h.s} opacity={0.55} />
             <path d="M 22 -98 C 46 -92 64 -72 70 -44" stroke={h.t} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.85} />
           </>
         }
       >
         {/* tutamlar enseden topuza toplanır */}
         {[
-          'M -40 20 C -46 -16 -30 -60 -7 -98',
-          'M -20 20 C -24 -18 -14 -62 -2 -100',
-          'M 20 20 C 24 -18 14 -62 2 -100',
-          'M 40 20 C 46 -16 30 -60 7 -98',
+          'M -40 24 C -46 -16 -30 -60 -7 -98',
+          'M -20 24 C -24 -18 -14 -62 -2 -100',
+          'M 20 24 C 24 -18 14 -62 2 -100',
+          'M 40 24 C 46 -16 30 -60 7 -98',
           'M -60 6 C -66 -40 -42 -82 -12 -100',
           'M 60 6 C 66 -40 42 -82 12 -100',
         ].map((d, i) => (
@@ -965,7 +967,7 @@ const HeadBack: React.FC<{u: string}> = ({u}) => {
         <path d="M 30 14 C 34 -14 24 -50 8 -86" stroke={h.t} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} />
       </Surf>
       {/* ense tüyleri (2-3 küçük tutam) */}
-      <path d="M -24 21 C -23 27 -21 30 -18 31 M -3 29 C -2 34 0 36 3 37 M 26 21 C 26 26 24 29 21 30" stroke={h.b} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+      <path d="M -24 25 C -23 31 -21 34 -18 35 M -3 33 C -2 38 0 40 3 41 M 26 25 C 26 30 24 33 21 34" stroke={h.b} strokeWidth={1.8} fill="none" strokeLinecap="round" />
       {/* topuz: önden olduğu gibi tepede, siluetten taşar */}
       <Surf id={`${u}bunb`} d={BUN(0, 30)} fill={`url(#${u}gh)`} sh={<path d="M -46 -150 L -14 -150 C -24 -130 -24 -100 -10 -80 L -46 -80 Z" fill={h.s} />}>
         <path d="M -17 -110 A 17 16 0 1 1 11 -98" stroke={h.s} strokeWidth={2.6} fill="none" strokeLinecap="round" />
@@ -1205,9 +1207,11 @@ const NeckAndTorso: React.FC<{u: string; back?: boolean; br: number; nx: number;
         {back && <ellipse cx={nx} cy={-650} rx={24} ry={9} fill={sk.s} opacity={0.6} />}
       </Surf>
       <g transform={`translate(0 ${WAIST_Y}) scale(1 ${(1 + 0.0035 * br).toFixed(5)}) translate(0 ${-WAIST_Y})`}>
+        {/* arkadan: bluz yakası hırkanın üstünden görünür (boyun kısalır) */}
+        {back && <path d="M -33 -609 Q 0 -632 33 -609 L 33 -602 Q 0 -618 -33 -602 Z" fill={cr.b} />}
         <Surf
           id={`${u}torso`}
-          d={sq(TORSO)}
+          d={back ? TORSO_BACK : sq(TORSO)}
           fill={`url(#${u}gp)`}
           sh={
             <>
@@ -1222,7 +1226,7 @@ const NeckAndTorso: React.FC<{u: string; back?: boolean; br: number; nx: number;
           ))}
           {back ? (
             <>
-              <path d="M -29 -599 Q 0 -606 29 -599" stroke={C.plumBand} strokeWidth={9} fill="none" strokeLinecap="round" />
+              <path d="M -31 -608 Q 0 -626 31 -608" stroke={C.plumBand} strokeWidth={9} fill="none" strokeLinecap="round" />
               <path d="M 0 -590 L 0 -398" stroke={p.s} strokeWidth={1.8} opacity={0.45} />
               {/* kürek kemiği kıvrımları */}
               <path d="M -52 -548 Q -32 -532 -14 -542 M 52 -548 Q 32 -532 14 -542" stroke={p.s} strokeWidth={2.2} fill="none" opacity={0.5} />

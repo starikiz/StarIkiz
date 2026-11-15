@@ -10,21 +10,21 @@ Apartmanda kat maliki; izleyicinin aklındaki soruyu **o sorar** ("Bizim bina ri
 
 - **Yaş / cinsiyet:** 64, kadın
 - **Kişilik (3 kelime):** meraklı, sıcakkanlı, biraz endişeli
-- **Doğal jestleri:** endişelenince/şaşırınca elleri ağzına gider, dirsekler yana açılır (`arms="hands-mouth"`). Düşünürken gözlüğünün çerçevesini tutup kaldırır (`arms="prop"`). Dinlerken elleri bel önünde kavuşur (`arms="clasp"`, Nermin'e özel ek durum).
+- **Doğal jestleri:** endişelenince/şaşırınca elleri ağzına gider, dirsekler yana açılır (`arms="hands-mouth"`). Düşünürken gözlüğünün çerçevesini tutup kaldırır (`arms="prop"`). Dinlerken elleri bel önünde kavuşur (`armsExt="clasp"`, Nermin'e özel ek durum).
 
 ## İmza öğeler (her pozda, arkadan da görünür)
 1. **Gümüş-gri topuz saç.** Topuz her görünüşte başın tepesinde, siluetten taşar. Arkadan saç enseden topuza toplanır, ense ve boyun görünür. Topuzda küçük erik moru bir firkete var (arkadan ekranın solunda).
 2. **Zincirli yuvarlak gözlük.** İnce altın çerçeve ve boncuklu altın zincir. Zincir gözlük sapının kulaktaki ucundan (küçük altın halka) çene hizasına, oradan yakanın arkasına iner. Baş eğilince/dönünce zincir başla birlikte hareket eder. Arkadan gözlük sapları kulak üstünde, zincir sırtta U çizer.
-3. **Erik moru hırka.** Krem bluzun (yuvarlak yakalı) üstünde, iki düğmeli, ribanalı etek ve manşet. Cebinden iki uçlu katlanmış mendil görünür.
-- Bunlara eşlik edenler: baldır ortasına inen sıcak gri A kesim etek (arkada kırma pli), düz ve rahat ayakkabı, kulak memesinde küçük inci, pembe yanaklar, gülme çizgileri.
-- **Beden dili:** yumuşak armut silueti, gerçek 3/4 duruş (gövde ön çizgisi ve etek uzak tarafa kayık, uzak taraf daralmış, ayaklar kademeli), kollar hafif bükük.
+3. **Erik moru hırka.** Krem bluzun (yuvarlak yakalı) üstünde, iki düğmeli, ribanalı etek ve manşet. Cebinden yumuşak lila bir mendil ucu görünür (önkol cebi örttüğünde, yani `clasp` ve otururken, gizlenir).
+- Bunlara eşlik edenler: baldırın üstüne inen koyu-sıcak gri, dışbükey A kesim etek (dalgalı etek ucu, arkada kırma pli; renk değeri hırkadan koyu, böylece ana renk erik kalır), düz ve rahat ayakkabı, kulak memesinde küçük inci, pembe yanaklar, gülme çizgileri.
+- **Beden dili:** yumuşak armut silueti (eğimli dar omuzlar, göğüs kavisi, hafif karın, yuvarlak hırka köşeleri), belirgin 3/4 duruş (yüz ve gövde ön çizgisi uzak tarafa kayık, uzak taraf daralmış, ağzın uzak yarısı da daralır). Ayakta kontraposto: kalça ağırlık taşıyan yakın bacağa kayar, üst gövde 1.8° karşı yöne yaslanır, uzak bacak gevşek (diz bükük, topuk kalkık). Kollar dinlenmede dirsekten hafif bükük; kol içi kenarında okluzyon şeridi ve gövdeye düşen yumuşak gölge.
 
 ## Palet
 | Öğe | Hex |
 |---|---|
 | Hırka (imza rengi, erik) | `#8E4A7A` (gölge `shade()`, ışık `tint()`, riba bandı `shade(…,0.3)`) |
 | Bluz (krem) | `#F3E7D0` |
-| Etek (sıcak gri) | `#8E8580` |
+| Etek (koyu sıcak gri) | `#7E736E` |
 | Saç (gümüş) | `#C4C7D0` |
 | Kaş | `#7A6C74` |
 | Ten | `#F1C3A2` · allık `#E8838A` |
@@ -45,13 +45,15 @@ import {Nermin, nerminAnchors} from '../characters/Nermin';
 ```
 - **pose:** `stand` (3/4 ön) · `stand-back` · `sit` (sandalye karakterin parçası; x,y = sandalyenin zemin ortası) · `bust` (baş+göğüs, ayakta y=-470 hattından kesilir; scale=1'de ≈360 px yükseklik, Elif ve Hasan ile aynı ölçek; x,y = kesim çizgisinin ortası). Yakın planı kamera/viewBox ile büyütün.
 - **expr:** neutral, happy, sad, surprised, tired, teary, laugh, worried, thinking
-- **arms:** rest, point, wave, explain, hands-mouth, prop (yakın el gözlüğün dış çerçevesini tutar, gözlük 3 px kalkar). Otururken `rest` = eller kucakta. Ek: `clasp` (eller bel önünde kavuşmuş; `NerminProps.arms` tipiyle). Arkadan `hands-mouth`/`prop`'ta yalnızca yana açılan üst kollar görünür.
-- **headTurn:** -1..1 aralığının tamamı kullanılır (temel dönüş 0.45, 3/4 sağa).
+- **arms:** rest, point, wave, explain, hands-mouth, prop (yakın el gözlüğün dış çerçevesini tutar, gözlük 3 px kalkar). Otururken `rest` = eller kucakta. Ek: `armsExt="clasp"` (eller bel önünde kavuşmuş; verildiğinde `arms`'ın yerine geçer). Arkadan `hands-mouth`/`prop`'ta yalnızca yana açılan üst kollar görünür.
+- **headTurn:** -1..1 aralığının tamamı kullanılır (temel dönüş 0.6, 3/4 sağa).
 - **mouth:** A–H, X (Preston Blair / Rhubarb). Verilmezse ifadeye uygun kapalı ağız kullanılır.
-- **lookX/lookY, headTilt, headTurn, flip, seed, rim:** sözleşmedeki gibi. Göz kırpma, nefes ve hafif baş salınımı `seed` ile faz kaydırmalı ve otomatik.
+- **lookX:** EKRAN yönündedir: +1 her zaman ekranın sağına bakar (flip dahil; Hasan ile aynı kural).
+- **lookY, headTilt, headTurn, flip, seed, rim:** sözleşmedeki gibi. Göz kırpma, nefes ve hafif baş salınımı `seed` ile faz kaydırmalı ve otomatik.
 - **Ek opsiyonel prop'lar (`NerminProps`):**
   - `exprFrom` + `exprMix` (0..1): ifade geçişi. Kaş, göz kapağı ve allık sayısal karışır; kapalı göz ve ağız iki katman olarak opaklıkla karışır (pop yok). 8–16 karelik çapraz geçiş için `crossfade()` ile kullanın.
-  - `arms: 'clasp'`: eller bel önünde kavuşmuş (sözleşmedeki `Arms`'a ek).
+  - `armsExt: 'clasp'`: eller bel önünde kavuşmuş (sözleşmedeki `Arms` tipi değişmez; `Nermin` bu sayede `React.FC<CharacterProps>` olarak da atanabilir, ayrıca `NerminC` takma adı var).
+  - `lean`: üst gövdeye ek eğim (derece, + = baş uzak tarafa). Ayaktaki kontrapostoya eklenir.
   - `shadow`: zemin gölgesi (varsayılan: ayakta/otururken açık).
 - **Çapalar:**
   - `nerminAnchors.head(p)`: baş merkezi (kamera kadrajı için).
@@ -65,6 +67,6 @@ import {Nermin, nerminAnchors} from '../characters/Nermin';
 > Modern 2D vector animation style, no black outlines, shapes separated by colour and tone, three tones per surface (base, cool purple-tinted shadow, warm highlight), hard-edged cel shading with a subtle gradient, thin warm rim light (#FFD08A) from the upper right, soft rounded bezier shapes, slightly stylised proportions (head to body about 1:5), big expressive eyes with white, iris and highlight, bold eyebrows, deep navy background (#0E1B2C), clean educational explainer look.
 
 **Nermin Teyze:**
-> A warm, curious 64-year-old Turkish apartment owner woman, fictional character, soft rounded body, light-medium skin with rosy cheeks and kind smile lines, silver-grey hair pulled back into a neat bun on top of her head with a small plum hairpin, round thin gold glasses with a beaded gold eyeglass chain hanging from the temple tips behind her ears, small pearl stud earrings, plum purple cardigan (#8E4A7A) with two buttons and ribbed hem over a cream blouse with a rounded collar, a tissue peeking from the cardigan pocket, mid-calf warm grey A-line skirt, soft pear-shaped figure, comfortable flat burgundy-brown shoes, standing in a 3/4 front view with her hands loosely clasped at the waist, head slightly tilted, a warm closed-mouth smile with smiling eyes, full body. [ortak stil cümlesi]
+> A warm, curious 64-year-old Turkish apartment owner woman, fictional character, soft rounded body, light-medium skin with rosy cheeks and kind smile lines, silver-grey hair pulled back into a neat bun on top of her head with a small plum hairpin, round thin gold glasses with a beaded gold eyeglass chain hanging from the temple tips behind her ears, small pearl stud earrings, plum purple cardigan (#8E4A7A) with two buttons and ribbed hem over a cream blouse with a rounded collar, a soft lilac handkerchief peeking from the cardigan pocket, knee-to-calf dark warm grey A-line skirt, soft pear-shaped figure, comfortable flat burgundy-brown shoes, standing in a 3/4 front view with her hands loosely clasped at the waist, head slightly tilted, a warm open smile showing her upper teeth, big friendly eyes, full body. [ortak stil cümlesi]
 
 Tutarlılık için `2_nermin.png` görselini "image reference" olarak yükleyin. Pozlar için "hands over her mouth in surprise", "adjusting her glasses with one hand", "sitting on a simple wooden chair with hands on her lap", "seen from behind showing the bun, glasses temples over the ears and the chain across the nape" gibi ekler kullanın.
