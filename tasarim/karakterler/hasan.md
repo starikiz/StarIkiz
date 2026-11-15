@@ -54,7 +54,7 @@ import {Hasan, hasanAnchors} from '../characters/Hasan';
 - **headTurn:** −1..1 → dönüş `0.42 + 0.3·headTurn`, [−0,25 … 0,65] aralığına sınırlı (yüz profile kırılmaz, bıyık/saç taşmaz).
 - **Canlılık:** göz kırpma (`blink`, seed ile faz kaydırılır), nefes (1,5 px), hafif baş sallanması, el sallama (seed ile faz kaydırılır; karakterler senkron sallamaz). Göz kırpma fazı `floor(seed·37) mod 110` olduğundan **3 aralıklı tohumlar (1, 4, 7 …) neredeyse aynı karede kırpar**; yan yana karakterlerde 5–8 aralıklı tohum kullanın. `seed` 0–49 arası tam sayılarda 20. kare her zaman gözler açık.
 - **Opsiyonel yerel uzantılar** (`HasanProps`; sözleşmeyi değiştirmez): `groundShadow?: boolean` (varsayılan true), `folder?: boolean` (varsayılan true), `exprTo?: Expr`, `exprMix?: number`, `frame?: number` (yalnızca çapalar için; el sallama ve nefesi o kareye göre hesaplar).
-- **Ek exportlar:** `HASAN_PALETTE`, `HASAN_METRICS` (ölçülen, scale=1: standHeight 820, sitHeight 656, bustHeight 368, bustCut 460 yerel birim, `unit` = yerel birim → px çarpanı 0,982).
+- **Ek exportlar:** `HASAN_PALETTE`, `HasanAnchors` (çapa tipi, ek `frame` argümanıyla), `HASAN_METRICS` (ölçülen, scale=1: standHeight 820, sitHeight 656, bustHeight 368, bustCut 460 yerel birim, `unit` = yerel birim → px çarpanı 0,982).
 
 ### Çapa noktaları
 - İmza: `hasanAnchors.head(p, frame?)`, `hasanAnchors.hands(p, frame?)` (Elif ile aynı; `p.frame` de kabul edilir). **`arms="wave"` için kareyi mutlaka verin**, yoksa 0. karedeki el konumu döner (±30 px sapma).
