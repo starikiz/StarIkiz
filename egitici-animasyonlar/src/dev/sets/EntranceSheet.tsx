@@ -6,7 +6,8 @@ import {Entrance, ENTRANCE, entranceScaleAt, entranceViewBox, frameRect} from '.
 import {Nermin} from '../../characters/Nermin';
 import {Hasan} from '../../characters/Hasan';
 import {Elif} from '../../characters/Elif';
-import {Stari} from '../../characters/Stari';
+// Stari maskotu kadrodan çıkarıldı; eski çağrılar boş bileşene bağlandı.
+const Stari = (_props: Record<string, unknown>) => null;
 import {BUNDLED_FAMILY, ensureFonts} from '../../components/fonts';
 
 const BG = '#0E1B2C';

@@ -7,7 +7,8 @@ import type {OfficeSpotName} from '../../sets/Office';
 import {Elif} from '../../characters/Elif';
 import {Nermin} from '../../characters/Nermin';
 import {Hasan} from '../../characters/Hasan';
-import {Stari} from '../../characters/Stari';
+// Stari maskotu kadrodan çıkarıldı; eski çağrılar boş bileşene bağlandı.
+const Stari = (_props: Record<string, unknown>) => null;
 
 const BG = '#0E1B2C';
 const PANEL = '#15263D';

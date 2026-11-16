@@ -6,7 +6,8 @@ import {Basement, BASEMENT, basementViewBox, type BasementProps} from '../../set
 import {Elif, elifAnchors} from '../../characters/Elif';
 import {Hasan} from '../../characters/Hasan';
 import {Nermin} from '../../characters/Nermin';
-import {Stari} from '../../characters/Stari';
+// Stari maskotu kadrodan çıkarıldı; eski çağrılar boş bileşene bağlandı.
+const Stari = (_props: Record<string, unknown>) => null;
 
 const BG = '#0E1B2C';
 const PANEL = '#15263D';
@@ -163,10 +164,10 @@ export const BasementSheet: React.FC = () => {
           <Scene p={hero} cast="all" pxScale={0.33} />
           <FrameOutlines />
         </View>
-        <View x={930} y={1030} w={850} h={850} vb={FULL_VB} title="Yalnız arka katman (back)">
+        <View x={930} y={1030} w={850} h={850} vb={FULL_VB} title="Yalnız arka katman (back)" note="kahraman kolon ön katmanda">
           <Scene p={{time: 'night', damage: 0.9}} cast="none" frontOn={false} />
         </View>
-        <View x={1820} y={1030} w={850} h={850} vb={FULL_VB} title="Arka + karakter + ön katman (front)" note="tripod Nermin'in önünde">
+        <View x={1820} y={1030} w={850} h={850} vb={FULL_VB} title="Arka + karakter + ön katman (front)" note="kolon önde">
           <Scene p={{time: 'night', damage: 0.9}} cast="layer" />
         </View>
         {/* hasar ilerleyişi */}
@@ -178,7 +179,7 @@ export const BasementSheet: React.FC = () => {
           return (
             <g key={dv}>
               <svg x={2720 + i * 168} y={1090} width={w} height={340} viewBox={vb} preserveAspectRatio="xMidYMid slice">
-                <Basement layer="back" time="night" damage={dv} />
+                <Basement layer="back" time="night" damage={dv} heroColumnLayer="back" />
               </svg>
               <Label x={2720 + i * 168 + w / 2} y={1462} t={dv.toFixed(2)} size={24} anchor="middle" color={MUTED} />
             </g>
@@ -189,7 +190,7 @@ export const BasementSheet: React.FC = () => {
           return (
             <g key={'b' + dv}>
               <svg x={2720 + i * 210} y={1490} width={200} height={112} viewBox={vb} preserveAspectRatio="xMidYMid slice">
-                <Basement layer="back" time="night" damage={dv} />
+                <Basement layer="back" time="night" damage={dv} heroColumnLayer="back" />
               </svg>
               <Label x={2720 + i * 210 + 100} y={1630} t={'kiriş ' + dv.toFixed(1)} size={22} anchor="middle" color={MUTED} />
             </g>
