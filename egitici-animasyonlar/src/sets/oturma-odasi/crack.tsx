@@ -29,12 +29,18 @@ const BRANCHES: Pt[][] = [
 ];
 // kiriş–dolgu ayrışması (kirişin alt kotu boyunca)
 const BEAM_SEP: Pt[] = [[1326, 770], [1290, 771], [1250, 768], [1206, 772], [1160, 769], [1118, 772]];
-// sıva kavlaması (köşede küçük dökülmeler)
-const SPALLS: Pt[][] = [
-  [[1300, 774], [1318, 772], [1326, 784], [1316, 800], [1302, 794]],
-  [[1276, 812], [1288, 806], [1294, 820], [1284, 830], [1272, 826]],
-  [[1238, 846], [1250, 842], [1252, 856], [1240, 860]],
-];
+// sıva kavlaması (köşede küçük dökülmeler): düzensiz, yuvarlatılmış oyuklar (merkez, yarıçap, en-boy, tohum)
+const spallShape = (cx: number, cy: number, r: number, k: number, sd: number): Pt[] => {
+  const n = 11;
+  const out: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + sd;
+    const j = 0.7 + hash(i, 80 + sd * 7) * 0.5;
+    out.push([cx + Math.cos(a) * r * j, cy + Math.sin(a) * r * j * k]);
+  }
+  return out;
+};
+const SPALLS: Pt[][] = [spallShape(1310, 786, 15, 0.8, 1), spallShape(1284, 818, 10, 0.75, 2), spallShape(1246, 850, 7, 0.8, 3)];
 
 // ------------------------------------------------ kılcal sıva çatlağı (dolgu duvarın kolon/kiriş birleşim çizgisinde)
 const HAIR_V: Pt[] = [
@@ -65,11 +71,32 @@ const segLen = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
  * iki yana ofsetlenir (iki uç kılcal, orta en geniş). Büyüyen uç ayrıca 40 px'te incelir.
  * peak < 0.5 → en geniş yer başa yakın.
  */
-export const crackPolygon = (p: Pt[], prog: number, wMax: number, opts: {peak?: number; jit?: number; seed?: number} = {}): string | null => {
-  if (prog <= 0 || p.length < 2) return null;
+/** kaba çizgiyi ~8 px'lik tohumlu kırıklarla inceltir (düz kenar kalmasın, kırık sıva gibi) */
+const roughen = (p: Pt[], sd: number): Pt[] => {
+  const out: Pt[] = [p[0]];
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i];
+    const b = p[i + 1];
+    const l = segLen(a, b);
+    const n = Math.max(1, Math.round(l / 9));
+    const nx = -(b[1] - a[1]) / (l || 1);
+    const ny = (b[0] - a[0]) / (l || 1);
+    for (let k = 1; k < n; k++) {
+      const t = k / n;
+      const o = (hash(i * 13 + k, 90 + sd) - 0.5) * 3.2;
+      out.push([a[0] + (b[0] - a[0]) * t + nx * o, a[1] + (b[1] - a[1]) * t + ny * o]);
+    }
+    out.push(b);
+  }
+  return out;
+};
+
+export const crackPolygon = (p0: Pt[], prog: number, wMax: number, opts: {peak?: number; jit?: number; seed?: number; rough?: number} = {}): string | null => {
+  if (prog <= 0 || p0.length < 2) return null;
   const peak = opts.peak ?? 0.5;
   const jit = opts.jit ?? 0.25;
   const sd = opts.seed ?? 0;
+  const p = roughen(p0, opts.rough ?? sd);
   const lens = p.slice(1).map((q, i) => segLen(p[i], q));
   const total = lens.reduce((a, b) => a + b, 0);
   const vis = total * clamp01(prog);
@@ -121,7 +148,7 @@ export const crackPolygon = (p: Pt[], prog: number, wMax: number, opts: {peak?: 
 type CrackSpec = {p: Pt[]; prog: number; w: number; peak?: number; seed?: number};
 /** Bir grup çatlağı katmanlı çizer: kirli hale (bulanık) → aydınlık alt dudak → boşluk → derin çekirdek. */
 const CrackSet: React.FC<{u: string; specs: CrackSpec[]; pal: Pal; haloW?: number}> = ({u, specs, pal, haloW = 12}) => {
-  const polys = specs.map((c) => ({d: crackPolygon(c.p, c.prog, c.w, {peak: c.peak, seed: c.seed}), core: crackPolygon(c.p, c.prog, c.w * 0.45, {peak: c.peak, seed: (c.seed ?? 0) + 3, jit: 0.1}), c}));
+  const polys = specs.map((c) => ({d: crackPolygon(c.p, c.prog, c.w, {peak: c.peak, seed: c.seed}), core: c.w >= 2.5 ? crackPolygon(c.p, c.prog, c.w * 0.38, {peak: c.peak, seed: (c.seed ?? 0) + 3, rough: c.seed ?? 0, jit: 0.1}) : null, c}));
   const live = polys.filter((x) => x.d);
   if (!live.length) return null;
   const haloPath = (c: CrackSpec) => {
@@ -139,19 +166,19 @@ const CrackSet: React.FC<{u: string; specs: CrackSpec[]; pal: Pal; haloW?: numbe
   return (
     <g>
       {/* kirli hale: çatlak boyunca toz/kir */}
-      <g filter={`url(#${u}crkblur)`} opacity={0.35} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g filter={`url(#${u}crkblur)`} opacity={0.42} fill="none" strokeLinecap="round" strokeLinejoin="round">
         {live.map((x, i) => (
           <path key={i} d={haloPath(x.c)} stroke={shade(pal.wall, 0.25)} strokeWidth={Math.max(6, haloW * Math.min(1, x.c.w / 6))} />
         ))}
       </g>
       {/* aydınlık alt dudak (ışık sağdan → kırığın alt-sağ kenarı parlar) */}
       {live.map((x, i) => (
-        <path key={'l' + i} d={x.d!} fill={tint(pal.wall, 0.5)} transform="translate(1.5 2)" />
+        <path key={'l' + i} d={x.d!} fill={tint(pal.wall, 0.4)} opacity={0.75} transform="translate(1.2 1.6)" />
       ))}
       {live.map((x, i) => (
         <path key={'c' + i} d={x.d!} fill={shade(pal.wall, 0.65)} />
       ))}
-      {live.map((x, i) => (x.core ? <path key={'k' + i} d={x.core} fill={shade(pal.wall, 0.8)} /> : null))}
+      {live.map((x, i) => (x.core ? <path key={'k' + i} d={x.core} fill={shade(pal.wall, 0.74)} /> : null))}
     </g>
   );
 };
@@ -202,10 +229,10 @@ export const WallCracks: React.FC<{u: string; kind: CrackKind; progress: number;
           const d = spallPath(s, k);
           return (
             <g key={i}>
-              <path d={d} fill={tint(pal.wall, 0.4)} transform="translate(2 2)" />
-              <path d={d} fill={shade(pal.wall, 0.42)} />
+              <path d={d} fill={tint(pal.wall, 0.35)} opacity={0.8} transform="translate(1.5 1.5)" />
+              <path d={d} fill={shade(pal.wall, 0.34)} />
               <g clipPath={`url(#${u}spall${i})`}>
-                <path d={d} fill={shade(pal.wall, 0.18)} transform="translate(3 3)" />
+                <path d={d} fill={shade(pal.wall, 0.14)} transform="translate(3 3)" />
                 {/* kaba sıva tanesi */}
                 {[0, 1, 2].map((j) => (
                   <circle key={j} cx={s[0][0] + 6 + hash(i * 3 + j, 61) * 14} cy={s[0][1] + 6 + hash(i * 3 + j, 62) * 14} r={1.4} fill={shade(pal.wall, 0.3)} />
@@ -368,10 +395,10 @@ export const WallCutaway: React.FC<{u: string; amount: number; pal: Pal; crack: 
         <clipPath id={`${u}cut2`}>
           <path d={d} transform={`translate(${-T} ${T})`} />
         </clipPath>
-        <pattern id={`${u}agg`} patternUnits="userSpaceOnUse" width={60} height={60}>
-          <rect width={60} height={60} fill={con} />
-          {[...Array(9)].map((_, i) => (
-            <circle key={i} cx={hash(i, 1) * 60} cy={hash(i, 2) * 60} r={1.5 + hash(i, 4) * 2.5} fill={i % 2 ? shade(con, 0.16) : tint(con, 0.2)} />
+        <pattern id={`${u}agg`} patternUnits="userSpaceOnUse" width={173} height={151}>
+          <rect width={173} height={151} fill={con} />
+          {[...Array(34)].map((_, i) => (
+            <ellipse key={i} cx={hash(i, 1) * 173} cy={hash(i, 2) * 151} rx={1.2 + hash(i, 4) * 3.2} ry={1 + hash(i, 5) * 2.2} fill={i % 3 === 0 ? tint(con, 0.18) : i % 3 === 1 ? shade(con, 0.14) : shade(con, 0.06)} opacity={0.5 + hash(i, 6) * 0.5} />
           ))}
         </pattern>
         <filter id={`${u}cutblur`} x="-10%" y="-10%" width="120%" height="120%">

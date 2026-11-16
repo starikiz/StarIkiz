@@ -144,7 +144,7 @@ const FgArmchair: React.FC<{pal: Pal}> = ({pal}) => {
       <ellipse cx={2052} cy={1866} rx={38} ry={44} fill={so.s} />
       <ellipse cx={2056} cy={1862} rx={24} ry={28} fill={so.b} />
       {/* kol örtüsü (dantel) */}
-      <path d="M 2110 1798 L 2290 1794 Q 2330 1840 2300 1900 Q 2200 1924 2120 1906 Q 2090 1850 2110 1798 Z" fill={mix(pal.lace, '#2B2A2A', 0.18)} />
+      <path d="M 2110 1798 L 2290 1794 Q 2330 1840 2300 1900 Q 2200 1924 2120 1906 Q 2090 1850 2110 1798 Z" fill={mix(pal.lace, '#2B2A2A', 0.4)} />
       {[2140, 2180, 2220, 2260].map((x, i) => (
         <circle key={x} cx={x} cy={1902 + (i % 2) * 6} r={7} fill={shade(pal.lace, 0.35)} />
       ))}

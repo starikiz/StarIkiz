@@ -76,7 +76,7 @@ export const LOOKS: Record<TimeOfDay, Look> = {
     sunColor: '#FFB070',
     lamp: 1,
     pendant: 0.8,
-    ambient: '#EAD2BC',
+    ambient: '#EFDCC9',
     rim: {color: '#FFB870', side: 'right'},
   },
   night: {
@@ -91,7 +91,7 @@ export const LOOKS: Record<TimeOfDay, Look> = {
     sunColor: '#FFD08A',
     lamp: 1,
     pendant: 1,
-    ambient: '#B9BFDA',
+    ambient: '#C9CEE4',
     rim: {color: '#FFC070', side: 'right'},
   },
 };

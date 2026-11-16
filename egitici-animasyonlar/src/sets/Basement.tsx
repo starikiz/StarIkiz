@@ -118,6 +118,33 @@ const crack = (x0: number, y0: number, x1: number, y1: number, sd: number, amp =
   }
   return d;
 };
+const crackPts = (x0: number, y0: number, x1: number, y1: number, sd: number, amp = 1, step = 3): Pt[] => {
+  const L = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const n = Math.max(2, Math.round(L / step));
+  const nx = -(y1 - y0) / L;
+  const ny = (x1 - x0) / L;
+  return Array.from({length: n + 1}, (_, i) => {
+    const t = i / n;
+    const o = i === 0 || i === n ? 0 : (hash(i, sd) * 2 - 1) * amp;
+    return {x: x0 + (x1 - x0) * t + nx * o, y: y0 + (y1 - y0) * t + ny * o};
+  });
+};
+const polyD = (pts: Pt[]) => 'M' + pts.map((p) => `${r1(p.x)} ${r1(p.y)}`).join('L');
+/** Aşağı akan, tek parça, sivrilen pas izi (yerel birim): kaynakta geniş, aşağıda incelip söner */
+const taperStreak = (x: number, y: number, w: number, L: number, sd: number) => {
+  const n = 9;
+  const left: string[] = [];
+  const right: string[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const half = (w / 2) * Math.pow(1 - t * 0.92, 0.8) * (1 + 0.18 * Math.sin(t * 9 + sd * 3.1));
+    const cx = x + Math.sin(t * 5.5 + sd * 7) * w * 0.22 * t + (hash(sd, 3) - 0.5) * w * 0.3 * t;
+    const yy = y + L * t;
+    left.push(`${r1(cx - half)} ${r1(yy)}`);
+    right.unshift(`${r1(cx + half)} ${r1(yy)}`);
+  }
+  return 'M' + left.join('L') + 'L' + right.join('L') + 'Z';
+};
 const mixHex = (a: string, b: string, t: number) => {
   const pa = parseInt(a.slice(1), 16);
   const pb = parseInt(b.slice(1), 16);
@@ -722,7 +749,7 @@ const Floor: React.FC<{T: TimeLook; g: number; lamp: number; url: (n: string) =>
         </g>
       ))}
       <path d={smooth(blobPts(0, 0, 0.9, 0.35, 12.4, 12, 0.25).map((p) => P(0.9 + p.x, 0, 2.9 + p.y)))} fill="#4A5563" opacity={0.35} />
-      <CrackPair x0={P(-0.6, 0, 2.5).x} y0={P(-0.6, 0, 2.5).y} x1={P(0.4, 0, 3.4).x} y1={P(0.4, 0, 3.4).y} sd={13} amp={6} step={30} w={4} base={C.floor} hl={-1.6} />
+      <CrackPair x0={P(-0.6, 0, 2.5).x} y0={P(-0.6, 0, 2.5).y} x1={P(0.4, 0, 3.4).x} y1={P(0.4, 0, 3.4).y} sd={13} amp={6} step={30} w={4} base={C.floor} hl={2} />
       {[
         [1.9, 5.3, 0.1],
         [2.05, 5.5, 0.06],
@@ -823,6 +850,67 @@ const Column: React.FC<{X0: number; Z0: number; fogc: Fogc}> = ({X0, Z0, fogc}) 
       <rect x={tl.x} y={br.y - h * 0.28 - 3} width={w} height={3} fill={fogc(C.black, Z0)} />
       <rect x={tl.x} y={br.y - h * 0.06} width={w} height={h * 0.06} fill="#11161F" opacity={0.35} />
       {/* çizgileri kolonda tut: dışarı taşan şeritleri arka plan rengiyle değil, maske yerine kısa kes */}
+    </g>
+  );
+};
+
+/** Tali kiriş (X yönünde, ana kirişlerden sığ): ön yüz + alt yüz, 3 ton */
+const SecondaryBeam: React.FC<{Z: number; fogc: Fogc}> = ({Z, fogc}) => {
+  const zf = Z - 0.125;
+  const zb = Z + 0.125;
+  const c = fogc(shade(C.beam, 0.04), zf);
+  const top = P(0, CEIL, zf).y;
+  const bot = P(0, SEC_BOT, zf).y;
+  return (
+    <g>
+      <path d={qp([LEFT_X, SEC_BOT, zf], [12, SEC_BOT, zf], [12, SEC_BOT, zb], [LEFT_X, SEC_BOT, zb])} fill={fogc(tint(C.beam, 0.16), zf)} />
+      <path d={qp([LEFT_X, CEIL, zf], [12, CEIL, zf], [12, SEC_BOT, zf], [LEFT_X, SEC_BOT, zf])} fill={c} />
+      <rect x={-600} y={top} width={3800} height={(bot - top) * 0.35} fill={shade(c, 0.18)} opacity={0.55} />
+      <rect x={-600} y={bot - (bot - top) * 0.1} width={3800} height={(bot - top) * 0.1} fill={tint(c, 0.14)} />
+    </g>
+  );
+};
+
+/** Boyuna sprinkler hattı (Z yönünde): kırmızı boru + ~1.2 m'de bir kırmızı kapaklı başlık */
+const SprinklerRun: React.FC<{z0: number; z1: number; fogc: Fogc}> = ({z0, z1, fogc}) => {
+  const X = -0.55;
+  const Y = 2.56;
+  const r = 0.03;
+  const zm = (z0 + z1) / 2;
+  const heads: number[] = [];
+  for (let z = Math.ceil(z0 / 1.2) * 1.2; z < z1; z += 1.2) heads.push(z);
+  return (
+    <g>
+      <path d={qp([X - r, Y, z0], [X - r, Y, z1], [X + r, Y - r, z1], [X + r, Y - r, z0])} fill={fogc('#9E3E36', zm)} />
+      <path d={qp([X - r, Y + r * 0.6, z0], [X - r, Y + r * 0.6, z1], [X - r, Y, z1], [X - r, Y, z0])} fill={fogc('#C86056', zm)} />
+      {heads.map((z, i) => {
+        const p = P(X, Y - r, z);
+        const s = F / z;
+        return (
+          <g key={i}>
+            <rect x={p.x - s * 0.01} y={p.y} width={s * 0.02} height={s * 0.05} fill={fogc('#B9A26A', z)} />
+            <ellipse cx={p.x} cy={p.y + s * 0.055} rx={s * 0.03} ry={s * 0.012} fill={fogc('#C9B47A', z)} />
+            <circle cx={p.x} cy={p.y + s * 0.07} r={Math.max(1.2, s * 0.012)} fill={fogc('#D2493E', z)} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/** Elektrik buat kutusu (tavanda ya da kiriş yanında) + çıkan kablo */
+const JunctionBox: React.FC<{X: number; Y: number; Z: number; fogc: Fogc; side?: boolean}> = ({X, Y, Z, fogc, side}) => {
+  const k = F / Z / 100;
+  const p = P(X, Y, Z);
+  const c = fogc('#9AA4B0', Z);
+  const w = 16 * k;
+  const h = 10 * k;
+  return (
+    <g>
+      <rect x={p.x - w / 2} y={p.y} width={w} height={h} rx={1.5 * k} fill={c} />
+      <rect x={p.x - w / 2} y={p.y + h * 0.7} width={w} height={h * 0.3} fill={shade(c, 0.22)} />
+      <rect x={p.x + w * 0.3} y={p.y} width={w * 0.2} height={h * 0.7} fill={tint(c, 0.2)} />
+      <path d={side ? `M${r1(p.x - w / 2)} ${r1(p.y + h * 0.5)} q${r1(-30 * k)} ${r1(14 * k)} ${r1(-70 * k)} ${r1(6 * k)}` : `M${r1(p.x)} ${r1(p.y + h)} q${r1(8 * k)} ${r1(16 * k)} ${r1(36 * k)} ${r1(14 * k)}`} fill="none" stroke={fogc('#2B303A', Z)} strokeWidth={Math.max(1.5, 1.1 * k)} />
     </g>
   );
 };
@@ -931,7 +1019,7 @@ const Services: React.FC<{fogc: Fogc}> = ({fogc}) => {
 };
 
 /** Otopark havalandırma jet fanı (eksen koridor boyunca, kameraya dönük; pervane döner) */
-const JetFan: React.FC<{frame: number; seed: number}> = ({frame, seed}) => {
+const JetFan: React.FC<{frame: number; seed: number; T: TimeLook}> = ({frame, seed, T}) => {
   const f = P(FAN.X, FAN.Y, FAN.Z0);
   const b = P(FAN.X, FAN.Y, FAN.Z1);
   const rf = (FAN.R * F) / FAN.Z0;
@@ -955,7 +1043,7 @@ const JetFan: React.FC<{frame: number; seed: number}> = ({frame, seed}) => {
       <path d={`M${r1(f.x - nx * rf * 0.55)} ${r1(f.y - ny * rf * 0.55)}L${r1(b.x - nx * rb * 0.55)} ${r1(b.y - ny * rb * 0.55)}`} stroke={tint(metal, 0.3)} strokeWidth={rb * 0.12} opacity={0.6} />
       <circle cx={f.x} cy={f.y} r={rf * 1.06} fill={metal} />
       <circle cx={f.x} cy={f.y} r={rf * 1.06} fill="none" stroke={tint(metal, 0.25)} strokeWidth={rf * 0.05} strokeDasharray={`${r1(rf * 1.6)} ${r1(rf * 5)}`} transform={`rotate(-150 ${r1(f.x)} ${r1(f.y)})`} />
-      <circle cx={f.x} cy={f.y} r={rf * 0.92} fill="#1A202A" />
+      <circle cx={f.x} cy={f.y} r={rf * 0.92} fill={shade(C.slab, 0.25)} />
       <g transform={`translate(${r1(f.x)} ${r1(f.y)}) rotate(${r1(rot)})`}>
         {[0, 72, 144, 216, 288].map((a) => (
           <path key={a} d={`M0 0 C ${r1(rf * 0.25)} ${r1(-rf * 0.2)}, ${r1(rf * 0.7)} ${r1(-rf * 0.35)}, ${r1(rf * 0.82)} ${r1(-rf * 0.08)} C ${r1(rf * 0.6)} ${r1(rf * 0.12)}, ${r1(rf * 0.2)} ${r1(rf * 0.1)}, 0 0Z`} fill="#4D5664" transform={`rotate(${a})`} />
@@ -964,10 +1052,13 @@ const JetFan: React.FC<{frame: number; seed: number}> = ({frame, seed}) => {
       </g>
       {/* ızgara */}
       {[-0.6, -0.3, 0, 0.3, 0.6].map((k) => (
-        <rect key={k} x={f.x + k * rf - rf * 0.012} y={f.y - rf * 0.92 * Math.sqrt(1 - k * k)} width={rf * 0.024} height={rf * 1.84 * Math.sqrt(1 - k * k)} fill="#9AA4AE" opacity={0.55} />
+        <rect key={k} x={f.x + k * rf - rf * 0.012} y={f.y - rf * 0.92 * Math.sqrt(1 - k * k)} width={rf * 0.024} height={rf * 1.84 * Math.sqrt(1 - k * k)} fill="#9AA4AE" opacity={0.3} />
       ))}
-      <circle cx={f.x} cy={f.y} r={rf * 0.92} fill="none" stroke="#5F6976" strokeWidth={rf * 0.04} />
+      <circle cx={f.x} cy={f.y} r={rf * 0.92} fill="none" stroke={tint(metal, 0.1)} strokeWidth={rf * 0.03} />
       <path d={`M${r1(f.x - rf * 0.75)} ${r1(f.y + rf * 0.62)}A${r1(rf)} ${r1(rf)} 0 0 0 ${r1(f.x + rf * 0.75)} ${r1(f.y + rf * 0.62)}`} fill="none" stroke="#C9E6F2" strokeWidth={rf * 0.05} opacity={0.35} />
+      {/* orta derinlik: atmosfer sisi */}
+      <path d={body} fill={T.fog} opacity={0.25} />
+      <circle cx={f.x} cy={f.y} r={rf * 1.06} fill={T.fog} opacity={0.25} />
     </g>
   );
 };
@@ -1085,7 +1176,28 @@ const WorkLamp: React.FC<{lamp: number; url: (n: string) => string}> = ({lamp, u
         {/* kablo */}
         <path d="M2 -66 C8 -40 30 -8 70 -2 C120 4 170 0 260 6" fill="none" stroke="#1C2028" strokeWidth={3} />
       </g>
-      <ellipse cx={head.x - 46} cy={head.y - 8} rx={170} ry={150} fill={url('warmGlow')} opacity={0.75 * lamp} style={{mixBlendMode: 'screen'}} />
+      <ellipse cx={head.x - 46} cy={head.y - 8} rx={190} ry={165} fill={url('lampHalo')} opacity={0.85 * lamp} style={{mixBlendMode: 'screen'}} />
+    </g>
+  );
+};
+
+/** Çatlak: malzemenin kendi renginde koyu yarık + hafif ofsetli açık dudak; ortası kalın, uçları ince; isteğe bağlı pas sızıntısı. */
+const CrackPair: React.FC<{x0: number; y0: number; x1: number; y1: number; sd: number; amp?: number; step?: number; w: number; base: string; hl?: number; rust?: number; rustUrl?: string}> = ({x0, y0, x1, y1, sd, amp = 1, step = 3, w, base, hl = 0.6, rust = 0, rustUrl}) => {
+  const pts = crackPts(x0, y0, x1, y1, sd, amp, step);
+  const n = pts.length;
+  const mid = pts.slice(Math.floor(n * 0.22), Math.ceil(n * 0.78) + 1);
+  const dark = shade(base, 0.45);
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {rust > 0 && rustUrl
+        ? [0.3, 0.62].map((t, i) => {
+            const p = pts[Math.min(n - 1, Math.round(t * (n - 1)))];
+            return <path key={i} d={taperStreak(p.x, p.y, w * 3.2, w * (10 + 8 * i), sd + i)} fill={rustUrl} stroke="none" opacity={0.55 * rust} />;
+          })
+        : null}
+      <path d={polyD(pts)} stroke={tint(base, 0.3)} strokeWidth={w * 0.45} opacity={0.5} transform={`translate(${hl} ${r3(hl * 0.35)})`} />
+      <path d={polyD(pts)} stroke={dark} strokeWidth={w * 0.5} opacity={0.75} />
+      {mid.length > 1 ? <path d={polyD(mid)} stroke={dark} strokeWidth={w} opacity={0.75} /> : null}
     </g>
   );
 };
@@ -1108,6 +1220,7 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
   const sCrack = ramp(d, 0.2, 0.55);
   const sSpall = ramp(d, 0.5, 0.82);
   const sLoss = ramp(d, 0.75, 1);
+  const sBeam = ramp(d, 0.15, 0.6);
   const c = C.col;
   const side = qp([HERO.X1, BEAM_BOT, HERO.Z0], [HERO.X1, BEAM_BOT, HERO.Z1], [HERO.X1, 0, HERO.Z1], [HERO.X1, 0, HERO.Z0]);
   const sh = [P(HERO.X0, 0, HERO.Z0), P(HERO.X1, 0, HERO.Z1), P(HERO.X1 - 2.6, 0, HERO.Z1 + 0.55), P(HERO.X0 - 2.4, 0, HERO.Z0 + 0.4)];
@@ -1159,6 +1272,12 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
         </defs>
         <g clipPath={url('face')}>
           <rect x={0} y={0} width={W} height={H} fill={url('heroFace')} />
+          {/* geniş ölçekli beton benekleri (düz kart gibi okunmasın) */}
+          <g opacity={0.15} filter={url('stainBlur')}>
+            {Array.from({length: 8}, (_, i) => (
+              <path key={i} d={blob(6 + hash(i, 61) * 48, 10 + hash(i, 62) * 150, 6 + hash(i, 63) * 9, 9 + hash(i, 64) * 16, i + 40, 10, 0.35)} fill={i % 2 ? tint(c, 0.06) : shade(c, 0.08)} />
+            ))}
+          </g>
           {/* kalıp derzleri + hava boşlukları */}
           {[55, 110].map((y) => (
             <rect key={y} x={0} y={y} width={W} height={0.5} fill={shade(c, 0.25)} opacity={0.45} />
@@ -1182,7 +1301,8 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
           {Array.from({length: 6}, (_, i) => (
             <rect key={i} x={4 + i * 9.5} y={175 + hash(i, 9) * 26} width={2 + hash(i, 4) * 3} height={1} fill={shade(c, 0.05)} opacity={0.6} />
           ))}
-          {/* 3 ton: AO + lamba tarafı sıcak kenar */}
+          {/* 3 ton: AO + düşey ışık düşümü + lamba tarafı sıcak kenar */}
+          <rect x={0} y={0} width={W} height={172} fill={url('heroFall')} />
           <rect x={0} y={0} width={W} height={H} fill={url('heroAO')} />
           <rect x={0} y={0} width={W} height={H} fill={url('warmEdge')} opacity={0.55 * lamp} />
 
@@ -1191,22 +1311,31 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
             <path d={blob(cx, cy, 15 + 6 * sStain, 30 + 10 * sStain, 8.1, 14, 0.25)} fill={C.rust} opacity={0.16} />
             <path d={blob(barX, 52, 2.4, 22, 1.7, 10, 0.3)} fill={C.rust} opacity={0.22} />
             <path d={blob(30, 82, 2.2, 32, 1.1, 10, 0.35)} fill={C.rust} opacity={0.16} />
-            {streaks.map(([x, y, w, L], i) => (
-              <g key={i}>
-                <path d={streak(x, y, w * 1.8, L * (0.4 + 0.6 * sStain), i * 1.3)} fill={url('rustStreak')} opacity={0.35} />
-                <path d={streak(x, y, w * 0.8, L * (0.35 + 0.65 * sStain) * 0.85, i * 1.3 + 0.4)} fill={url('rustStreak')} opacity={0.6} />
-                <ellipse cx={x} cy={y} rx={w * 0.6} ry={w * 0.35} fill={C.rustDark} opacity={0.45} />
-              </g>
-            ))}
+            {streaks.map(([x, y, w, L], i) => {
+              const LL = L * (0.4 + 0.6 * sStain);
+              const tipX = x + Math.sin(0.85 * 5.5 + i * 7) * w * 1.6 * 0.22 * 0.85 + (hash(i, 3) - 0.5) * w * 1.6 * 0.3 * 0.85;
+              return (
+                <g key={i}>
+                  <path d={taperStreak(x, y, w * 1.6, LL, i)} fill={url('rustRun')} opacity={0.75} />
+                  <path d={taperStreak(x, y, w * 0.6, LL * 0.7, i + 0.5)} fill={url('rustRun')} opacity={0.55} />
+                  <ellipse cx={x} cy={y + 0.4} rx={w * 0.55} ry={w * 0.3} fill={C.rustDark} opacity={0.4} />
+                  {i % 3 === 0 ? <ellipse cx={tipX} cy={y + LL * 0.82} rx={w * 0.22} ry={w * 0.32} fill={C.rustDark} opacity={0.3} /> : null}
+                </g>
+              );
+            })}
           </g>
+          {/* kirişteki hasardan köşe donatısı hattına inen pas izi (süreklilik) */}
+          <path d={taperStreak(55.5, 0, 3.2, 26 * sBeam, 9)} fill={url('rustRun')} opacity={0.7 * sBeam} filter={url('stainBlur')} />
           {/* ── çatlaklar: donatıya paralel (düşey) + etriye boyunca (yatay) ── */}
-          <g opacity={sCrack} fill="none" strokeLinecap="round" strokeLinejoin="round" stroke="#3A3534">
-            <path d={crack(54, 24, 54.5, 24 + 40 * (0.3 + 0.7 * sCrack), 1, 0.45, 2.2)} strokeWidth={0.28 + 0.27 * sCrack} />
-            <path d={crack(54, oy + 38 * ss, 53.5, oy + 38 * ss + 34 * sCrack, 2, 0.4, 2.2)} strokeWidth={0.25 + 0.25 * sCrack} />
-            <path d={crack(30, 56, 30.5, 56 + 76 * sCrack, 3, 0.4, 2.2)} strokeWidth={0.25 + 0.25 * sCrack} />
-            <path d={crack(44, 45.5, 44 + 14 * sCrack, 45, 4, 0.35, 2.2)} strokeWidth={0.25 + 0.15 * sCrack} />
-            <path d={crack(54, 24, 54.5, 24 + 40 * (0.3 + 0.7 * sCrack), 1, 0.45, 2.2)} stroke={tint(c, 0.35)} strokeWidth={0.25} transform="translate(0.55 0.2)" opacity={0.5} />
-          </g>
+          {sCrack > 0 ? (
+            <g opacity={Math.min(1, sCrack * 1.6)}>
+              <CrackPair x0={54} y0={24} x1={54.5} y1={24 + 40 * (0.3 + 0.7 * sCrack)} sd={1} amp={0.45} step={2.2} w={0.42 + 0.3 * sCrack} base={c} rust={sCrack} rustUrl={url('rustRun')} />
+              <CrackPair x0={54} y0={oy + 38 * ss} x1={53.5} y1={oy + 38 * ss + 34 * sCrack} sd={2} amp={0.4} step={2.2} w={0.4 + 0.28 * sCrack} base={c} rust={sCrack} rustUrl={url('rustRun')} />
+              <CrackPair x0={30} y0={56} x1={30.5} y1={56 + 76 * sCrack} sd={3} amp={0.4} step={2.2} w={0.38 + 0.26 * sCrack} base={c} rust={sCrack * 0.8} rustUrl={url('rustRun')} />
+              {/* etriye hizasında kısa yatay çatlak — düşey çatlaklara değmez */}
+              <CrackPair x0={51.2} y0={45.6} x1={51.2 - 16 * sCrack} y1={45.2} sd={4} amp={0.3} step={2.2} w={0.32 + 0.18 * sCrack} base={c} />
+            </g>
+          ) : null}
           {/* ── kabuk atma: paspayı dökülmüş, boyuna donatı + etriyeler açıkta ── */}
           {sSpall > 0 ? (
             <g opacity={spallOp}>
@@ -1215,20 +1344,22 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
               <path d={rimD} fill={C.rust} opacity={0.14} />
               <path d={innerD} fill="#575D66" />
               <g clipPath={url('crater')}>
-                {/* agrega */}
-                {Array.from({length: 22}, (_, i) => {
+                {/* agrega: köşeli, kraterle aynı ton ailesinde */}
+                {Array.from({length: 14}, (_, i) => {
                   const a = hash(i, 11) * Math.PI * 2;
                   const rr = Math.sqrt(hash(i, 12));
+                  const agg = '#575D66';
                   return (
                     <path
                       key={i}
-                      d={blob(cx + Math.cos(a) * rr * 11 * ss, cy + Math.sin(a) * rr * 25 * ss, 0.9 + hash(i, 13) * 1.5, 0.7 + hash(i, 14) * 1.1, i, 6, 0.35)}
-                      fill={['#8E908F', '#7A746C', '#4F535A', '#A29D92'][i % 4]}
+                      d={jagged(cx + Math.cos(a) * rr * 11 * ss, cy + Math.sin(a) * rr * 25 * ss, 1.0 + hash(i, 13) * 1.3, 0.8 + hash(i, 14) * 0.9, i + 5, 6, 0.28)}
+                      fill={[tint(agg, 0.12), shade(agg, 0.1), tint(agg, 0.06), mixHex(agg, '#7A6A58', 0.25)][i % 4]}
                     />
                   );
                 })}
-                {/* üst iç kenar gölgesi (ışık yukarıdan) */}
-                <path d={jagged(ox + 2, oy - 30 * ss, 14 * ss, 8 * ss, 7.7, 16, 0.2)} fill="#30343B" opacity={0.7} />
+                {/* krater duvarı: üst ve sol iç kenar koyu (ışık yukarı-sağdan) */}
+                <path d={jagged(ox + 2, oy - 30 * ss, 14 * ss, 8 * ss, 7.7, 16, 0.2)} fill="#2C3037" opacity={0.75} />
+                <path d={toD(0.84, 1)} fill="none" stroke="#262A31" strokeWidth={2.2} opacity={0.45} transform="translate(0.9 0.9)" />
                 <rect x={ox - 14 * ss} y={by0} width={4} height={by1 - by0} fill="#30343B" opacity={0.4} />
                 {/* donatı çevresi pas halesi */}
                 <rect x={barX - 4.5} y={by0} width={9} height={by1 - by0} rx={4} fill={C.rust} opacity={0.5} />
@@ -1277,6 +1408,7 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
               </g>
               {/* alt kırık dudak ışık alır, üst kenar gölgeli */}
               <path d={jagged(ox + 5, oy + 33.5 * ss, 6 * ss, 0.9, 9.3, 14, 0.3)} fill={tint(c, 0.3)} opacity={0.6} />
+              <path d={jagged(ox + 1, oy + 30 * ss, 3 * ss, 0.7, 4.4, 8, 0.3)} fill={tint(c, 0.4)} opacity={0.55} />
               <path d={jagged(ox + 3, oy - 35.5 * ss, 9 * ss, 1.1, 3.9, 14, 0.3)} fill="#3A3F47" opacity={0.6} />
             </g>
           ) : null}
@@ -1321,40 +1453,89 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
 
 const HeroBeamDamage: React.FC<{d: number; url: (n: string) => string}> = ({d, url}) => {
   const sStain = ramp(d, 0.1, 0.55);
+  const sCrack = ramp(d, 0.25, 0.6);
   const sSpall = ramp(d, 0.6, 0.9);
   const sLoss = ramp(d, 0.8, 1);
   const c = C.beam;
-  const g0 = 1 - sSpall;
+  const cx = BEAM_DMG.x;
+  const barY = 50.6; // alt donatı ekseni (paspayı ~4 cm)
+  const Lh = 16 + 16 * sSpall; // mercek yarı boyu (d>0.8'de ~1.5x)
+  const top = 55 - (6.5 + 3 * sSpall);
+  // mercek biçimli kabuk atma: alt kenar boyunca uzanır, kenarı ısırır
+  const lens = (k: number, dy: number) => {
+    const n = 14;
+    const up: string[] = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const x = cx - Lh * k + 2 * Lh * k * t;
+      const y = 55 - (55 - top) * k * Math.pow(Math.sin(Math.PI * t), 0.6) + (i % 2 ? 0.5 : -0.3) * (hash(i, 51) - 0.3) + dy;
+      up.push(`${r1(x)} ${r1(y)}`);
+    }
+    const lo: string[] = [];
+    for (let i = n - 1; i >= 1; i--) {
+      const t = i / n;
+      const x = cx - Lh * k + 2 * Lh * k * t;
+      lo.push(`${r1(x)} ${r1(55.4 + 1.6 * k * Math.sin(Math.PI * t) + 0.4 * hash(i, 52))}`);
+    }
+    return 'M' + up.join('L') + 'L' + lo.join('L') + 'Z';
+  };
+  const stirX = [-12, 8, 28].filter((x) => Math.abs(x - cx) < Lh * 0.8);
+  const crackL = 40 * sCrack;
   return (
     <g transform={planeT(beamO.X, beamO.Y, beamO.Z)}>
+      <defs>
+        <clipPath id={url('bcr').slice(5, -1)}>
+          <path d={lens(0.84, 0.8)} />
+        </clipPath>
+      </defs>
       {/* birleşimden nem + beyaz çiçeklenme (kireç) */}
-      {[2, 6].map((x, i) => (
-        <path key={i} d={streak(x, 30 + i * 5, 1.2, 8 + i * 4, i)} fill="#DDE5E8" opacity={0.12 * sStain} filter={url('stainBlur')} />
+      {[-4, 18].map((x, i) => (
+        <path key={i} d={taperStreak(x, 30 + i * 5, 1.4, 9 + i * 4, i + 3)} fill="#DDE5E8" opacity={0.12 * sStain} filter={url('stainBlur')} />
       ))}
-      {/* alt donatı hattı boyunca pas + çatlak */}
+      {/* alt donatı hattı boyunca pas bandı + kısa akıntılar */}
       <g opacity={sStain}>
-        <path d={blob(25, 47.5, 27 * (0.5 + 0.5 * sStain), 5.5, 3.3, 14, 0.3)} fill={C.rust} opacity={0.42} filter={url('stainBlur')} />
-        {[2, 7, 12, 38, 43, 48].map((x, i) => (
-          <path key={i} d={streak(x, 46.5, 2.4, 7 + hash(i, 5) * 2, i)} fill={url('rustStreak')} opacity={0.75} />
+        <path d={blob(cx, barY, 30 + 14 * sStain, 3.6, 3.3, 16, 0.25)} fill={C.rust} opacity={0.38} filter={url('stainBlur')} />
+        {[-22, -14, -3, 15, 24, 33].map((x, i) => (
+          <path key={i} d={taperStreak(cx + x, barY + 0.5, 2.2, 4.2 + hash(i, 5) * 1.5, i)} fill={url('rustRun')} opacity={0.7} />
         ))}
-        <path d={crack(3, 49, 3 + 44 * ramp(d, 0.25, 0.6), 49.3, 7, 0.35, 2)} stroke="#2F2A28" strokeWidth={0.45} fill="none" />
-        <path d={crack(28, 22, 28.4, 22 + 20 * ramp(d, 0.35, 0.7), 8, 0.3, 2)} stroke="#2F2A28" strokeWidth={0.35} fill="none" opacity={0.7} />
       </g>
-      {/* alt köşede kabuk atma: yatay alt donatı + düşey etriyeler açıkta */}
+      {/* donatıya paralel çatlaklar (kabuk atmanın iki ucundan ±40 cm) */}
+      {sCrack > 0 ? (
+        <g>
+          <CrackPair x0={cx - Lh * 0.6} y0={barY - 0.3} x1={cx - Lh * 0.6 - crackL} y1={barY + 0.2} sd={7} amp={0.35} step={2.2} w={0.5} base={c} rust={sCrack * 0.6} rustUrl={url('rustRun')} />
+          <CrackPair x0={cx + Lh * 0.6} y0={barY - 0.3} x1={cx + Lh * 0.6 + crackL} y1={barY - 0.1} sd={8} amp={0.35} step={2.2} w={0.5} base={c} rust={sCrack * 0.6} rustUrl={url('rustRun')} />
+        </g>
+      ) : null}
       {sSpall > 0 ? (
-        <g opacity={ramp(d, 0.6, 0.66)} transform="translate(25 55) scale(1.3 1.25) translate(-25 -55)">
-          <path d={`M${r1(9 + 6 * g0)} 55 L${r1(10 + 6 * g0)} 49 L13 45.5 L17 44.6 L21 43.2 L26 44 L31 43.4 L35 45.2 L${r1(39 - 5 * g0)} 47.5 L${r1(41 - 6 * g0)} 55Z`} fill="#7F8893" />
-          <path d={`M${r1(11.5 + 6 * g0)} 55 L${r1(12.5 + 5 * g0)} 49.5 L16 47 L21 45.6 L26 46.3 L31 45.6 L35 47.6 L${r1(38 - 5 * g0)} 55Z`} fill="#5D636C" />
-          <path d={`M${r1(12.5 + 5 * g0)} 49.5 L16 47 L21 45.6 L26 46.3 L31 45.6 L35 47.6 L35 49 L26 48 L16 48.8Z`} fill="#30343B" opacity={0.55} />
-          {[18, 30].map((x) => (
-            <rect key={x} x={x - 0.6} y={45.8} width={1.2} height={9.2} fill="#7E3F1D" />
-          ))}
-          <rect x={14} y={50.6 - 1.25 * (1 - 0.35 * sLoss)} width={22} height={2.5 * (1 - 0.35 * sLoss)} rx={1.1} fill="#6E3518" />
-          <rect x={14} y={50.2} width={22} height={0.7} fill="#C27A3A" opacity={0.75} />
-          {Array.from({length: 7}, (_, i) => (
-            <path key={i} d={`M${15 + i * 3} 52 l1 -2.2`} stroke="#4A220E" strokeWidth={0.35} />
-          ))}
-          <path d={`M${r1(9 + 6 * g0)} 55 L${r1(10 + 6 * g0)} 49 L13 45.5 L17 44.6 L21 43.2 L26 44 L31 43.4 L35 45.2 L${r1(39 - 5 * g0)} 47.5`} fill="none" stroke={tint(c, 0.3)} strokeWidth={0.4} opacity={0.7} />
+        <g opacity={ramp(d, 0.6, 0.66)}>
+          <path d={lens(1, 0)} fill="#7A838E" />
+          <path d={lens(1, 0)} fill={C.rust} opacity={0.12} />
+          <path d={lens(0.84, 0.8)} fill="#575D66" />
+          <g clipPath={url('bcr')}>
+            {Array.from({length: 9}, (_, i) => (
+              <path key={i} d={jagged(cx - Lh * 0.7 + hash(i, 71) * Lh * 1.4, 49 + hash(i, 72) * 6, 0.9 + hash(i, 73), 0.6 + hash(i, 74) * 0.5, i + 20, 6, 0.28)} fill={[tint('#575D66', 0.1), shade('#575D66', 0.1), tint('#575D66', 0.05)][i % 3]} />
+            ))}
+            {/* üst krater duvarı gölgede */}
+            <path d={lens(0.84, 0.8)} fill="none" stroke="#2A2E35" strokeWidth={2} opacity={0.55} transform="translate(0 1.1)" />
+            {/* pas halesi + etriyeler + alt donatı */}
+            <rect x={cx - Lh} y={barY - 2.4} width={Lh * 2} height={4.8} rx={2} fill={C.rust} opacity={0.45} />
+            {stirX.map((x) => (
+              <g key={x}>
+                <rect x={x - 0.6} y={44} width={1.2} height={12} fill="#7E3F1D" />
+                <rect x={x - 0.2} y={44} width={0.4} height={12} fill="#C47A3C" opacity={0.6} />
+              </g>
+            ))}
+            <rect x={cx - Lh} y={barY - 1.25 * (1 - 0.35 * sLoss)} width={Lh * 2} height={2.5 * (1 - 0.35 * sLoss)} rx={1.1} fill="#6E3518" />
+            <rect x={cx - Lh} y={barY - 0.9} width={Lh * 2} height={0.7} fill="#C27A3A" opacity={0.75} />
+            {Array.from({length: Math.round(Lh / 1.6)}, (_, i) => (
+              <path key={i} d={`M${r1(cx - Lh + 1 + i * 3.2)} ${r1(barY + 1.2)} l1 -2.4`} stroke="#4A220E" strokeWidth={0.35} />
+            ))}
+            {sLoss > 0
+              ? Array.from({length: 6}, (_, i) => <path key={'f' + i} d={blob(cx - Lh * 0.6 + hash(i, 75) * Lh * 1.2, barY + (hash(i, 76) - 0.5) * 2, 0.9, 0.6, i, 6, 0.5)} fill={i % 2 ? '#C9803F' : '#5E2D12'} opacity={0.4 + 0.6 * sLoss} />)
+              : null}
+          </g>
+          {/* üst kırık kenar: ince açık dudak (yüz tarafı) */}
+          <path d={lens(1, 0).split('L').slice(0, 15).join('L')} fill="none" stroke={tint(c, 0.28)} strokeWidth={0.45} opacity={0.7} />
         </g>
       ) : null}
     </g>
@@ -1362,6 +1543,10 @@ const HeroBeamDamage: React.FC<{d: number; url: (n: string) => string}> = ({d, u
 };
 
 // ───────────────────────── ön katman ─────────────────────────
+/** Fener gövdesinin ele göre ileri kayması (px): tutamak avuca, lens parmak ucunun önüne gelir */
+const TORCH_FWD = 18;
+const TORCH_LENS = TORCH_FWD + 6;
+
 const Front: React.FC<{
   id: (n: string) => string;
   url: (n: string) => string;
@@ -1372,34 +1557,84 @@ const Front: React.FC<{
   ins: number;
   props: BasementProps;
   T: TimeLook;
-}> = ({id, url, frame, seed, g, lamp, ins, props}) => {
+  flick: number;
+}> = ({id, url, frame, seed, g, lamp, ins, props, T, flick}) => {
   const lampP = P(LAMP.X, LAMP.Y, LAMP.Z);
-  const from = props.inspectFrom ?? BASEMENT.inspectBeam.from;
+  const hand = props.inspectFrom ?? BASEMENT.inspectBeam.from;
   const to = BASEMENT.inspectBeam.to;
-  // fener konisi: kaynak → hedef elipsin üst/alt teğetleri
-  const ang = Math.atan2(to.y - from.y, to.x - from.x);
-  const nx = -Math.sin(ang);
-  const ny = Math.cos(ang);
+  const ang = Math.atan2(to.y - hand.y, to.x - hand.x);
+  const ux = Math.cos(ang);
+  const uy = Math.sin(ang);
+  const drawTorch = props.inspectTorch !== false;
+  // fener ışığı lensten çıkar (fener çizilmiyorsa doğrudan verilen noktadan)
+  const from = drawTorch ? {x: hand.x + ux * TORCH_LENS, y: hand.y + uy * TORCH_LENS} : hand;
+  const nx = -uy;
+  const ny = ux;
   const R = 95;
   const r0 = 6;
   const cone = `M${r1(from.x + nx * r0)} ${r1(from.y + ny * r0)}L${r1(to.x + nx * R)} ${r1(to.y + ny * R)}L${r1(to.x - nx * R)} ${r1(to.y - ny * R)}L${r1(from.x - nx * r0)} ${r1(from.y - ny * r0)}Z`;
   // lamba hüzmesi kolona doğru
-  const lb = `M${r1(lampP.x - 40)} ${r1(lampP.y - 18)}L${r1(heroBR.x + 10)} ${r1(heroTL.y + 140)}L${r1(heroBR.x + 10)} ${r1(heroBR.y - 40)}L${r1(lampP.x - 40)} ${r1(lampP.y + 22)}Z`;
-  // toz zerreleri
-  const motes = Array.from({length: 44}, (_, i) => {
-    const warm = i % 3 === 0;
-    const bx = warm ? 900 + hash(i, 1) * 1000 : 300 + hash(i, 1) * 1800;
-    const by = warm ? 1180 + hash(i, 2) * 420 : 980 + hash(i, 2) * 820;
-    const x = bx + 22 * seeded(frame, i * 1.7 + seed, 0.5) + 10 * seeded(frame, i * 0.37 + seed + 3, 0.23);
-    const y = by + 16 * seeded(frame, i * 2.3 + seed + 5, 0.4) - ((frame * 0.15 * (0.5 + hash(i, 3))) % 40);
-    const op = (0.18 + 0.3 * (0.5 + 0.5 * seeded(frame, i * 3.1 + seed, 0.9))) * g;
-    const r = 1.4 + hash(i, 4) * 2.4;
-    return <circle key={i} cx={r1(x)} cy={r1(y)} r={r1(r)} fill={warm ? '#FFE2B0' : '#E4F3FF'} opacity={r3(op)} />;
+  const lb0 = {x: lampP.x - 40, y0: lampP.y - 18, y1: lampP.y + 22};
+  const lb1 = {x: heroBR.x + 10, y0: heroTL.y + 140, y1: heroBR.y - 40};
+  const lb = `M${r1(lb0.x)} ${r1(lb0.y0)}L${r1(lb1.x)} ${r1(lb1.y0)}L${r1(lb1.x)} ${r1(lb1.y1)}L${r1(lb0.x)} ${r1(lb0.y1)}Z`;
+
+  // ── toz zerreleri: yalnız ışık hacimlerinde (fener konisi, lamba hüzmesi, tüplerin altı) ──
+  type Mote = {x: number; y: number; axis: number; warm: boolean; k: number};
+  const motes: Mote[] = [];
+  if (ins > 0) {
+    for (let i = 0; i < 12; i++) {
+      const t = 0.12 + 0.88 * hash(i, 101);
+      const sv = hash(i, 102) * 2 - 1;
+      const hw = (r0 + (R - r0) * t) * 0.85;
+      motes.push({x: from.x + (to.x - from.x) * t + nx * hw * sv, y: from.y + (to.y - from.y) * t + ny * hw * sv, axis: (1 - Math.abs(sv)) * ins, warm: true, k: 1});
+    }
+  }
+  if (lamp > 0.02) {
+    for (let i = 0; i < 14; i++) {
+      const t = hash(i, 111);
+      const sv = hash(i, 112) * 2 - 1;
+      const yc0 = lb0.y0 + (lb1.y0 - lb0.y0) * t;
+      const yc1 = lb0.y1 + (lb1.y1 - lb0.y1) * t;
+      motes.push({x: lb0.x + (lb1.x - lb0.x) * t, y: (yc0 + yc1) / 2 + ((yc1 - yc0) / 2) * sv, axis: (1 - Math.abs(sv) * 0.8) * lamp * (1 - 0.5 * t), warm: true, k: 1});
+    }
+  }
+  const tubeVols = [...TUBES.filter((t) => t.Z < 9 && t.Z > 6), NEAR_TUBE];
+  tubeVols.forEach((t, j) => {
+    const top = P(t.X, TUBE_Y, t.Z);
+    const bot = P(t.X, 0, t.Z);
+    const half = (0.62 * F) / t.Z;
+    const n = t.Z < 4 ? 10 : 6;
+    const on = 'flick' in t && t.flick ? flick : 1;
+    for (let i = 0; i < n; i++) {
+      const v = 0.06 + 0.8 * hash(i, 121 + j);
+      const u = hash(i, 122 + j) * 2 - 1;
+      const hw = half * (1 + 0.5 * v);
+      motes.push({x: top.x + u * hw, y: top.y + (bot.y - top.y) * v, axis: (1 - u * u) * (1 - 0.6 * v) * on, warm: false, k: t.Z < 4 ? 1 : 0.6});
+    }
   });
+  const moteEls = motes.map((m, i) => {
+    const x = m.x + 22 * m.k * seeded(frame, i * 1.7 + seed, 0.5) + 10 * m.k * seeded(frame, i * 0.37 + seed + 3, 0.23);
+    const y = m.y + 16 * m.k * seeded(frame, i * 2.3 + seed + 5, 0.4) - ((frame * 0.15 * (0.5 + hash(i, 3))) % 40) * m.k;
+    const r = (0.8 + hash(i, 4) * 1.8) * (0.6 + 0.4 * m.k) * 1.4;
+    const op = (0.08 + 0.22 * m.axis) * (0.65 + 0.35 * seeded(frame, i * 3.1 + seed, 0.9)) * g;
+    return <circle key={i} cx={r1(x)} cy={r1(y)} r={r1(r)} fill={m.warm ? '#FFE2B0' : '#E4F3FF'} opacity={r3(Math.max(0, op))} filter={r > 2.6 ? url('mblur') : undefined} />;
+  });
+  // kameraya çok yakın, odak dışı iri zerreler (ön plan)
+  const nearMotes = [0, 1, 2, 3].map((i) => {
+    const x = 520 + hash(i, 131) * 1150 + 30 * seeded(frame, i * 2.1 + seed, 0.3);
+    const y = 1260 + hash(i, 132) * 600 + 20 * seeded(frame, i * 1.3 + seed + 2, 0.25);
+    return <circle key={'n' + i} cx={r1(x)} cy={r1(y)} r={8 + hash(i, 133) * 6} fill={i % 2 ? '#FFE6BE' : '#E4F3FF'} opacity={0.07 * g} filter={url('cblur')} />;
+  });
+
   // yakın plan bulanık objeler
   const nfX0 = 0.95;
   const nfZ = 2.0;
   const nf = [P(nfX0, 2.6, nfZ), P(nfX0 + 0.6, 0, nfZ)];
+  const nfW = nf[1].x - nf[0].x;
+  const nfBand = (0.43 * F) / nfZ;
+  const pa = P(FG_PIPE.X0, 0, FG_PIPE.Z);
+  const pb = P(FG_PIPE.X1, 0, FG_PIPE.Z);
+  const pw = pb.x - pa.x;
   const fixtureZ = 1.65;
   const fa = P(-1.7, 2.2, fixtureZ);
   const fb = P(-0.5, 2.2, fixtureZ);
@@ -1412,45 +1647,79 @@ const Front: React.FC<{
         <filter id={id('cblur')} x="-0.2" y="-0.2" width="1.4" height="1.4">
           <feGaussianBlur stdDeviation={8} />
         </filter>
+        <filter id={id('mblur')} x="-1" y="-1" width="3" height="3">
+          <feGaussianBlur stdDeviation={1.2} />
+        </filter>
         <linearGradient id={id('coneG')} gradientUnits="userSpaceOnUse" x1={from.x} y1={from.y} x2={to.x} y2={to.y}>
           <stop offset="0" stopColor="#FFF6E2" stopOpacity={0.7} />
           <stop offset="1" stopColor="#FFE9BE" stopOpacity={0.2} />
         </linearGradient>
         <linearGradient id={id('lampBeam')} gradientUnits="userSpaceOnUse" x1={lampP.x} y1={0} x2={heroBR.x} y2={0}>
-          <stop offset="0" stopColor={C.warm} stopOpacity={0.22} />
-          <stop offset="1" stopColor={C.warm} stopOpacity={0.02} />
+          <stop offset="0" stopColor={C.warm} stopOpacity={0.4} />
+          <stop offset="0.6" stopColor={C.warm} stopOpacity={0.12} />
+          <stop offset="1" stopColor={C.warm} stopOpacity={0.05} />
         </linearGradient>
         <radialGradient id={id('nearGlow')}>
           <stop offset="0" stopColor={C.cool} stopOpacity={0.5} />
           <stop offset="1" stopColor={C.cool} stopOpacity={0} />
         </radialGradient>
+        <radialGradient id={id('lampHalo')}>
+          <stop offset="0" stopColor={C.warmHot} stopOpacity={0.95} />
+          <stop offset="0.2" stopColor={C.warm} stopOpacity={0.5} />
+          <stop offset="1" stopColor={C.warm} stopOpacity={0} />
+        </radialGradient>
       </defs>
       <path d={lb} fill={url('lampBeam')} opacity={lamp} filter={url('cblur')} style={{mixBlendMode: 'screen'}} />
       {ins > 0 ? <path d={cone} fill={url('coneG')} opacity={ins} filter={url('cblur')} style={{mixBlendMode: 'screen'}} /> : null}
-      {ins > 0 && props.inspectTorch !== false ? (
-        <g transform={`translate(${r1(from.x)} ${r1(from.y)}) rotate(${r1((ang * 180) / Math.PI)})`}>
-          <rect x={-46} y={-5.5} width={40} height={11} rx={4} fill="#2B313B" />
-          <rect x={-46} y={-5.5} width={40} height={3.5} rx={2} fill="#59626F" />
+      {ins > 0 && drawTorch ? (
+        <g transform={`translate(${r1(hand.x)} ${r1(hand.y)}) rotate(${r1((ang * 180) / Math.PI)}) translate(${TORCH_FWD} 0)`}>
+          <rect x={-40} y={-5.5} width={34} height={11} rx={4} fill="#2B313B" />
+          <rect x={-40} y={-5.5} width={34} height={3.5} rx={2} fill="#59626F" />
           <path d="M-8 -6 L4 -9 L4 9 L-8 6Z" fill="#3A424E" />
           <rect x={3} y={-9} width={3} height={18} rx={1.2} fill="#FFF6E0" />
-          <rect x={-30} y={-6} width={5} height={12} fill="#F2A93B" />
+          <rect x={-26} y={-6} width={5} height={12} fill="#F2A93B" />
+          {/* başparmak tutamağın üstünde */}
+          <ellipse cx={-14} cy={-5.2} rx={6} ry={3.2} fill="#C98D66" />
+          <ellipse cx={-12.5} cy={-6.2} rx={3.2} ry={1.4} fill="#DDA27C" opacity={0.8} />
         </g>
       ) : null}
-      {ins > 0 ? <circle cx={from.x + Math.cos(ang) * 6} cy={from.y + Math.sin(ang) * 6} r={9 + 6 * ins} fill="#FFF8EA" opacity={0.55 * ins} filter={url('cblur')} style={{mixBlendMode: 'screen'}} /> : null}
-      <g style={{mixBlendMode: 'screen'}}>{motes}</g>
-      {/* yakın kolon (sağ kenar, bulanık) */}
+      {ins > 0 ? <circle cx={from.x} cy={from.y} r={9 + 6 * ins} fill="#FFF8EA" opacity={0.55 * ins} filter={url('cblur')} style={{mixBlendMode: 'screen'}} /> : null}
+      {/* çalışma lambası: tripod + kafa + kablo (ön katman: arkadaki karakterlerin önünden geçer) */}
+      <WorkLamp lamp={lamp} url={url} />
+      <g style={{mixBlendMode: 'screen'}}>
+        {moteEls}
+        {nearMotes}
+      </g>
+      {/* yakın kolon (sağ kenar, bulanık): kolon dili + tampon boyası */}
       <g filter={url('fblur')}>
-        <rect x={nf[0].x} y={nf[0].y} width={nf[1].x - nf[0].x} height={nf[1].y - nf[0].y} fill="#1A2130" />
-        <rect x={nf[0].x} y={nf[0].y} width={(nf[1].x - nf[0].x) * 0.12} height={nf[1].y - nf[0].y} fill="#4B5568" />
-        <rect x={nf[0].x} y={nf[1].y - 420} width={nf[1].x - nf[0].x} height={420} fill="#2A2A22" />
+        <rect x={nf[0].x} y={nf[0].y} width={nfW} height={nf[1].y - nf[0].y} fill="#1A2130" />
+        <rect x={nf[0].x} y={nf[0].y} width={nfW * 0.1} height={nf[1].y - nf[0].y} fill={mixHex('#1A2130', C.cool, 0.28)} />
+        <rect x={nf[1].x - nfW * 0.05} y={nf[0].y} width={nfW * 0.05} height={nf[1].y - nf[0].y} fill={mixHex('#1A2130', C.warm, 0.22)} opacity={0.6 + 0.4 * lamp} />
+        <rect x={nf[0].x} y={nf[1].y - nfBand} width={nfW} height={nfBand} fill="#14171D" />
+        <svg x={nf[0].x} y={nf[1].y - nfBand} width={nfW} height={nfBand} viewBox={`0 0 ${r1(nfW)} ${r1(nfBand)}`} overflow="hidden">
+          {[0, 1, 2, 3].map((i) => {
+            const st = nfW * 0.3;
+            const x0 = -nfBand + i * st * 1.9;
+            return <path key={i} d={`M${r1(x0)} ${r1(nfBand)}L${r1(x0 + nfBand)} 0L${r1(x0 + nfBand + st)} 0L${r1(x0 + st)} ${r1(nfBand)}Z`} fill={shade(C.yellow, 0.55)} />;
+          })}
+        </svg>
+      </g>
+      {/* yakın düşey pis su borusu (sol kenar, bulanık) — ön plan derinlik düzlemi */}
+      <g filter={url('fblur')}>
+        <rect x={pa.x} y={-200} width={pw} height={2900} fill="#1A2130" />
+        <rect x={pa.x + pw * 0.58} y={-200} width={pw * 0.12} height={2900} fill={mixHex('#1A2130', C.cool, 0.32)} />
+        <rect x={pb.x - pw * 0.07} y={-200} width={pw * 0.07} height={2900} fill={mixHex('#1A2130', C.warm, 0.3)} opacity={0.5 + 0.5 * lamp} />
+        {[640, 1720].map((y) => (
+          <rect key={y} x={pa.x - pw * 0.08} y={y} width={pw * 1.16} height={pw * 0.5} rx={pw * 0.1} fill="#232B3B" />
+        ))}
       </g>
       {/* yakın floresan armatür (üstte, bulanık) */}
       <g filter={url('fblur')}>
         <rect x={fa.x - 10} y={fa.y - 40} width={fb.x - fa.x + 20} height={40} rx={12} fill="#7C8794" />
-        <rect x={fa.x} y={fa.y - 6} width={fb.x - fa.x} height={34} rx={14} fill="#EAF7FF" opacity={g} />
+        <rect x={fa.x} y={fa.y - 6} width={fb.x - fa.x} height={34} rx={14} fill="#EAF7FF" opacity={g * T.tubeK} />
         <rect x={(fa.x + fb.x) / 2 - 3} y={-200} width={6} height={fa.y - 40 + 200} fill="#4A5360" />
       </g>
-      <ellipse cx={(fa.x + fb.x) / 2} cy={fa.y + 10} rx={800} ry={260} fill={url('nearGlow')} opacity={0.5 * g} style={{mixBlendMode: 'screen'}} />
+      <ellipse cx={(fa.x + fb.x) / 2} cy={fa.y + 10} rx={800} ry={260} fill={url('nearGlow')} opacity={0.5 * g * T.tubeK} style={{mixBlendMode: 'screen'}} />
     </g>
   );
 };

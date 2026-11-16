@@ -19,7 +19,7 @@ const FONT = 'Inter, "Inter Display", system-ui, sans-serif';
 export const SHEET_W = 3600;
 export const SHEET_H = 3080;
 
-type Cast = 'none' | 'duo' | 'all';
+type Cast = 'none' | 'duo' | 'all' | 'trunk' | 'onSol';
 type ViewProps = {
   time?: TimeOfDay;
   xray?: number;
@@ -29,38 +29,87 @@ type ViewProps = {
   vb?: {x: number; y: number; w: number; h: number};
   overlay?: React.ReactNode;
   heroPose?: boolean;
+  /** 9:16 kadrajı: Hasan hasanDikey spot'unda */
+  vertical?: boolean;
 };
 
+/** Sayfada kullanıcıya görünen kadraj adları (Türkçe) */
+const FRAME_NAMES: Record<string, string> = {
+  genis: 'geniş',
+  ikili: 'ikili',
+  orta: 'orta',
+  kisaKolon: 'kısa kolon',
+  stariBalkon: 'Stari balkon',
+  zeminKat: 'zemin kat',
+  elifYakin: 'Elif yakın',
+  bina: 'bina',
+  onSol: 'ön sol',
+  onSag: 'ön sağ',
+};
+const frameName = (k: string) => FRAME_NAMES[k] ?? k;
+
 /** Seti (ve isteğe bağlı karakterleri) set koordinatında çizer: back → karakterler → front */
-const Stage: React.FC<ViewProps> = ({time = 'day', xray = 0, highlight, backOnly, cast = 'none', overlay, heroPose}) => {
+const Stage: React.FC<ViewProps> = ({time = 'day', xray = 0, highlight, backOnly, cast = 'none', overlay, heroPose, vertical}) => {
   const S = STREET.spots;
   const rim = STREET.rim[time];
+  const hs = vertical ? S.hasanDikey : S.hasan;
+  const sb = STREET.stariBalcony;
+  const showStari = cast === 'all' && sb.visible(xray);
   return (
     <g>
       <Street layer="back" time={time} xray={xray} highlightColumn={highlight} />
       {cast !== 'none' && (
         <StreetCharacterGrade time={time}>
-          {cast === 'all' && <Stari x={S.stariBalkon.x} y={S.stariBalkon.y} scale={S.stariBalkon.scale} pose="stand" expr="happy" flip seed={4} rim={rim} />}
-          {cast === 'all' && <Nermin x={S.nermin.x} y={S.nermin.y} scale={S.nermin.scale} pose="stand" expr="worried" flip seed={9} rim={rim} lookX={-1} />}
-          <Elif
-            x={S.elif.x}
-            y={S.elif.y}
-            scale={S.elif.scale}
-            pose="stand"
-            expr="happy"
-            arms={heroPose ? 'point' : 'explain'}
-            mouth={heroPose ? 'C' : undefined}
-            lookX={0.6}
-            lookY={heroPose ? -0.5 : 0}
-            headTilt={heroPose ? -4 : 0}
-            seed={3}
-            rim={rim}
-          />
-          <Hasan x={S.hasan.x} y={S.hasan.y} scale={S.hasan.scale} pose="stand" expr={heroPose ? 'thinking' : 'neutral'} arms="rest" flip seed={14} rim={rim} lookX={1} lookY={heroPose ? -0.4 : 0} />
+          {showStari && (
+            <g>
+              <defs>
+                <clipPath id="street-stari-clip">
+                  <rect x={sb.clip.x} y={sb.clip.y} width={sb.clip.w} height={sb.clip.h} />
+                </clipPath>
+              </defs>
+              <g clipPath="url(#street-stari-clip)">
+                <Stari x={S.stariBalkon.x} y={S.stariBalkon.y} scale={S.stariBalkon.scale} pose="stand" expr="happy" flip seed={4} rim={rim} />
+              </g>
+            </g>
+          )}
+          {cast === 'all' && <Nermin x={S.binaOnu.x} y={S.binaOnu.y} scale={S.binaOnu.scale} pose="stand" expr="neutral" flip seed={9} rim={rim} lookX={1} />}
+          {(cast === 'duo' || cast === 'all') && (
+            <>
+              <Elif
+                x={S.elif.x}
+                y={S.elif.y}
+                scale={S.elif.scale}
+                pose="stand"
+                expr="happy"
+                arms={heroPose ? 'point' : 'explain'}
+                mouth={heroPose ? 'C' : undefined}
+                lookX={0.7}
+                lookY={heroPose ? 0.1 : 0}
+                headTilt={0}
+                seed={3}
+                rim={rim}
+              />
+              <Hasan x={hs.x} y={hs.y} scale={hs.scale} pose="stand" expr={heroPose ? 'thinking' : 'neutral'} arms="rest" flip seed={14} rim={rim} lookX={1} lookY={heroPose ? 0.1 : 0} />
+            </>
+          )}
+          {cast === 'trunk' && <Elif x={S.agacArkasi.x} y={S.agacArkasi.y} scale={S.agacArkasi.scale} pose="stand" expr="happy" arms="rest" lookX={0.6} seed={3} rim={rim} />}
+          {cast === 'onSol' && <Elif x={S.onSol.x} y={S.onSol.y} scale={S.onSol.scale} pose="stand" expr="happy" arms="explain" mouth="C" lookX={0.4} seed={3} rim={rim} />}
         </StreetCharacterGrade>
       )}
       {!backOnly && <Street layer="front" time={time} xray={xray} />}
       {overlay}
+    </g>
+  );
+};
+
+/** 9:16 güvenli bölge (Reels/TikTok arayüzü): üst 220, alt 380, sağ 140 px (çıktı pikseli) */
+const SafeZone: React.FC<{r: {x: number; y: number; w: number; h: number}}> = ({r}) => {
+  const k = r.w / 1080;
+  return (
+    <g fill="#E5534B" opacity={0.16}>
+      <rect x={r.x} y={r.y} width={r.w} height={220 * k} />
+      <rect x={r.x} y={r.y + r.h - 380 * k} width={r.w} height={380 * k} />
+      <rect x={r.x + r.w - 140 * k} y={r.y + 220 * k} width={140 * k} height={r.h - 600 * k} />
     </g>
   );
 };
@@ -83,7 +132,7 @@ const Label: React.FC<{x: number; y: number; children: React.ReactNode; size?: n
 const FrameOutlines: React.FC = () => {
   const items: {f: CameraFrame; o: 'vertical' | 'horizontal'; name: string}[] = [];
   (Object.entries(STREET.frames.horizontal) as [string, CameraFrame][]).forEach(([name, f]) => {
-    if (['genis', 'orta', 'kisaKolon'].includes(name)) items.push({f, o: 'horizontal', name});
+    if (['genis', 'orta', 'kisaKolon', 'onSol'].includes(name)) items.push({f, o: 'horizontal', name});
   });
   (Object.entries(STREET.frames.vertical) as [string, CameraFrame][]).forEach(([name, f]) => {
     if (['genis', 'ikili', 'kisaKolon'].includes(name)) items.push({f, o: 'vertical', name});
@@ -96,9 +145,9 @@ const FrameOutlines: React.FC = () => {
         return (
           <g key={k}>
             <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="none" stroke={col} strokeWidth={8} strokeDasharray={o === 'vertical' ? '28 14' : undefined} />
-            <rect x={r.x + 6} y={r.y + 6} width={name.length * 34 + 150} height={60} fill={BG} opacity={0.8} />
+            <rect x={r.x + 6} y={r.y + 6} width={frameName(name).length * 26 + 140} height={60} fill={BG} opacity={0.8} />
             <text x={r.x + 16} y={r.y + 50} fontFamily={FONT} fontSize={44} fontWeight={700} fill={col}>
-              {o === 'horizontal' ? '16:9' : '9:16'} {name}
+              {o === 'horizontal' ? '16:9' : '9:16'} {frameName(name)}
             </text>
           </g>
         );
@@ -175,13 +224,13 @@ export const StreetSheet: React.FC = () => {
         </Panel>
 
         {/* 2. satır: katmanlar + karakterler + kadrajlar */}
-        <Panel x={col(0)} y={r2} w={P} h={P} title="Yalnız arka katman" sub="layer=back">
-          <View x={col(0)} y={r2} w={P} h={P} backOnly />
+        <Panel x={col(0)} y={r2} w={P} h={P} title="Yalnız arka katman" sub="layer=back · Elif önde">
+          <View x={col(0)} y={r2} w={P} h={P} backOnly cast="trunk" />
         </Panel>
-        <Panel x={col(1)} y={r2} w={P} h={P} title="Arka + ön katman" sub="ön: yaprak, duba, hüzme, Stari parapeti">
-          <View x={col(1)} y={r2} w={P} h={P} />
+        <Panel x={col(1)} y={r2} w={P} h={P} title="Arka + ön katman" sub="Elif gövdenin arkasında">
+          <View x={col(1)} y={r2} w={P} h={P} cast="trunk" />
         </Panel>
-        <Panel x={col(2)} y={r2} w={P} h={P} title="Karakterler yerlerinde" sub="+ Nermin, Stari balkonda">
+        <Panel x={col(2)} y={r2} w={P} h={P} title="Karakterler yerlerinde" sub="+ Nermin, Stari">
           <View x={col(2)} y={r2} w={P} h={P} cast="all" />
         </Panel>
         <Panel x={col(3)} y={r2} w={P} h={P} title="Kadrajlar ve noktalar" sub="turuncu 16:9 · lila 9:16">
@@ -198,13 +247,14 @@ export const StreetSheet: React.FC = () => {
             ['9:16 geniş', vf.genis, {cast: 'duo' as Cast}],
             ['9:16 ikili', vf.ikili, {cast: 'duo' as Cast}],
             ['9:16 kısa kolon (xray)', vf.kisaKolon, {xray: 1, highlight: 'B2'}],
-            ['9:16 bina (xray)', vf.bina, {xray: 1, highlight: 'Z2', time: 'evening' as TimeOfDay}],
+            ['9:16 ön sol (Elif yakın)', vf.onSol, {cast: 'onSol' as Cast}],
           ] as [string, CameraFrame, Partial<ViewProps>][]
         ).map(([name, f, opt], k) => {
           const x = G + k * (VW + 30);
+          const r = vcrop(f);
           return (
             <g key={name}>
-              <View x={x} y={r3} w={VW} h={VH} vb={vcrop(f)} {...opt} />
+              <View x={x} y={r3} w={VW} h={VH} vb={r} vertical {...opt} overlay={<SafeZone r={r} />} />
               <rect x={x} y={r3 + VH - 46} width={VW} height={46} fill={BG} opacity={0.72} />
               <Label x={x + 14} y={r3 + VH - 14} size={26} weight={700} color={LILAC}>
                 {name}
@@ -215,8 +265,8 @@ export const StreetSheet: React.FC = () => {
         {(
           [
             ['16:9 geniş', hf.genis, {cast: 'duo' as Cast}],
-            ['16:9 orta (ikili)', hf.orta, {cast: 'duo' as Cast, time: 'evening' as TimeOfDay}],
-            ['16:9 kısa kolon', hf.kisaKolon, {}],
+            ['16:9 orta (ikili, akşam)', hf.orta, {cast: 'duo' as Cast, time: 'evening' as TimeOfDay}],
+            ['16:9 bina (kesit, akşam, Z2)', hf.bina, {xray: 1, highlight: 'Z2', time: 'evening' as TimeOfDay}],
             ['16:9 Stari balkonda', hf.stariBalkon, {cast: 'all' as Cast}],
           ] as [string, CameraFrame, Partial<ViewProps>][]
         ).map(([name, f, opt], k) => {
@@ -239,8 +289,9 @@ export const StreetSheet: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ kahraman kareler
-const HERO_H: CameraFrame = {x: 1200, y: 1238, zoom: 0.8};
-const HERO_V: CameraFrame = {x: 1155, y: 1260, zoom: 0.9};
+// Kahraman kareler belgelenmiş kadrajları kullanır (sahne kadrajlarını doğrular)
+const HERO_H: CameraFrame = STREET.frames.horizontal.orta;
+const HERO_V: CameraFrame = STREET.frames.vertical.ikili;
 
 const Vignette: React.FC<{w: number; h: number}> = ({w, h}) => (
   <svg width={w} height={h} style={{position: 'absolute', inset: 0}}>
@@ -271,7 +322,7 @@ export const StreetHero9x16: React.FC<{time?: TimeOfDay}> = ({time = 'day'}) => 
   return (
     <AbsoluteFill style={{backgroundColor: BG}}>
       <svg width={1080} height={1920} viewBox={`${r.x} ${r.y} ${r.w} ${r.h}`}>
-        <Stage time={time} cast="duo" heroPose />
+        <Stage time={time} cast="duo" heroPose vertical />
       </svg>
       <Vignette w={1080} h={1920} />
     </AbsoluteFill>

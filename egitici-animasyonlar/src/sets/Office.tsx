@@ -28,25 +28,47 @@ const pt = (p: [number, number]) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
 /** Zeminde y satırındaki k çarpanı */
 const kAt = (y: number) => (y - VP.y) / (WALL_Y - VP.y);
 
-const BOARD = {x: 790, y: 610, w: 820, h: 500};
+const BOARD = {x: 790, y: 650, w: 820, h: 500};
 const BEZEL = 22;
 const WIN = {x: 1940, y: 520, w: 360, h: 680}; // duvardaki pencere boşluğu
 const WIN_K = 0.96; // camın duvar içindeki derinliği
-const SHELF_A = {x1: 290, x2: 730, y: 640};
-const SHELF_B = {x1: 210, x2: 740, y: 880};
+const SHELF_A = {x1: 290, x2: 730, y: 660};
+const SHELF_B = {x1: 210, x2: 760, y: 880};
 const SHELF_K = 1.1;
-const DESK = {x1: 1760, x2: 2330, top: 1305, kb: 1.02, kf: 1.2};
+/** Çalışma masası duvardan biraz açıkta (kb>1): arkasında bir kişi durabilir (deskInFront + elifAtDesk). top = duvar düzleminde tabla (≈0.75 m). */
+const DESK = {x1: 1740, x2: 2400, top: 1262, kb: 1.06, kf: 1.24};
+const CORNER_X = 96; // sol yan duvarın arka duvarla birleştiği köşe (16:9 geniş kadrajın hemen dışında)
+const PENDANT_Y = 258; // lineer armatürün üst kenarı
 
 const SHELF_B_FRONT_Y = P(0, SHELF_B.y, SHELF_K)[1];
+const LAPTOP_AT = P(2020, DESK.top, 1.17);
+const LAMP_AT = P(2160, DESK.top, 1.11);
+const LAMP_S = 1.04;
+const ROLLS_AT = P(1770, DESK.top, 1.2);
+const MUG_AT = P(1905, DESK.top, 1.21);
 
 /** Pafta tahtası (duvar ekranı / akıllı tahta) iç dikdörtgeni — `board` içeriği bu alana, YEREL koordinatla (0..w, 0..h) çizilir. */
 export const OFFICE_BOARD = {
   ...BOARD,
-  /** Yerel güvenli alan: sağdaki ~130 px'e Elif'in işaret eden eli girer (elifBoard noktasında). */
+  /** Yerel güvenli alan. elifBoard noktasında Elif'in işaret parmağı tahtaya sağ alttan girer: parmak ucu ≈ yerel (790, 456).
+   *  Vurgulanan madde (ör. 3. adım) yerel y ≈ 420–470'e konursa parmak tam onu gösterir. Sağdaki ~130 px'e el girer. */
   safe: {x: 36, y: 32, w: 650, h: 436},
+  /** Parmak ucunun yaklaşık düştüğü yerel nokta (elifBoard + arms="point" + flip). */
+  pointAt: {x: 776, y: 456},
   surface: {light: '#F6F4EE', dark: '#132C42'},
   ink: {light: '#1E3247', dark: '#F4F1EA'},
 } as const;
+
+export type OfficeSpotName =
+  | 'elifBoard'
+  | 'center'
+  | 'elifDesk'
+  | 'elifAtDesk'
+  | 'visitorChair'
+  | 'visitorChairV'
+  | 'visitorStand'
+  | 'stariShelf'
+  | 'stariSill';
 
 export type OfficeProps = SetProps & {
   /** Tahtanın içine (kırpılarak) çizilen içerik; koordinatlar tahtaya göre yerel: (0,0) sol üst, OFFICE.board.w × h. */
@@ -55,7 +77,14 @@ export type OfficeProps = SetProps & {
   boardTone?: 'light' | 'dark';
   /** Ortam derecelendirme katmanı (ön katmanda karakterleri de akşam/gece tonuna çeker). Varsayılan: true. */
   ambient?: boolean;
+  /** true: masa (tabla, ayaklar, laptop, kupa, paftalar, lamba) ÖN katmanda çizilir → `elifAtDesk` noktasındaki karakter masanın arkasında kalır.
+   *  Laptop bu durumda arkadan görünür. Her iki katmana da aynı değeri verin. */
+  deskInFront?: boolean;
+  /** Dolu durma noktaları: arka katman bu noktalara pencere ışığı yönünde (sola kayık) yumuşak bir ek gölge düşürür. */
+  occupied?: OfficeSpotName[];
 };
+
+const kRel = (y: number) => kAt(y) / kAt(1650); // zemin y'sindeki ölçek / ana zemin çizgisindeki ölçek
 
 // ============================================================================ sabitler (sahne kodu bunlarla yerleştirir)
 export const OFFICE = {
@@ -65,7 +94,7 @@ export const OFFICE = {
   floorY: 1650,
   wallBaseY: WALL_Y,
   vanishingPoint: VP,
-  /** Bu mekânda karakter ölçeği (scale=1 ≈ 820 px → 0.85 ≈ 697 px) */
+  /** Bu mekânda karakter ölçeği (scale=1 ≈ 820 px → 0.85 ≈ 697 px; duvar düzleminde ≈ 319 px/m) */
   characterScale: 0.85,
   /** Zamana göre karakterlere verilecek kenar ışığı (anahtar ışık pencereden/sağdan) */
   rim: {
@@ -75,20 +104,24 @@ export const OFFICE = {
     night: LOOKS.night.rim,
   } as Record<TimeOfDay, {color: string; side: 'left' | 'right'}>,
   spots: {
-    /** Elif tahtanın sağında, tahtaya dönük işaret ediyor: <Elif pose="stand" arms="point" flip /> */
-    elifBoard: {x: 1770, y: 1650, scale: 0.85, facing: 'left'},
+    /** Elif tahtanın sağında, tahtaya dönük işaret ediyor: <Elif pose="stand" arms="point" flip />. Parmak ucu tahtaya ~45 px girer (OFFICE.board.pointAt). */
+    elifBoard: {x: 1725, y: 1650, scale: 0.85, facing: 'left'},
     /** Tahtanın önü (tahta boşken / anlatıcı kameraya konuşurken; tahtayı kapatır) */
     center: {x: 1230, y: 1700, scale: 0.85, facing: 'right'},
-    /** Pencere/masa yanı (dışarı bakma, masadan obje alma) */
-    elifDesk: {x: 2080, y: 1660, scale: 0.85, facing: 'left'},
+    /** Masanın önü, pencere yanı (dışarı bakma, masadan obje alma). Stari pencerede (stariSill) iken Elif'in sağ omzunun yanında kalır. */
+    elifDesk: {x: 2185, y: 1660, scale: 0.85 * kRel(1660), facing: 'left'},
+    /** Masanın ARKASI (deskInFront ile): Elif laptopta çalışıyor; masa bel hizasından aşağısını örter. */
+    elifAtDesk: {x: 2120, y: 1516, scale: 0.85 * kRel(1516), facing: 'left'},
     /** Ziyaretçi sandalyesi — karakterin kendi `sit` pozu (sandalye karaktere ait); x,y sandalyenin zemin ortası */
-    visitorChair: {x: 530, y: 1690, scale: 0.85, facing: 'right'},
-    /** Ayakta ziyaretçi (Hasan Bey klasörüyle) — bitkinin önü, rafın altı */
-    visitorStand: {x: 290, y: 1640, scale: 0.85, facing: 'right'},
-    /** Stari rafta oturur (pose="sit", scale 0.35). Rafın ön dudağı ön katmandadır → Stari rafın "içine" oturur. */
-    stariShelf: {x: 668, y: SHELF_B_FRONT_Y + 3, scale: 0.3, facing: 'left'},
-    /** Stari pencere denizliğinde (şehir arkada) */
-    stariSill: {x: 2190, y: 1206, scale: 0.3, facing: 'left'},
+    visitorChair: {x: 530, y: 1690, scale: 0.85 * kRel(1690), facing: 'right'},
+    /** YALNIZ 9:16: tahtanın önünde, kameraya yakın oturan ziyaretçi (Nermin/Hasan `sit`, sağa-yukarı bakar). Başı tahtanın alt çerçevesine biner, içeriği kapatmaz. */
+    visitorChairV: {x: 1010, y: 1880, scale: 0.85 * kRel(1880), facing: 'right'},
+    /** Ayakta ziyaretçi (Hasan Bey klasörüyle) — bitkinin önü, alt rafın konsolları arasında (başın üstünde ~45 px boşluk) */
+    visitorStand: {x: 385, y: 1640, scale: 0.85 * kRel(1640), facing: 'right'},
+    /** Stari alt rafta oturur (pose="sit", scale 0.3). Rafın ön kenarı ön katmandadır → Stari rafın "içine" oturur. */
+    stariShelf: {x: 650, y: SHELF_B_FRONT_Y + 3, scale: 0.3, facing: 'left'},
+    /** Stari pencere denizliğinin sol ucunda (şehir arkada; lamba sağda, Elif elifDesk'te iken omzunun yanında) */
+    stariSill: {x: 2010, y: 1206, scale: 0.3, facing: 'left'},
   },
   /** Kritik objeler (taban çapası x,y; dikdörtgenler sol-üst + w/h) */
   board: OFFICE_BOARD,
@@ -96,32 +129,34 @@ export const OFFICE = {
   shelf: {upper: SHELF_A, lower: {...SHELF_B, frontY: SHELF_B_FRONT_Y}},
   hardHat: {x: 312, y: SHELF_B_FRONT_Y + 3},
   coreSample: {x: 445, y: SHELF_B_FRONT_Y + 3},
-  rebarScanner: {x: 560, y: SHELF_B_FRONT_Y + 3},
+  rebarScanner: {x: 548, y: SHELF_B_FRONT_Y + 3},
   desk: {topBack: P(DESK.x1, DESK.top, DESK.kb), topFront: P(DESK.x1, DESK.top, DESK.kf)},
-  laptop: {x: P(1905, DESK.top, 1.1)[0], y: P(1905, DESK.top, 1.1)[1]},
-  lamp: {x: P(2175, DESK.top, 1.08)[0], y: P(2175, DESK.top, 1.08)[1]},
-  blueprintsDesk: {x: P(2015, DESK.top, 1.18)[0], y: P(2015, DESK.top, 1.18)[1]},
+  laptop: {x: LAPTOP_AT[0], y: LAPTOP_AT[1]},
+  lamp: {x: LAMP_AT[0], y: LAMP_AT[1]},
+  blueprintsDesk: {x: ROLLS_AT[0], y: ROLLS_AT[1]},
   blueprintBasket: {x: 810, y: 1520},
   plant: {x: 140, y: 1530},
-  clock: {x: 1782, y: 420, r: 60},
-  pinboard: {x: 1672, y: 596, w: 220, h: 196},
+  clock: {x: 1782, y: 580, r: 60},
+  pinboard: {x: 1672, y: 700, w: 220, h: 196},
+  /** Sol yan duvarın köşesi (arka duvar x ≥ cornerX) */
+  cornerX: CORNER_X,
   frames: {
     // CameraFrame: (x,y) kadraj merkezi; görünen alan = (1080/zoom × 1920/zoom) dikeyde, (1920/zoom × 1080/zoom) yatayda.
     vertical: {
-      wide: {x: 1250, y: 1150, zoom: 0.82}, // tahta + Elif + ziyaretçinin sağ yarısı (kuruluş)
-      medium: {x: 1300, y: 1180, zoom: 0.86}, // Elif + tahta (anlatım; üstte/altta altyazı payı)
-      board: {x: 1200, y: 880, zoom: 1.2}, // tahta yakın (diyagram okunur)
-      elif: {x: 1700, y: 1200, zoom: 1.5}, // Elif yakın (tahtanın sağ kenarı + pano + pencere)
+      wide: {x: 1330, y: 1200, zoom: 0.78}, // kuruluş: tahta + Elif + visitorChairV (9:16 düzeni)
+      medium: {x: 1410, y: 1250, zoom: 0.86}, // anlatım: tahta üstte, Elif sağda, visitorChairV solda-önde (üst/alt altyazı payı)
+      board: {x: 1210, y: 900, zoom: 1.2}, // tahta yakın (diyagram okunur) + Elif'in eli
+      elif: {x: 1660, y: 1200, zoom: 1.5}, // Elif yakın (tahtanın sağ kenarı + pano)
       visitor: {x: 520, y: 1250, zoom: 1.2}, // Nermin/Hasan + raf (Stari) tepki planı
-      shelf: {x: 480, y: 790, zoom: 2.1}, // karot, tarayıcı, baret
-      desk: {x: 2120, y: 1200, zoom: 1.5}, // masa, lamba, pencere
+      shelf: {x: 480, y: 780, zoom: 2.1}, // YALNIZ obje insert'i: karot, tarayıcı, baret (visitorStand boşken)
+      desk: {x: 2120, y: 1220, zoom: 1.5}, // masa, lamba, pencere (elifDesk / elifAtDesk / stariSill)
     },
     horizontal: {
-      wide: {x: 1190, y: 1100, zoom: 0.86}, // bütün oda (kahraman kare)
-      medium: {x: 1200, y: 1030, zoom: 1.0}, // iki kişi + tahta (ziyaretçi solda, Elif sağda)
-      board: {x: 1290, y: 900, zoom: 1.45}, // tahta yakın + Elif'in başı/eli
-      visitor: {x: 640, y: 1240, zoom: 1.6}, // ziyaretçi tepki planı
-      shelf: {x: 480, y: 800, zoom: 2.4}, // raf objeleri yakın
+      wide: {x: 1215, y: 1100, zoom: 0.84}, // bütün oda (kahraman kare): raflar, saat, pencere tam; Nermin'in ayakları ~50 px payla
+      medium: {x: 1150, y: 860, zoom: 1.0}, // iki kişi + tahta, uyluk hizasından (ziyaretçi solda, Elif sağda)
+      board: {x: 1330, y: 960, zoom: 1.3}, // tahta + Elif'in başı/omuzları
+      visitor: {x: 640, y: 1200, zoom: 1.6}, // ziyaretçi tepki planı
+      shelf: {x: 480, y: 800, zoom: 2.4}, // YALNIZ obje insert'i (visitorStand boşken)
       desk: {x: 2110, y: 1230, zoom: 1.9}, // masa / laptop / lamba / pencere
     },
   },
@@ -139,13 +174,13 @@ export const officeViewBox = (f: CameraFrame, orientation: 'vertical' | 'horizon
 // ============================================================================ renk tabanları
 const COL = {
   wall: '#E8DCC9',
-  lower: '#8FA3B1',
+  lower: '#9DB0B3',
   ceiling: '#DCD2C2',
   trim: '#F1ECE3',
   floor: '#B98A5E',
   rug: '#5E8A8C',
   rugBorder: '#E9DCC4',
-  bezel: '#2E343D',
+  bezel: '#3A4350',
   frame: '#F2F0EC', // pencere doğraması
   oak: '#D2AB7E',
   steel: '#4A5260',
@@ -219,28 +254,8 @@ const Back: React.FC<LayerProps> = (p) => {
   const midX = (gl.x1 + gl.x2) / 2;
   const transY = gl.y1 + 180;
 
-  // --- masa
-  const dTopB1 = P(DESK.x1, DESK.top, DESK.kb);
-  const dTopB2 = P(DESK.x2, DESK.top, DESK.kb);
-  const dTopF1 = P(DESK.x1, DESK.top, DESK.kf);
-  const dTopF2 = P(DESK.x2, DESK.top, DESK.kf);
-  const TH = 20; // tabla kalınlığı (duvar düzleminde)
-  const dTopF1b = P(DESK.x1, DESK.top + TH, DESK.kf);
-  const dTopF2b = P(DESK.x2, DESK.top + TH, DESK.kf);
-  const dTopB1b = P(DESK.x1, DESK.top + TH, DESK.kb);
-  const legF = [P(DESK.x1 + 10, DESK.top + TH, DESK.kf - 0.01), P(DESK.x1 + 26, DESK.top + TH, DESK.kf - 0.01), P(DESK.x1 + 26, WALL_Y, DESK.kf - 0.01), P(DESK.x1 + 10, WALL_Y, DESK.kf - 0.01)];
-  const legB = [P(DESK.x1 + 10, DESK.top + TH, DESK.kb + 0.01), P(DESK.x1 + 24, DESK.top + TH, DESK.kb + 0.01), P(DESK.x1 + 24, WALL_Y, DESK.kb + 0.01), P(DESK.x1 + 10, WALL_Y, DESK.kb + 0.01)];
-  const pedX = DESK.x2 - 170;
-  const pedF = [P(pedX, DESK.top + TH, DESK.kf - 0.02), P(DESK.x2 - 6, DESK.top + TH, DESK.kf - 0.02), P(DESK.x2 - 6, WALL_Y, DESK.kf - 0.02), P(pedX, WALL_Y, DESK.kf - 0.02)];
-  const pedS = [P(pedX, DESK.top + TH, DESK.kb + 0.01), P(pedX, DESK.top + TH, DESK.kf - 0.02), P(pedX, WALL_Y, DESK.kf - 0.02), P(pedX, WALL_Y, DESK.kb + 0.01)];
-  const modesty = [P(DESK.x1 + 24, DESK.top + TH, DESK.kb + 0.02), P(pedX, DESK.top + TH, DESK.kb + 0.02), P(pedX, DESK.top + 150, DESK.kb + 0.02), P(DESK.x1 + 24, DESK.top + 150, DESK.kb + 0.02)];
-  const deskShadow = [P(DESK.x1 - 30, WALL_Y, DESK.kb), P(DESK.x2, WALL_Y, DESK.kb), P(DESK.x2 - 40, WALL_Y, DESK.kf + 0.04), P(DESK.x1 - 90, WALL_Y, DESK.kf + 0.04)];
-
-  const lampPos = OFFICE.lamp;
-  const lampS = 1.08;
-  const lampHead = {x: lampPos.x + LAMP_HEAD.dx * lampS, y: lampPos.y + LAMP_HEAD.dy * lampS};
   const lampOn = Math.min(1, L.lamp * glow) * (0.97 + 0.03 * seeded(frame, seed + 3, 0.7));
-  const pool = {x: lampHead.x - 40, y: P(0, DESK.top, 1.12)[1] + 4};
+  const deskFront = !!p.deskInFront;
 
   // --- güneş lekeleri (pencere camlarından zemine, sağ arkadan gelen ışık sola-öne düşer)
   const sun = L.sun * glow;
@@ -303,8 +318,8 @@ const Back: React.FC<LayerProps> = (p) => {
           <stop offset="1" stopColor="#FFC070" stopOpacity={0} />
         </radialGradient>
         <linearGradient id={id + 'patch'} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={L.sunColor} stopOpacity={0.8} />
-          <stop offset="1" stopColor={L.sunColor} stopOpacity={0.22} />
+          <stop offset="0" stopColor={mix(L.sunColor, '#FFD9A0', 0.6)} stopOpacity={0.95} />
+          <stop offset="1" stopColor={mix(L.sunColor, '#FFD9A0', 0.6)} stopOpacity={0.3} />
         </linearGradient>
         <linearGradient id={id + 'cone'} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFE2A8" stopOpacity={0.5} />
@@ -330,6 +345,31 @@ const Back: React.FC<LayerProps> = (p) => {
         <filter id={id + 'soft'} x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation={10} />
         </filter>
+        <filter id={id + 'roller'} x="-50%" y="-5%" width="200%" height="110%">
+          <feGaussianBlur stdDeviation={40} />
+        </filter>
+        <filter id={id + 'spotSh'} x="-50%" y="-100%" width="200%" height="300%">
+          <feGaussianBlur stdDeviation={10} />
+        </filter>
+        <linearGradient id={id + 'vigV'} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4A3A30" stopOpacity={0.09} />
+          <stop offset="0.35" stopColor="#4A3A30" stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id={id + 'vigH'} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#4A3A30" stopOpacity={0.1} />
+          <stop offset="0.28" stopColor="#4A3A30" stopOpacity={0} />
+          <stop offset="0.8" stopColor="#4A3A30" stopOpacity={0} />
+          <stop offset="1" stopColor="#4A3A30" stopOpacity={0.05} />
+        </linearGradient>
+        <linearGradient id={id + 'sideWall'} x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stopColor={g.sh(COL.wall, 0.1)} />
+          <stop offset="1" stopColor={g.sh(COL.wall, 0.2)} />
+        </linearGradient>
+        <linearGradient id={id + 'bezelG'} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={g.ti(COL.bezel, 0.18)} />
+          <stop offset="0.12" stopColor={g.c(COL.bezel)} />
+          <stop offset="1" stopColor={g.sh(COL.bezel, 0.12)} />
+        </linearGradient>
       </defs>
 
       {/* ---------------- tavan + korniş */}
@@ -341,40 +381,60 @@ const Back: React.FC<LayerProps> = (p) => {
 
       {/* ---------------- duvar (üst) */}
       <rect x={X0} y={CEIL + 26} width={X1 - X0} height={DADO - CEIL - 26} fill={`url(#${id}wall)`} />
-      {/* sıva dokusu: büyük yumuşak lekeler */}
+      {/* sıva dokusu: büyük yumuşak lekeler + rulo izleri (dikey, çok geniş, yumuşak) */}
       {[
-        [300, 420, 380, 160, 0.05, 'dark'],
-        [1500, 300, 420, 130, 0.04, 'dark'],
-        [900, 1180, 520, 90, 0.035, 'dark'],
-        [1880, 760, 300, 260, 0.06, 'spot'],
-        [620, 780, 260, 200, 0.05, 'spot'],
-        [2350, 360, 300, 160, 0.04, 'dark'],
+        [300, 420, 380, 160, 0.1, 'dark'],
+        [1500, 330, 420, 130, 0.08, 'dark'],
+        [980, 1160, 560, 90, 0.08, 'dark'],
+        [1880, 760, 300, 260, 0.1, 'spot'],
+        [620, 560, 260, 200, 0.09, 'spot'],
+        [2350, 360, 300, 160, 0.09, 'dark'],
+        [1180, 520, 360, 220, 0.12, 'spot'],
+        [1500, 980, 260, 160, 0.08, 'dark'],
       ].map(([cx, cy, rx, ry, o, t], i) => (
         <ellipse key={i} cx={cx as number} cy={cy as number} rx={rx as number} ry={ry as number} fill={`url(#${id}${t})`} opacity={o as number} />
       ))}
+      <g filter={`url(#${id}roller)`}>
+        {[
+          [180, 150, '#000'],
+          [700, 120, '#FFF'],
+          [1380, 170, '#000'],
+          [2020, 140, '#FFF'],
+        ].map(([x, w, c], i) => (
+          <rect key={i} x={x as number} y={CEIL + 40} width={w as number} height={DADO - CEIL - 60} fill={c as string} opacity={0.04} />
+        ))}
+      </g>
       {/* çok ince sıva benekleri */}
-      <g fill={g.sh(COL.wall, 0.12)} opacity={0.35}>
-        {Array.from({length: 40}, (_, i) => (
+      <g fill={g.sh(COL.wall, 0.14)} opacity={0.4}>
+        {Array.from({length: 46}, (_, i) => (
           <ellipse key={i} cx={-100 + hash01(i, 1) * 2600} cy={230 + hash01(i, 2) * 960} rx={2 + hash01(i, 3) * 4} ry={1 + hash01(i, 4) * 2} />
         ))}
       </g>
+      {/* oda vinyeti: tavana ve iki yana doğru %8 koyulaşma */}
+      <rect x={X0} y={CEIL + 26} width={X1 - X0} height={DADO - CEIL - 26} fill={`url(#${id}vigV)`} />
+      <rect x={X0} y={CEIL + 26} width={X1 - X0} height={DADO - CEIL - 26} fill={`url(#${id}vigH)`} />
       {/* pencereden duvara yayılan sıcak ışık */}
       <ellipse cx={WIN.x + 40} cy={WIN.y + 380} rx={520} ry={520} fill={`url(#${id}warm)`} opacity={0.22 * sun} />
       <rect x={X0} y={CEIL + 26} width={X1 - X0} height={110} fill={`url(#${id}aoTop)`} />
 
       {/* ---------------- lambri (alt duvar) + çıta + süpürgelik */}
       <rect x={X0} y={DADO} width={X1 - X0} height={SKIRT - DADO} fill={`url(#${id}lower)`} />
-      {/* lambri panelleri */}
-      <g fill="none" stroke={g.sh(COL.lower, 0.12)} strokeWidth={3} opacity={0.7}>
-        {Array.from({length: 15}, (_, i) => -160 + i * 190).map((px) => (
-          <rect key={px} x={px} y={DADO + 44} width={150} height={SKIRT - DADO - 80} rx={4} />
-        ))}
-      </g>
-      <g fill="none" stroke={g.ti(COL.lower, 0.25)} strokeWidth={2} opacity={0.6}>
-        {Array.from({length: 15}, (_, i) => -160 + i * 190).map((px) => (
-          <path key={px} d={`M${px + 150} ${DADO + 46} L${px + 150} ${SKIRT - 38} L${px + 2} ${SKIRT - 38}`} />
-        ))}
-      </g>
+      {/* lambri panelleri: yüz %3 açık, üst/sol iç gölge, alt/sağ ışık kenarı */}
+      {Array.from({length: 15}, (_, i) => -160 + i * 190).map((px) => {
+        const py = DADO + 44;
+        const ph = SKIRT - DADO - 80;
+        return (
+          <g key={px}>
+            <rect x={px} y={py} width={150} height={ph} rx={3} fill={g.ti(COL.lower, 0.07)} />
+            <rect x={px} y={py} width={150} height={6} fill={g.sh(COL.lower, 0.15)} />
+            <rect x={px} y={py} width={6} height={ph} fill={g.sh(COL.lower, 0.12)} />
+            <rect x={px} y={py + ph - 4} width={150} height={4} fill={g.ti(COL.lower, 0.3)} />
+            <rect x={px + 146} y={py + 4} width={4} height={ph - 4} fill={g.ti(COL.lower, 0.24)} />
+          </g>
+        );
+      })}
+      {/* pencere altındaki lambriye sıcak güneş taşması */}
+      {sun > 0.01 && <ellipse cx={WIN.x + 120} cy={DADO + 120} rx={420} ry={150} fill={`url(#${id}warm)`} opacity={0.28 * sun} style={{mixBlendMode: 'screen'}} />}
       <rect x={X0} y={DADO - 6} width={X1 - X0} height={22} fill={g.c(COL.trim)} />
       <rect x={X0} y={DADO - 6} width={X1 - X0} height={5} fill={g.ti(COL.trim, 0.5)} />
       <rect x={X0} y={DADO + 12} width={X1 - X0} height={4} fill={g.sh(COL.trim, 0.2)} />
@@ -400,6 +460,9 @@ const Back: React.FC<LayerProps> = (p) => {
       {/* duvar dibi temas gölgesi */}
       <rect x={X0} y={WALL_Y} width={X1 - X0} height={26} fill="#2C2638" opacity={0.12} />
 
+      {/* ---------------- sol yan duvar (perspektifte geri çekilir; köşe CORNER_X) */}
+      <SideWall g={g} id={id} />
+
       {/* halı */}
       <polygon points={poly(rug.map(([x, y]) => [x - 26, y + 10] as [number, number]))} fill="#2C2638" opacity={0.18} filter={`url(#${id}soft)`} />
       <polygon points={poly(rug)} fill={g.c(COL.rugBorder)} />
@@ -408,7 +471,7 @@ const Back: React.FC<LayerProps> = (p) => {
       <polygon points={poly([P(560, WALL_Y, rugK1), P(760, WALL_Y, rugK1), P(760, WALL_Y, rugK2), P(560, WALL_Y, rugK2)])} fill={g.sh(COL.rug, 0.2)} opacity={0.18} />
       {/* güneş lekeleri */}
       {sun > 0.01 && (
-        <g style={{mixBlendMode: 'screen'}} opacity={Math.min(1, 0.85 * sun)} filter={`url(#${id}soft)`}>
+        <g style={{mixBlendMode: 'screen'}} opacity={Math.min(1, 1.0 * sun)} filter={`url(#${id}soft)`}>
           <polygon points={poly(patchL)} fill={`url(#${id}patch)`} />
           <polygon points={poly(patchR)} fill={`url(#${id}patch)`} />
         </g>
@@ -530,10 +593,11 @@ const Back: React.FC<LayerProps> = (p) => {
         );
       })()}
       {/* çerçeveli bina görünüş çizimi */}
-      <g>
+      <g transform="translate(0 -18)">
         <rect x={350} y={268} width={250} height={178} rx={4} fill="#2C2638" opacity={0.14} transform="translate(-10 10)" />
         <rect x={350} y={268} width={250} height={178} rx={4} fill={g.c('#7A5636')} />
         <rect x={350} y={268} width={8} height={178} fill={g.sh('#7A5636')} />
+        <rect x={592} y={268} width={8} height={178} fill={g.ti('#7A5636', 0.25)} />
         <rect x={364} y={282} width={222} height={150} fill={g.c('#F7F3EA')} />
         <rect x={384} y={300} width={182} height={114} fill={g.c('#DCE7EE')} opacity={0.6} />
         <g fill="none" stroke={g.c('#5A6B7A')} strokeWidth={2}>
@@ -551,11 +615,11 @@ const Back: React.FC<LayerProps> = (p) => {
         const pl = L.pendant * glow;
         return (
           <g>
-            <path d="M1000 198 L1000 318 M1400 198 L1400 318" stroke={g.c('#5A606A')} strokeWidth={2} />
-            <rect x={940} y={316} width={520} height={22} rx={10} fill={g.c('#3A404A')} />
-            <rect x={940} y={316} width={520} height={5} rx={2} fill={g.ti('#3A404A', 0.3)} />
-            <rect x={950} y={334} width={500} height={8} rx={4} fill={mix('#D9D3C8', '#FFF6E2', Math.min(1, pl * 1.2))} />
-            <ellipse cx={1200} cy={440} rx={560} ry={200} fill={`url(#${id}spot)`} opacity={0.22 * pl} style={{mixBlendMode: 'screen'}} />
+            <path d={`M1000 198 L1000 ${PENDANT_Y} M1400 198 L1400 ${PENDANT_Y}`} stroke={g.c('#5A606A')} strokeWidth={2} />
+            <rect x={940} y={PENDANT_Y} width={520} height={22} rx={10} fill={g.c('#3A404A')} />
+            <rect x={940} y={PENDANT_Y} width={520} height={5} rx={2} fill={g.ti('#3A404A', 0.3)} />
+            <rect x={950} y={PENDANT_Y + 18} width={500} height={8} rx={4} fill={mix('#D9D3C8', '#FFF6E2', Math.min(1, pl * 1.2))} />
+            <ellipse cx={1200} cy={PENDANT_Y + 120} rx={560} ry={200} fill={`url(#${id}spot)`} opacity={0.22 * pl} style={{mixBlendMode: 'screen'}} />
           </g>
         );
       })()}
@@ -569,7 +633,7 @@ const Back: React.FC<LayerProps> = (p) => {
         return (
           <g>
             {cols.map((c, i) => (
-              <Binder key={i} x={318 + i * 40} y={yb} w={36} h={150 + ((i * 7) % 3) * 10} color={c} g={g} tilt={i === cols.length - 1 ? 9 : 0} />
+              <Binder key={i} x={318 + i * 40} y={yb} w={36} h={122 + ((i * 7) % 3) * 9} color={c} g={g} tilt={i === cols.length - 1 ? 9 : 0} />
             ))}
             {[
               [660, 0, 120, 26, '#8E4A7A'],
@@ -593,8 +657,8 @@ const Back: React.FC<LayerProps> = (p) => {
       {/* ---------------- tahta / duvar ekranı */}
       <g>
         <rect x={BOARD.x - BEZEL - 18} y={BOARD.y - BEZEL + 20} width={BOARD.w + 2 * BEZEL} height={BOARD.h + 2 * BEZEL} rx={16} fill="#2C2638" opacity={0.3} filter={`url(#${id}soft)`} />
-        <rect x={BOARD.x - BEZEL} y={BOARD.y - BEZEL} width={BOARD.w + 2 * BEZEL} height={BOARD.h + 2 * BEZEL} rx={14} fill={g.c(COL.bezel)} />
-        <rect x={BOARD.x - BEZEL} y={BOARD.y - BEZEL} width={14} height={BOARD.h + 2 * BEZEL} rx={7} fill={g.sh(COL.bezel)} />
+        <rect x={BOARD.x - BEZEL} y={BOARD.y - BEZEL} width={BOARD.w + 2 * BEZEL} height={BOARD.h + 2 * BEZEL} rx={14} fill={`url(#${id}bezelG)`} />
+        <rect x={BOARD.x - BEZEL} y={BOARD.y - BEZEL} width={14} height={BOARD.h + 2 * BEZEL} rx={7} fill={g.sh(COL.bezel, 0.12)} />
         <rect x={BOARD.x + BOARD.w + BEZEL - 6} y={BOARD.y - BEZEL + 6} width={4} height={BOARD.h + 2 * BEZEL - 12} rx={2} fill={g.ti(COL.bezel, 0.4)} />
         <rect x={BOARD.x - BEZEL + 8} y={BOARD.y - BEZEL + 2} width={BOARD.w + 2 * BEZEL - 16} height={3} rx={1.5} fill={g.ti(COL.bezel, 0.4)} />
         {/* yüzey (ışık yayan; ortam derecelendirmesinden geçmez) */}
@@ -615,19 +679,20 @@ const Back: React.FC<LayerProps> = (p) => {
         <rect x={BOARD.x + 510} y={BOARD.y + BOARD.h + BEZEL - 10} width={22} height={12} rx={6} fill={g.c('#23858B')} />
         <rect x={BOARD.x + 600} y={BOARD.y + BOARD.h + BEZEL - 8} width={56} height={10} rx={3} fill={g.c('#3A404A')} />
         <circle cx={BOARD.x + BOARD.w + 8} cy={BOARD.y + BOARD.h + 11} r={3} fill="#4CC38A" opacity={0.85} />
-        {/* kablo kanalı */}
-        <rect x={BOARD.x + BOARD.w - 30} y={BOARD.y + BOARD.h + BEZEL} width={18} height={SKIRT - (BOARD.y + BOARD.h + BEZEL)} fill={g.c(COL.trim)} />
-        <rect x={BOARD.x + BOARD.w - 30} y={BOARD.y + BOARD.h + BEZEL} width={5} height={SKIRT - (BOARD.y + BOARD.h + BEZEL)} fill={g.sh(COL.trim, 0.18)} />
-        <rect x={BOARD.x + BOARD.w - 36} y={BOARD.y + BOARD.h + BEZEL} width={4} height={SKIRT - (BOARD.y + BOARD.h + BEZEL)} fill="#2C2638" opacity={0.12} />
+        {/* kısa kablo: tahtanın sol alt köşesinden duvar prizine (lambri çıtasını geçmez) */}
+        <path d={`M${BOARD.x + 52} ${BOARD.y + BOARD.h + BEZEL - 2} C${BOARD.x + 50} ${BOARD.y + BOARD.h + BEZEL + 18} ${BOARD.x + 70} ${BOARD.y + BOARD.h + BEZEL + 14} ${BOARD.x + 72} ${BOARD.y + BOARD.h + BEZEL + 26}`} stroke={g.c('#4A5260')} strokeWidth={5} fill="none" strokeLinecap="round" />
+        <rect x={BOARD.x + 56} y={BOARD.y + BOARD.h + BEZEL + 20} width={34} height={22} rx={4} fill={g.c(COL.trim)} />
+        <rect x={BOARD.x + 56} y={BOARD.y + BOARD.h + BEZEL + 20} width={7} height={22} rx={3} fill={g.sh(COL.trim, 0.15)} />
+        <rect x={BOARD.x + 86} y={BOARD.y + BOARD.h + BEZEL + 22} width={3} height={18} fill={g.ti(COL.trim, 0.5)} />
       </g>
 
       {/* ---------------- priz + masa kablosu */}
       <g>
-        <rect x={1700} y={1392} width={52} height={40} rx={6} fill={g.c(COL.trim)} />
-        <rect x={1700} y={1392} width={10} height={40} rx={4} fill={g.sh(COL.trim, 0.15)} />
-        <circle cx={1716} cy={1412} r={6} fill={g.sh(COL.trim, 0.3)} />
-        <circle cx={1736} cy={1412} r={6} fill={g.sh(COL.trim, 0.3)} />
-        <path d={`M1736 1414 C1740 1440 1752 1460 ${P(DESK.x1 + 40, DESK.top + 150, DESK.kb + 0.02)[0]} ${P(DESK.x1 + 40, DESK.top + 150, DESK.kb + 0.02)[1]}`} stroke={g.c('#2E343D')} strokeWidth={5} fill="none" strokeLinecap="round" />
+        <rect x={1890} y={1392} width={52} height={40} rx={6} fill={g.c(COL.trim)} />
+        <rect x={1890} y={1392} width={10} height={40} rx={4} fill={g.sh(COL.trim, 0.15)} />
+        <circle cx={1906} cy={1412} r={6} fill={g.sh(COL.trim, 0.3)} />
+        <circle cx={1926} cy={1412} r={6} fill={g.sh(COL.trim, 0.3)} />
+        <path d="M1926 1414 C1930 1440 1950 1452 1980 1446" stroke={g.c('#2E343D')} strokeWidth={5} fill="none" strokeLinecap="round" />
       </g>
 
       {/* ---------------- pafta sepeti */}
@@ -653,46 +718,143 @@ const Back: React.FC<LayerProps> = (p) => {
       {/* ---------------- bitki */}
       <FigPlant x={OFFICE.plant.x} y={OFFICE.plant.y} g={g} frame={frame} seed={seed} />
 
-      {/* ---------------- çalışma masası */}
-      <g>
-        <polygon points={poly(deskShadow)} fill="#2C2638" opacity={0.26} filter={`url(#${id}soft)`} />
-        <polygon points={poly(legB)} fill={g.sh(COL.steel)} />
-        <polygon points={poly(modesty)} fill={g.sh(COL.laminate, 0.3)} />
-        <polygon points={poly(pedS)} fill={g.sh(COL.laminate, 0.16)} />
-        <polygon points={poly(pedF)} fill={g.c(COL.laminate)} />
-        {[0.28, 0.56].map((t) => {
-          const y = DESK.top + TH + (WALL_Y - DESK.top - TH) * t;
-          const a = P(pedX + 8, y, DESK.kf - 0.02);
-          const b = P(DESK.x2 - 14, y, DESK.kf - 0.02);
-          return <path key={t} d={`M${pt(a)} L${pt(b)}`} stroke={g.sh(COL.laminate, 0.2)} strokeWidth={3} />;
-        })}
-        {[0.14, 0.42, 0.72].map((t) => {
-          const y = DESK.top + TH + (WALL_Y - DESK.top - TH) * t;
-          const c = P(pedX + 85, y, DESK.kf - 0.02);
-          return <rect key={t} x={c[0] - 26} y={c[1] - 4} width={52} height={8} rx={4} fill={g.c('#8A94A2')} />;
-        })}
-        <polygon points={poly([dTopB1, dTopF1, dTopF1b, dTopB1b])} fill={g.sh(COL.oak, 0.12)} />
-        <polygon points={poly([dTopB1, dTopB2, dTopF2, dTopF1])} fill={g.c(COL.oak)} />
-        <polygon points={poly([dTopB1, dTopB2, P(DESK.x2, DESK.top, DESK.kb + 0.05), P(DESK.x1, DESK.top, DESK.kb + 0.05)])} fill={g.sh(COL.oak, 0.06)} />
-        <polygon points={poly([dTopF1, dTopF2, dTopF2b, dTopF1b])} fill={g.ti(COL.oak, 0.2)} />
-        <path d={`M${pt(dTopF1)} L${pt(dTopF2)}`} stroke={g.ti(COL.oak, 0.6)} strokeWidth={3} />
-        <polygon points={poly(legF)} fill={g.c(COL.steel)} />
-        <polygon points={poly([legF[1], [legF[1][0] - 5, legF[1][1]], [legF[2][0] - 5, legF[2][1]], legF[2]])} fill={g.ti(COL.steel, 0.3)} />
-        <ellipse cx={(legF[2][0] + legF[3][0]) / 2 - 8} cy={legF[2][1] + 3} rx={22} ry={4} fill="#2C2638" opacity={0.3} />
-      </g>
-      {/* masa üstü: lamba havuzu, laptop, paftalar, kupa, lamba */}
-      <ellipse cx={pool.x} cy={pool.y} rx={150} ry={22} fill={`url(#${id}lampG)`} opacity={0.75 * lampOn} style={{mixBlendMode: 'screen'}} />
-      <Laptop x={OFFICE.laptop.x} y={OFFICE.laptop.y} s={1.1} g={g} frame={frame} />
-      <BlueprintRoll x={OFFICE.blueprintsDesk.x} y={OFFICE.blueprintsDesk.y} s={1.17} len={170} r={17} g={g} />
-      <BlueprintRoll x={OFFICE.blueprintsDesk.x + 14} y={OFFICE.blueprintsDesk.y - 36} s={1.12} len={150} r={15} color="#F2EEE4" g={g} />
-      <Mug x={P(1820, DESK.top, 1.16)[0]} y={P(1820, DESK.top, 1.16)[1]} s={1.16} g={g} frame={frame} seed={seed} />
-      <DeskLamp x={lampPos.x} y={lampPos.y} s={lampS} g={g} on={lampOn} />
+      {/* ---------------- çalışma masası (gölge her zaman arkada; gövde deskInFront ise ön katmanda) */}
+      {/* masa lambasının duvara vurduğu sıcak yıkama (gündüz hafif, akşam/gece belirgin) */}
+      <ellipse cx={LAMP_AT[0] - 60 * LAMP_S} cy={1180} rx={170} ry={115} fill={`url(#${id}lampG)`} opacity={(night ? 0.55 : 0.28) * lampOn} style={{mixBlendMode: 'screen'}} />
+      <DeskShadow g={g} id={id} />
+      {!deskFront && <DeskGroup g={g} id={id} frame={frame} seed={seed} lampOn={lampOn} night={night} rear={false} />}
+
+      {/* ---------------- dolu noktalara pencere ışığı yönünde ek temas gölgesi */}
+      {(p.occupied ?? []).map((n) => {
+        const sp = OFFICE.spots[n];
+        if (n === 'stariShelf' || n === 'stariSill' || (n === 'elifAtDesk' && !deskFront)) return null;
+        const sc = sp.scale ?? OFFICE.characterScale;
+        const sit = n === 'visitorChair' || n === 'visitorChairV';
+        return <ellipse key={n} cx={sp.x - 40 * sc} cy={sp.y + 4} rx={(sit ? 150 : 110) * sc} ry={16 * sc} fill="#2C2638" opacity={0.12} filter={`url(#${id}spotSh)`} />;
+      })}
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------- sol yan duvar
+const SideWall: React.FC<{g: Grade; id: string}> = ({g, id}) => {
+  const kE = (VP.x + BLEED + 40) / (VP.x - CORNER_X); // sol taşkın kenarına kadar
+  const S = (y: number, k: number) => P(CORNER_X, y, k);
+  const band = (y1: number, y2: number) => [S(y1, 1), S(y1, kE), S(y2, kE), S(y2, 1)].map(pt).join(' ');
+  const line = (y: number) => `M${pt(S(y, 1))} L${pt(S(y, kE))}`;
+  return (
+    <g>
+      <defs>
+        <linearGradient id={id + 'cornerAO'} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#3A2E40" stopOpacity={0.16} />
+          <stop offset="1" stopColor="#3A2E40" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      {/* arka duvarda köşe gölgesi */}
+      <rect x={CORNER_X} y={CEIL} width={70} height={WALL_Y - CEIL} fill={`url(#${id}cornerAO)`} />
+      {/* tavan + korniş */}
+      <polygon points={[S(CEIL, 1), S(CEIL, kE), [-BLEED * 2, -BLEED], [CORNER_X, -BLEED]].map((q) => pt(q as [number, number])).join(' ')} fill={g.sh(COL.ceiling, 0.05)} />
+      <polygon points={band(CEIL, CEIL + 26)} fill={g.sh(COL.trim, 0.06)} />
+      <path d={line(CEIL + 24)} stroke={g.sh(COL.trim, 0.2)} strokeWidth={5} />
+      {/* üst duvar */}
+      <polygon points={band(CEIL + 26, DADO - 6)} fill={`url(#${id}sideWall)`} />
+      {/* çıta, lambri, süpürgelik */}
+      <polygon points={band(DADO - 6, DADO + 16)} fill={g.sh(COL.trim, 0.08)} />
+      <path d={line(DADO - 5)} stroke={g.ti(COL.trim, 0.3)} strokeWidth={4} />
+      <polygon points={band(DADO + 16, SKIRT)} fill={g.sh(COL.lower, 0.14)} />
+      {[1.07, 1.16, 1.25].map((k) => (
+        <polygon key={k} points={[S(DADO + 44, k), S(DADO + 44, k + 0.065), S(SKIRT - 36, k + 0.065), S(SKIRT - 36, k)].map(pt).join(' ')} fill={g.sh(COL.lower, 0.08)} stroke={g.sh(COL.lower, 0.24)} strokeWidth={2} />
+      ))}
+      <polygon points={band(SKIRT, WALL_Y)} fill={g.sh(COL.trim, 0.1)} />
+      <path d={line(WALL_Y)} stroke="#2C2638" strokeWidth={6} opacity={0.18} />
+      {/* köşe çizgisi */}
+      <path d={`M${CORNER_X} ${CEIL} L${CORNER_X} ${WALL_Y}`} stroke={g.ti(COL.wall, 0.2)} strokeWidth={3} opacity={0.8} />
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------- çalışma masası
+const DeskShadow: React.FC<{g: Grade; id: string}> = ({id}) => {
+  const sh = [P(DESK.x1 - 30, WALL_Y, DESK.kb), P(DESK.x2, WALL_Y, DESK.kb), P(DESK.x2 - 40, WALL_Y, DESK.kf + 0.04), P(DESK.x1 - 90, WALL_Y, DESK.kf + 0.04)];
+  return <polygon points={sh.map(pt).join(' ')} fill="#2C2638" opacity={0.26} filter={`url(#${id}soft)`} />;
+};
+
+const DeskGroup: React.FC<{g: Grade; id: string; frame: number; seed: number; lampOn: number; night: boolean; rear: boolean}> = ({g, id, frame, seed, lampOn, night, rear}) => {
+  const poly = (ps: [number, number][]) => ps.map(pt).join(' ');
+  const dTopB1 = P(DESK.x1, DESK.top, DESK.kb);
+  const dTopB2 = P(DESK.x2, DESK.top, DESK.kb);
+  const dTopF1 = P(DESK.x1, DESK.top, DESK.kf);
+  const dTopF2 = P(DESK.x2, DESK.top, DESK.kf);
+  const TH = 20; // tabla kalınlığı (duvar düzleminde)
+  const dTopF1b = P(DESK.x1, DESK.top + TH, DESK.kf);
+  const dTopF2b = P(DESK.x2, DESK.top + TH, DESK.kf);
+  const dTopB1b = P(DESK.x1, DESK.top + TH, DESK.kb);
+  const legF = [P(DESK.x1 + 10, DESK.top + TH, DESK.kf - 0.01), P(DESK.x1 + 26, DESK.top + TH, DESK.kf - 0.01), P(DESK.x1 + 26, WALL_Y, DESK.kf - 0.01), P(DESK.x1 + 10, WALL_Y, DESK.kf - 0.01)];
+  const legB = [P(DESK.x1 + 10, DESK.top + TH, DESK.kb + 0.01), P(DESK.x1 + 24, DESK.top + TH, DESK.kb + 0.01), P(DESK.x1 + 24, WALL_Y, DESK.kb + 0.01), P(DESK.x1 + 10, WALL_Y, DESK.kb + 0.01)];
+  const pedX = 2130;
+  const pedF = [P(pedX, DESK.top + TH, DESK.kf - 0.02), P(pedX + 164, DESK.top + TH, DESK.kf - 0.02), P(pedX + 164, WALL_Y, DESK.kf - 0.02), P(pedX, WALL_Y, DESK.kf - 0.02)];
+  const pedS = [P(pedX, DESK.top + TH, DESK.kb + 0.01), P(pedX, DESK.top + TH, DESK.kf - 0.02), P(pedX, WALL_Y, DESK.kf - 0.02), P(pedX, WALL_Y, DESK.kb + 0.01)];
+  const modesty = [P(DESK.x1 + 24, DESK.top + TH, DESK.kb + 0.02), P(pedX, DESK.top + TH, DESK.kb + 0.02), P(pedX, DESK.top + 170, DESK.kb + 0.02), P(DESK.x1 + 24, DESK.top + 170, DESK.kb + 0.02)];
+  const lampHead = {x: LAMP_AT[0] + LAMP_HEAD.dx * LAMP_S, y: LAMP_AT[1] + LAMP_HEAD.dy * LAMP_S};
+  const pool = {x: lampHead.x - 30, y: P(0, DESK.top, 1.15)[1] + 4};
+  return (
+    <g>
+      <defs>
+        <radialGradient id={id + 'dkPool'}>
+          <stop offset="0" stopColor="#FFD08A" stopOpacity={1} />
+          <stop offset="0.5" stopColor="#FFC070" stopOpacity={0.45} />
+          <stop offset="1" stopColor="#FFC070" stopOpacity={0} />
+        </radialGradient>
+        <linearGradient id={id + 'dkCone'} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFE2A8" stopOpacity={0.5} />
+          <stop offset="1" stopColor="#FFE2A8" stopOpacity={0} />
+        </linearGradient>
+        <radialGradient id={id + 'bulb'}>
+          <stop offset="0" stopColor="#FFF4D6" stopOpacity={1} />
+          <stop offset="0.35" stopColor="#FFD08A" stopOpacity={0.55} />
+          <stop offset="1" stopColor="#FFC070" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <polygon points={poly(legB)} fill={g.sh(COL.steel)} />
+      <polygon points={poly(modesty)} fill={g.sh(COL.laminate, 0.3)} />
+      <polygon points={poly(pedS)} fill={g.sh(COL.laminate, 0.16)} />
+      <polygon points={poly(pedF)} fill={g.c(COL.laminate)} />
+      <polygon points={poly([pedF[1], [pedF[1][0] - 6, pedF[1][1]], [pedF[2][0] - 6, pedF[2][1]], pedF[2]])} fill={g.ti(COL.laminate, 0.4)} />
+      {[0.28, 0.56].map((t) => {
+        const y = DESK.top + TH + (WALL_Y - DESK.top - TH) * t;
+        const a = P(pedX + 8, y, DESK.kf - 0.02);
+        const b = P(pedX + 156, y, DESK.kf - 0.02);
+        return <path key={t} d={`M${pt(a)} L${pt(b)}`} stroke={g.sh(COL.laminate, 0.2)} strokeWidth={3} />;
+      })}
+      {[0.14, 0.42, 0.72].map((t) => {
+        const y = DESK.top + TH + (WALL_Y - DESK.top - TH) * t;
+        const c = P(pedX + 82, y, DESK.kf - 0.02);
+        return <rect key={t} x={c[0] - 26} y={c[1] - 4} width={52} height={8} rx={4} fill={g.c('#8A94A2')} />;
+      })}
+      <polygon points={poly([dTopB1, dTopF1, dTopF1b, dTopB1b])} fill={g.sh(COL.oak, 0.12)} />
+      <polygon points={poly([dTopB1, dTopB2, dTopF2, dTopF1])} fill={g.c(COL.oak)} />
+      <polygon points={poly([dTopB1, dTopB2, P(DESK.x2, DESK.top, DESK.kb + 0.05), P(DESK.x1, DESK.top, DESK.kb + 0.05)])} fill={g.sh(COL.oak, 0.06)} />
+      <polygon points={poly([dTopF1, dTopF2, dTopF2b, dTopF1b])} fill={g.ti(COL.oak, 0.2)} />
+      <path d={`M${pt(dTopF1)} L${pt(dTopF2)}`} stroke={g.ti(COL.oak, 0.6)} strokeWidth={3} />
+      <polygon points={poly(legF)} fill={g.c(COL.steel)} />
+      <polygon points={poly([legF[1], [legF[1][0] - 5, legF[1][1]], [legF[2][0] - 5, legF[2][1]], legF[2]])} fill={g.ti(COL.steel, 0.3)} />
+      <ellipse cx={(legF[2][0] + legF[3][0]) / 2 - 8} cy={legF[2][1] + 3} rx={22} ry={4} fill="#2C2638" opacity={0.3} />
+      {/* masa üstü: lamba havuzu, paftalar, laptop, kupa, lamba */}
+      <ellipse cx={pool.x} cy={pool.y} rx={night ? 220 : 160} ry={night ? 30 : 24} fill={`url(#${id}dkPool)`} opacity={(night ? 0.75 : 0.6) * lampOn} style={{mixBlendMode: 'screen'}} />
+      <BlueprintRoll x={ROLLS_AT[0]} y={ROLLS_AT[1]} s={1.17} len={160} r={16} g={g} />
+      <BlueprintRoll x={ROLLS_AT[0] + 10} y={ROLLS_AT[1] - 33} s={1.12} len={140} r={15} color="#F2EEE4" g={g} />
+      <Laptop x={LAPTOP_AT[0]} y={LAPTOP_AT[1]} s={1.0} g={g} frame={frame} rear={rear} />
+      <Mug x={MUG_AT[0]} y={MUG_AT[1]} s={1.1} g={g} frame={frame} seed={seed} />
+      <DeskLamp x={LAMP_AT[0]} y={LAMP_AT[1]} s={LAMP_S} g={g} on={lampOn} />
       <polygon
-        points={`${lampHead.x - 30},${lampHead.y + 8} ${lampHead.x + 26},${lampHead.y - 12} ${pool.x + 150},${pool.y} ${pool.x - 150},${pool.y}`}
-        fill={`url(#${id}cone)`}
-        opacity={0.55 * lampOn * (night ? 1 : 0.6)}
+        points={`${lampHead.x - 34},${lampHead.y + 10} ${lampHead.x + 30},${lampHead.y - 6} ${pool.x + 160},${pool.y} ${pool.x - 160},${pool.y}`}
+        fill={`url(#${id}dkCone)`}
+        opacity={(night ? 0.6 : 0.4) * lampOn}
         style={{mixBlendMode: 'screen'}}
       />
+      {/* her zaman yanan sıcak ampul + 40 px parıltı */}
+      <circle cx={lampHead.x} cy={lampHead.y + 3} r={40} fill={`url(#${id}bulb)`} opacity={0.55 + 0.45 * lampOn} style={{mixBlendMode: 'screen'}} />
+      <ellipse cx={lampHead.x} cy={lampHead.y + 2} rx={9} ry={5} fill="#FFF6DE" />
     </g>
   );
 };
@@ -710,8 +872,9 @@ const Shelf: React.FC<{x1: number; x2: number; y: number; g: Grade; id: string; 
       {/* konsollar */}
       {[x1 + 50, x2 - 50].map((bx) => (
         <g key={bx}>
-          <path d={`M${bx - 6} ${y + 20} L${bx + 6} ${y + 20} L${bx + 6} ${y + 76} C${bx + 6} ${y + 80} ${bx - 6} ${y + 80} ${bx - 6} ${y + 76} Z`} fill={g.c('#3A404A')} />
-          <path d={`M${bx - 6} ${y + 20} L${bx - 1} ${y + 20} L${bx - 1} ${y + 78} L${bx - 6} ${y + 76} Z`} fill={g.sh('#3A404A')} />
+          <path d={`M${bx - 6} ${y + 20} L${bx + 6} ${y + 20} L${bx + 6} ${y + 76} C${bx + 6} ${y + 80} ${bx - 6} ${y + 80} ${bx - 6} ${y + 76} Z`} fill={g.c(COL.steel)} />
+          <path d={`M${bx - 6} ${y + 20} L${bx - 1} ${y + 20} L${bx - 1} ${y + 78} L${bx - 6} ${y + 76} Z`} fill={g.sh(COL.steel, 0.15)} />
+          <path d={`M${bx + 3} ${y + 22} L${bx + 3} ${y + 74}`} stroke={g.ti(COL.steel, 0.45)} strokeWidth={2} />
         </g>
       ))}
       {/* alt yüz */}
@@ -750,11 +913,15 @@ const BoardIdle: React.FC<{tone: 'light' | 'dark'; frame: number}> = ({tone}) =>
 };
 
 // ---------------------------------------------------------------------------- ÖN KATMAN
+const FG_T = 2068; // ön plan masasının üst kenarı (dikey kadrajlarda yalnızca bir şerit görünür)
+const FG_WOOD = '#9A7250';
 const Front: React.FC<LayerProps> = (p) => {
   const {g, id, frame, glow, seed} = p;
   const L = g.look;
   const sun = L.sun * glow;
   const ambient = p.ambient ?? true;
+  const night = g.time === 'night' || g.time === 'evening';
+  const lampOn = Math.min(1, L.lamp * glow) * (0.97 + 0.03 * seeded(frame, seed + 3, 0.7));
   const X0 = -BLEED;
   const X1 = W + BLEED;
   const Y1 = H + BLEED;
@@ -778,16 +945,18 @@ const Front: React.FC<LayerProps> = (p) => {
     ],
   ] as [number, number][][];
   // toz zerreleri (hüzme içinde süzülür)
-  const motes = Array.from({length: 30}, (_, i) => {
+  const motes = Array.from({length: 40}, (_, i) => {
     const t = hash01(i, 11 + seed);
     const lane = i % 2;
     const bm = beams[lane];
     const topX = bm[0][0] + (bm[1][0] - bm[0][0]) * hash01(i, 12);
     const botX = bm[3][0] + (bm[2][0] - bm[3][0]) * hash01(i, 12);
-    const x = topX + (botX - topX) * t + seeded(frame, seed + i * 0.71, 0.35 + (i % 5) * 0.08) * 26;
-    const y = glTop + (bm[2][1] - glTop) * t + seeded(frame, seed + i * 1.37 + 4, 0.28 + (i % 3) * 0.07) * 22;
-    const o = (0.35 + 0.4 * (0.5 + 0.5 * seeded(frame, seed + i * 2.3, 0.9))) * (1 - t * 0.6);
-    return {x, y, r: 1.8 + hash01(i, 13) * 2.6, o};
+    const fast = i % 4 === 0; // her dört zerreden biri fark edilir hızda süzülür
+    const sp = fast ? 1.6 : 1;
+    const x = topX + (botX - topX) * t + seeded(frame, seed + i * 0.71, (0.35 + (i % 5) * 0.08) * sp) * (fast ? 44 : 26);
+    const y = glTop + (bm[2][1] - glTop) * t + seeded(frame, seed + i * 1.37 + 4, (0.28 + (i % 3) * 0.07) * sp) * (fast ? 40 : 22);
+    const o = (0.4 + 0.45 * (0.5 + 0.5 * seeded(frame, seed + i * 2.3, 0.9))) * (1 - t * 0.55);
+    return {x, y, r: 2.5 + hash01(i, 13) * 2.5, o};
   });
 
   // ön plan (bulanık) — sol: yan sehpa üstünde klasör + kupa; sağ: deve tabanı yaprakları; alt: toplantı masası kenarı
@@ -797,13 +966,33 @@ const Front: React.FC<LayerProps> = (p) => {
     <g>
       <defs>
         <linearGradient id={id + 'beam'} x1="0.8" y1="0" x2="0.2" y2="1">
-          <stop offset="0" stopColor={L.sunColor} stopOpacity={0.5} />
-          <stop offset="0.6" stopColor={L.sunColor} stopOpacity={0.15} />
+          <stop offset="0" stopColor={L.sunColor} stopOpacity={0.65} />
+          <stop offset="0.6" stopColor={L.sunColor} stopOpacity={0.25} />
           <stop offset="1" stopColor={L.sunColor} stopOpacity={0} />
         </linearGradient>
         <filter id={id + 'fg'} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation={11} />
         </filter>
+        <filter id={id + 'fgT'} x="-10%" y="-30%" width="120%" height="160%">
+          <feGaussianBlur stdDeviation={7} />
+        </filter>
+        <linearGradient id={id + 'falloff'} gradientUnits="userSpaceOnUse" x1={1600} y1={0} x2={-200} y2={0}>
+          <stop offset="0" stopColor="#E9DDF0" stopOpacity={0} />
+          <stop offset="1" stopColor="#D9C9E6" stopOpacity={1} />
+        </linearGradient>
+        <radialGradient id={id + 'pool'}>
+          <stop offset="0" stopColor="#FFE2B0" stopOpacity={1} />
+          <stop offset="0.6" stopColor="#FFE2B0" stopOpacity={0.4} />
+          <stop offset="1" stopColor="#FFE2B0" stopOpacity={0} />
+        </radialGradient>
+        <radialGradient id={id + 'cyan'}>
+          <stop offset="0" stopColor="#9FE3FF" stopOpacity={1} />
+          <stop offset="1" stopColor="#9FE3FF" stopOpacity={0} />
+        </radialGradient>
+        <linearGradient id={id + 'downCone'} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFE9C4" stopOpacity={1} />
+          <stop offset="1" stopColor="#FFE9C4" stopOpacity={0} />
+        </linearGradient>
         <filter id={id + 'beamBlur'} x="-20%" y="-10%" width="140%" height="120%">
           <feGaussianBlur stdDeviation={9} />
         </filter>
@@ -820,15 +1009,20 @@ const Front: React.FC<LayerProps> = (p) => {
         </radialGradient>
       </defs>
 
-      {/* rafın ön dudağı (Stari rafa "oturur") */}
+      {/* rafın ön kenarı (Stari rafa "oturur") */}
       <ShelfLip x1={SHELF_B.x1} x2={SHELF_B.x2} y={SHELF_B.y} g={g} />
+      {/* masa ön katmanda (elifAtDesk) */}
+      {p.deskInFront && <DeskGroup g={g} id={id} frame={frame} seed={seed} lampOn={lampOn} night={night} rear />}
+
+      {/* pencereden uzak (sol) tarafın yumuşak kararması — anahtar ışığın pencere olduğu okunur */}
+      {ambient && <rect x={X0} y={-BLEED} width={1600 - X0} height={Y1 + BLEED} fill={`url(#${id}falloff)`} opacity={g.time === 'night' ? 0.06 : 0.12} style={{mixBlendMode: 'multiply'}} />}
 
       {/* güneş hüzmeleri + toz */}
       {sun > 0.01 && (
         <g style={{mixBlendMode: 'screen'}}>
           <g filter={`url(#${id}beamBlur)`}>
           {beams.map((b, i) => (
-            <polygon key={i} points={b.map(pt).join(' ')} fill={`url(#${id}beam)`} opacity={0.55 * Math.min(1.2, sun)} />
+            <polygon key={i} points={b.map(pt).join(' ')} fill={`url(#${id}beam)`} opacity={0.62 * Math.min(1.2, sun)} />
           ))}
           </g>
           <g filter={`url(#${id}mote)`}>
@@ -853,16 +1047,34 @@ const Front: React.FC<LayerProps> = (p) => {
         <path d="M2660 2400 C2500 2040 2420 1700 2340 1370 C2500 1480 2610 1800 2660 2140 Z" fill={g.ti(leaf, 0.12)} />
         <path d="M2195 1440 C2300 1700 2380 1960 2460 2200" stroke={g.sh(leaf, 0.3)} strokeWidth={8} fill="none" />
       </g>
-      {/* ön plan: alt toplantı masası kenarı + kupa (dikey kadrajların altını doldurur) */}
-      <g filter={`url(#${id}fg)`}>
-        <path d="M470 1990 L2190 1990 L2240 2096 L420 2096 Z" fill={g.c('#9A7250')} />
-        <path d="M470 1990 L900 1990 L860 2096 L420 2096 Z" fill={g.sh('#9A7250', 0.1)} />
-        <rect x={420} y={2096} width={1820} height={22} rx={8} fill={g.ti('#9A7250', 0.35)} />
-        <rect x={420} y={2118} width={1820} height={Y1 - 2118} fill={g.sh('#7A5638', 0.2)} />
-        <rect x={1500} y={1948} width={86} height={110} rx={14} fill={g.c('#23858B')} />
-        <ellipse cx={1530} cy={2062} rx={60} ry={10} fill="#2C2638" opacity={0.3} />
-        <rect x={840} y={2034} width={300} height={26} rx={4} fill={g.c('#F4F1EA')} />
-        <rect x={880} y={2020} width={230} height={16} rx={4} fill={g.c('#CFDDEB')} />
+      {/* ön plan: toplantı masasının yakın kenarı + katlı pafta + kupa (dikey kadrajların altını doldurur; hafif bulanık) */}
+      <g filter={`url(#${id}fgT)`}>
+        {/* üst yüzey (açık) */}
+        <path d={`M480 ${FG_T} L2180 ${FG_T} L2232 ${FG_T + 104} L428 ${FG_T + 104} Z`} fill={g.ti(FG_WOOD, 0.12)} />
+        <path d={`M480 ${FG_T} L880 ${FG_T} L846 ${FG_T + 104} L428 ${FG_T + 104} Z`} fill={g.c(FG_WOOD)} opacity={0.55} />
+        <path d={`M1880 ${FG_T} L2180 ${FG_T} L2232 ${FG_T + 104} L1910 ${FG_T + 104} Z`} fill={g.ti(FG_WOOD, 0.3)} opacity={0.6} />
+        {/* yakın kenar: sıcak rim + koyu ön yüz */}
+        <rect x={428} y={FG_T + 100} width={1804} height={10} rx={4} fill={g.ti(FG_WOOD, 0.55)} />
+        <rect x={428} y={FG_T + 102} width={1804} height={6} fill="#FFD9A0" opacity={0.35 * Math.min(1, sun + 0.2)} />
+        <rect x={428} y={FG_T + 110} width={1804} height={34} fill={g.sh(FG_WOOD, 0.18)} />
+        <rect x={428} y={FG_T + 144} width={1804} height={Y1 - FG_T - 144} fill={g.sh(FG_WOOD, 0.4)} />
+        {/* katlı pafta: iki mavi çizgi + kat izi */}
+        <g transform={`translate(860 ${FG_T + 40}) rotate(-4)`}>
+          <path d="M0 0 L300 -6 L306 46 L4 52 Z" fill="#2C2638" opacity={0.18} transform="translate(-10 8)" />
+          <path d="M0 0 L300 -6 L306 46 L4 52 Z" fill={g.c('#F4F1EA')} />
+          <path d="M150 -3 L154 49" stroke={g.sh('#F4F1EA', 0.12)} strokeWidth={4} />
+          <path d="M18 14 L130 12 M18 30 L110 29 M172 10 L284 8 M172 26 L250 25" stroke={g.c('#3E7BB6')} strokeWidth={5} strokeLinecap="round" />
+        </g>
+        {/* kupa: kulp + ağız elipsi */}
+        <g transform={`translate(1540 ${FG_T + 70})`}>
+          <ellipse cx={-10} cy={4} rx={66} ry={12} fill="#2C2638" opacity={0.25} />
+          <path d="M38 -86 C82 -86 82 -30 38 -32" fill="none" stroke={g.sh('#23858B', 0.08)} strokeWidth={14} />
+          <path d="M-44 -104 L44 -104 L40 -8 C40 -2 34 0 28 0 L-28 0 C-34 0 -40 -2 -40 -8 Z" fill={g.c('#23858B')} />
+          <path d="M-44 -104 L-16 -104 L-14 0 L-28 0 C-34 0 -40 -2 -40 -8 Z" fill={g.sh('#23858B', 0.18)} />
+          <path d="M22 -104 L36 -104 L33 -4 L24 -2 Z" fill={g.ti('#23858B', 0.35)} />
+          <ellipse cx={0} cy={-104} rx={44} ry={11} fill={g.ti('#23858B', 0.2)} />
+          <ellipse cx={0} cy={-102} rx={36} ry={7} fill={g.c('#4A2E1E')} />
+        </g>
       </g>
 
       {/* ortam derecelendirme (akşam/gece: karakterleri de sahne ışığına çeker) */}
@@ -870,10 +1082,20 @@ const Front: React.FC<LayerProps> = (p) => {
 
       {/* ışık parlamaları (ekle) */}
       <g style={{mixBlendMode: 'screen'}}>
+        {/* akşam/gece: soğuk gölgeye karşı sıcak ışık cepleri */}
+        {night && (
+          <g>
+            <polygon points={`950,${PENDANT_Y + 26} 1450,${PENDANT_Y + 26} 1900,1750 500,1750`} fill={`url(#${id}downCone)`} opacity={0.12 * L.pendant * glow} />
+            <ellipse cx={1200} cy={1750} rx={700} ry={140} fill={`url(#${id}pool)`} opacity={0.35 * L.pendant * glow} />
+            <ellipse cx={BOARD.x + BOARD.w / 2} cy={1690} rx={520} ry={90} fill={`url(#${id}cyan)`} opacity={0.15 * glow} />
+            <ellipse cx={LAMP_AT[0] + LAMP_HEAD.dx * LAMP_S - 30} cy={P(0, DESK.top, 1.15)[1]} rx={220} ry={34} fill={`url(#${id}pool)`} opacity={0.6 * lampOn} />
+            <ellipse cx={LAMP_AT[0] - 60 * LAMP_S} cy={1170} rx={180} ry={120} fill={`url(#${id}pool)`} opacity={0.4 * lampOn} />
+          </g>
+        )}
         {/* pencereden odaya yayılan sıcak ışık (karakterleri de sarar) */}
         <ellipse cx={WIN.x + 120} cy={WIN.y + 420} rx={1100} ry={900} fill={`url(#${id}bloom)`} opacity={0.14 * sun} />
-        <circle cx={OFFICE.lamp.x + LAMP_HEAD.dx * 1.08} cy={OFFICE.lamp.y + LAMP_HEAD.dy * 1.08 + 20} r={130} fill={`url(#${id}bloom)`} opacity={0.5 * Math.min(1, L.lamp * glow)} />
-        {L.pendant > 0.5 && <ellipse cx={1200} cy={360} rx={420} ry={90} fill={`url(#${id}bloom)`} opacity={0.4 * L.pendant * glow} />}
+        <circle cx={LAMP_AT[0] + LAMP_HEAD.dx * LAMP_S} cy={LAMP_AT[1] + LAMP_HEAD.dy * LAMP_S + 20} r={130} fill={`url(#${id}bloom)`} opacity={0.5 * lampOn} />
+        {L.pendant > 0.5 && <ellipse cx={1200} cy={PENDANT_Y + 40} rx={420} ry={90} fill={`url(#${id}bloom)`} opacity={0.4 * L.pendant * glow} />}
         {(g.time === 'night' || g.time === 'evening') && (
           <ellipse cx={BOARD.x + BOARD.w / 2} cy={BOARD.y + BOARD.h / 2} rx={BOARD.w * 0.75} ry={BOARD.h * 0.85} fill={`url(#${id}boardGlow)`} opacity={(g.time === 'night' ? 0.55 : 0.3) * glow} />
         )}

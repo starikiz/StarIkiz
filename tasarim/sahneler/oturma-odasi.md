@@ -13,11 +13,11 @@ Duvar çatlağı bölümünün mekânı. İzleyicinin kendi evi gibi tanıdık, 
 | Obje | Neden | Konum (set koordinatı, 2400×2400) |
 |---|---|---|
 | **Düz duvar alanı (dolgu duvar)** | Çatlak burada; kanepenin üstünde, boş ve okunur | `objects.wall` x 440–1330, y 600–1654; boş alan `plainArea` 470,640 · 850×689 |
-| **Kolon (pilaster) ve kiriş** | Çatlağın kolon-kiriş birleşimine göre konumu anlatılır | kolon x 1330–1455; kiriş alt kotu y 770 (sıvanın arkasında); birleşim `joint` (1330, 770) |
+| **Kolon (pilaster) ve kiriş** | Çatlağın kolon-kiriş birleşimine göre konumu anlatılır | kolon x 1330–1500 (genişlik ≈ kiriş yüksekliği 170 px; sıvalıyken bir ton açık yüz, gölgeli sol dönüş yüzü, duvara düşen yumuşak gölge); kiriş alt kotu y 766 — duvarda hafif sarkık bant + alt yüz çizgisi + 20 px gölge, böylece birleşim sıvalıyken de okunur; birleşim `joint` (1330, 766) |
 | **Çatlak** | `crack` prop'u ile çizilir (aşağıda) | çapalar `objects.crack` |
 | **Kanepe + dantel** | Nermin'in oturduğu yer | ön yüz x 514–1314, oturak üstü y 1565, sırt üstü y 1329, zemin y 1779 |
 | **Yan sehpa: tablet, çay bardağı, abajur** | Tablet insert'e eşleşme kesmesi; abajur akşam ışığı | tablet ekranı (1504, 1421) 78×52, −4° · çay (1602, 1476) · abajur x 1659 |
-| **Aile fotoğrafı** | Ev sıcaklığı; yüz yok (üç siluet) | (1478, 890) 140×190 |
+| **Aile fotoğrafı** | Ev sıcaklığı; yüz yok (üç siluet) | (1516, 900) 110×150 — kolonla perde arasındaki dar duvarda; `wallCutaway` > 0.25'te söner |
 | **Pencere + tül + kalorifer** | Gündüz ışık kaynağı, ışık hüzmesi | pencere (1760, 791) 400×540; petek (1786, 1397) 364×245 |
 | **Tavan avizesi** | Akşam genel ışığı | (1010, ~300) |
 
@@ -29,15 +29,16 @@ Duvar çatlağı bölümünün mekânı. İzleyicinin kendi evi gibi tanıdık, 
 ```
 - `kind: 'hairline-plaster'` — **kılcal sıva çatlağı**: dolgu duvarın kolonla ve kirişle birleştiği derzde ince, dalgalı çizgi (+ kiriş altı boyunca yatay kılcal, iki küçük dal). Taşıyıcı olmayan, sık görülen çatlak tipini temsil eder.
 - `kind: 'diagonal-structural'` — **diyagonal (X) çatlak**: kolon-kiriş köşesinden sol alta inen kalın ana kol, köşeye yakın kesen karşı köşegen (X), kiriş-dolgu ayrışma çizgisi ve köşede sıva kavlaması.
-- `progress` 0..1: çatlak uzunluk boyunca açılır (ana kol önce, dallar ve X sonra). Kalınlık uçlara doğru incelir; koyu çekirdek + ışık alan alt dudak + kirli hale.
-- `wallCutaway` 0..1: birleşim noktasının çevresinde düzensiz kenarlı sıva açılır; arkada **kiriş** (beton, kalıp izi), **kolon** (beton) ve **tuğla dolgu** (yatay delikli tuğla, harç derzleri) görünür; dolgu ile çerçeve arasındaki derz koyu çizgiyle ayrılır. Diyagonal çatlakta kesitin içinde çatlak tuğla derzlerini kademeli izler. Etiket yok.
-- Çapalar: `objects.crack.joint` (1330, 770), `diagonal.start/mid/end/cross` (uç: 766, 1298 — Elif'in parmağı burayı gösterir), `hairline.start/mid/end`, `box` (yakın plan dikdörtgeni 740,740 · 620×590).
+- `progress` 0..1: çatlak uzunluk boyunca açılır (ana kol önce, dallar ve X sonra).
+- Çizim dili (konturlu çizgi değil, yırtık sıva): her çatlak **tek dolu çokgen** — çizgi iki yana w(t) = wMax·sin(πt)^0.6 + 0.6 profiliyle ofsetlenir (iki uç kılcal, ortası geniş; büyüyen uç ayrıca incelir), kenarlar ~9 px'lik tohumlu kırıklarla pürüzlü. Katmanlar: bulanık kirli hale (`shade(wall,0.25)`, ≈%40) → (+1.2,+1.6) kaymış aydınlık alt dudak (`tint(wall,0.4)`) → boşluk (`shade(wall,0.65)`) → geniş kollarda derin çekirdek. Kavlamalar düzensiz oyuk: sol-üst iç kenar koyu, sağ-alt dış kenar ışık alır (ışık sağdan). `progress > 0.8`'de kolon dibinde zemine ve süpürgeliğe dökülmüş sıva kırıntıları (`CrackDebris`).
+- `wallCutaway` 0..1: birleşim noktasının çevresinde düzensiz kenarlı sıva açılır (sol yarıçap 600'e kadar, sağ yarıçap 225 ile sınırlı → pencere kornişine/perdeye taşmaz); arkada **kiriş** (beton, kalıp izi), **kolon** (beton, 170 px) ve **tuğla dolgu** (yatay delikli tuğla, yivli yüz, her tuğla tohumlu ±%6 ton ve 1–2 px kayma) görünür. Kontur yok: kiriş altında ve kolonun iki yanında 24 px yumuşak ortam kapanması; sıvanın 12 px kesit yüzü sağ/üst kenarda açık tonla, sol/üst iç kenarda tuğlaya düşen bulanık gölge. Diyagonal çatlakta kesitin içinde çatlak tuğla derzlerini kademeli, dolu ve incelen bir boşluk olarak izler. Etiket yok. Fotoğraf çerçevesi kesit açıldıkça söner (`cutawayObjectFade`).
+- Çapalar: `objects.crack.joint` (1330, 766), `diagonal.start/mid/end/cross` (uç: 766, 1298 — Elif'in parmağı burayı gösterir), `hairline.start/mid/end`, `box` (yakın plan dikdörtgeni 740,740 · 620×590).
 
 ## Işık kaynakları ve zamanlar
 | Zaman | Palet / derecelendirme | Işık |
 |---|---|---|
-| `day` (ana) | kum rengi duvar `#E3D2B3`, yüksek parlaklık | sağdaki pencereden giren güneş: pencere çevresinde aydınlık, sola-aşağı inen hüzme, halıda iki kanatlı ışık lekesi (orta kayıt gölgeli), hüzmede toz zerreleri |
-| `evening` | bütün renkler sıcak kahve-beje çarpılır (`#C29A78`), köşeler koyu | abajur `#FFD08A` (sağda, sehpada) duvara yukarı/aşağı ışık havuzu; tavan avizesi; pencerede alacakaranlık + karşı binalarda yanan pencereler; zerreler abajurun çevresinde |
+| `day` (ana) | kum rengi duvar `#E3D2B3`, yüksek parlaklık | sağdaki pencereden giren güneş: pencere çevresinde aydınlık + pencerenin solunda 600 px sıcak yansıma (screen), sola-aşağı inen hüzme, halıda iki kanatlı ışık lekesi (screen, kırmızı parlar), toz zerreleri **yalnızca hüzme hacminde**. Duvarda ışık düşüşü: x=2000'den sola doğru sıcak-kahve kararma (sol uçta %18), kartonpiyerden y≈900'e inen üst gölge, duvar–tavan ve duvar–zemin köşelerinde 80 px yumuşak gölge |
+| `evening` | bütün renkler sıcak kahve-beje çarpılır (`#C29A78`), köşeler koyu (daha güçlü vinyet) | abajur `#FFD08A` (sağda, sehpada) duvara yukarı/aşağı ışık havuzu; tavan avizesinden tavana açılan koni + zeminde havuz; pencerede alacakaranlık + karşı binalarda yanan pencereler; zerreler abajurun üstündeki sıcak havada. Petek akşam ≈%30 koyu |
 | `morning` / `night` | aynı mantıkla türetilmiş (yedek) | sabah: soğuk-altın gökyüzü; gece: lacivert derecelendirme, abajur açık |
 
 Ana ışık **her iki zamanda da sağdan** gelir (gündüz pencere, akşam abajur) → karakterlerin varsayılan sıcak rim'i (sağdan `#FFD08A`) mekânla tutarlıdır. Önerilen rim: `LIVING_ROOM.light.rim.day` / `.evening`.
@@ -51,16 +52,18 @@ Canlılık (kare donmaz): toz zerreleri (tohumlu sinüs), tül ve fon perde hafi
 | Spot | x, y | ölçek | yön | Kullanım |
 |---|---|---|---|---|
 | `elifWall` | 560, 1820 | 0.948 | sağ | Elif kanepenin sol kolu önünde, `arms="point"` ile çatlağın ucunu gösterir |
-| `nerminWall` | 1400, 1806 | 0.928 | sol (`flip`) | Nermin kolonun önünde ayakta, duvara bakar (geniş 16:9) |
+| `nerminWall` | 1262, 1806 | 0.928 | sol (`flip`) | Nermin kanepenin sağ kolu önünde ayakta, duvara bakar; kolon yüzü ve tablet açıkta kalır (kesit sahneleri dahil) |
 | `nerminWallNear` | 1190, 1812 | 0.937 | sol | Nermin Elif'e yakın (dikey iki kişilik); başı çatlağın altında kalır |
-| `nerminSofa` | 1128, 1830 | 0.962 | sol | Kanepenin sağ minderi — `NerminOnSofa` ile |
+| `nerminSofa` | 1140, 1800 | 0.92 | sol | Kanepenin sağ minderi — `NerminOnSofa` ile (ayaklar kanepe ayaklarının hemen önünde, kalça oturak üstünde) |
 | `elifCenter` | 760, 1880 | 1.033 | sağ | Elif odanın ortasında, kanepedeki Nermin'le konuşur |
 | `guestWindow` | 1880, 1830 | 0.962 | sol | Ziyaretçi/Hasan pencere önünde, güneş lekesinde |
 | `front` | 1100, 1960 | 1.146 | sağ | Halının önü, tek kişilik anlatım |
 
 - **Kadrajlar (`frames`):** `CameraFrame {x, y, zoom}` = set koordinatında kadraj merkezi; **görünen alan = çıktı boyutu / zoom** (16:9 için 1920/zoom × 1080/zoom, 9:16 için 1080/zoom × 1920/zoom). Yardımcılar: `frameRect(f, outW, outH)`, `frameViewBox(f, outW, outH)` → `<svg viewBox>`.
-  - dikey: `wide` (980,1200, 0.9) · `twoShotWall` (880,1290, 1.15) · `sofa` (1260,1400, 1.6) · `crackClose` (1060,1030, 1.75) · `hairlineClose` (1250,1020, 2.2) · `jointClose` (1270,860, 3) · `tabletClose` (4.2)
-  - yatay: `wide` (1200,1180, 0.84) · `twoShotWall` (990,1250, 1.12) · `sofaTwoShot` (1000,1420, 1.35) · `crackClose` (1050,1010, 2.6) · `hairlineClose` (1200,1010, 2.4) · `jointClose` (1250,840, 4.5) · `tabletClose` (7)
+  - dikey: `wide` (980,1200, 0.9) · `twoShotWall` (960,1300, 1.0 → x 420–1500, y 340–2260: birleşim + kolonun tamamı + iki karakter) · `sofa` (1260,1400, 1.6) · `crackClose` (1060,1030, 1.75) · `hairlineClose` (1330,1020, 2.2 — kılcal çatlak kadraj ortasında) · `jointClose` (1300,900, 2.6) · `tabletClose` (4.2)
+  - yatay: `wide` (1200,1290, 0.9 → y 690–1890, ayak altı ≈60 px, her yanda ≈130 px kaydırma payı) · `twoShotWall` (1050,1290, 0.95 → x 40–2060, y 722–1858: birleşim ve ayaklar birlikte; bu zoom'da x ≥ 1010 kalmalı) · `sofaTwoShot` (1000,1480, 1.25 → y 1048–1912) · `crackClose` (1050,1010, 2.6) · `hairlineClose` (1200,1010, 2.4) · `jointClose` (1300,860, 4.2) · `tabletClose` (7)
+  - kahraman görselleri: 16:9 `{x:1200, y:1285, zoom:0.8}` (kiriş bandı ve birleşim üstte, ayaklar ≈955 px, halı madalyonu görünür) · 9:16 = `vertical.twoShotWall`.
+- **9:16 güvenli alan (`LIVING_ROOM.safe.vertical`):** çerçeve oranı x 0.06–0.88, y 0.08–0.78 (altta ≈%22 altyazı/açıklama, sağda ≈%12 ikon şeridi). Yüzler, çatlak ve kolon bu iç dikdörtgende tutulur; sayfadaki 9:16 kırpımlarda kesikli mavi çerçeveyle gösterilir.
 - `closeups`: insert/yakın plan dikdörtgenleri (`crack`, `joint`, `tablet`, `photo`). `objects`: yukarıdaki tüm obje konumları + `rug` köşeleri, `sunPatch` (zemindeki ışık lekesi), `socket`.
 
 ## Katman ayrımı (set ↔ karakter)
@@ -72,8 +75,15 @@ Canlılık (kare donmaz): toz zerreleri (tohumlu sinüs), tül ve fon perde hafi
 ```
 - **Set (back):** tavan, duvar (doku, kolon çıkıntısı, kartonpiyer, süpürgelik), çatlak ve sıva kesiti, avize, aile fotoğrafı, pencere/tül/fon perde/nazar boncuğu, petek, priz + şarj kablosu, vitrin, köşe bitkisi, halı, zemindeki güneş lekesi, kanepe (dantel ve kırlentlerle), yan sehpa (abajur, tablet, çay bardağı). Duvara düşen lamba havuzları da arka katmanda (karakterin arkasında kalır).
 - **Set (front):** havadaki ışık (hüzme, abajur/avize halesi, toz zerreleri) ve bulanık ön plan: sol altta deve tabanı bitkisi, sağ altta berjer koltuğun kolu, altta orta sehpa kenarı (dantel örtü, cam şekerlik). Yakın planlarda `hideForeground` ile kapatılabilir. Ön plan objeleri yüzleri kapatmaz (y ≥ 1480, kenarlarda).
-- **Karakter:** kendi zemin gölgesi ve oturma mobilyası. Nermin'in `sit` pozundaki tahta sandalye karakterin parçasıdır; **`NerminOnSofa`** onu CSS ile gizler ve minderde çöküntü gölgesi ekler (yalnızca Nermin + `sit`; karakter dosyası değişmez, iç yapı değişirse sandalye geri görünür).
+- **Karakter entegrasyonu:** `LivingRoomGroundShadow({x, y, scale, time})` — karakterden önce çizilir: koyu temas elipsi (rx 70·ölçek, %35) + bulanık geniş elips (rx 110·ölçek, %18–24), ışık sağdan olduğu için 15 px sola kayık. `LivingRoomCharacterGrade({time})` — akşamda karakteri RGB (0.84, 0.75, 0.66) ile çarpan filtre (gündüz etkisiz; `LIVING_ROOM.characterGrade`), rim yine sağdan `LIVING_ROOM.light.rim.evening`. Sayfa ve kahraman görselleri bu ikisini kullanır.
+- **Karakter:** kendi zemin gölgesi ve oturma mobilyası. Nermin'in `sit` pozundaki tahta sandalye karakterin parçasıdır; **`NerminOnSofa`** (`time` alır) onu CSS ile gizler; kalçanın arkasında koyu oturak boşluğu, minder ön yüzünde basınç kıvrımları ekler, kanepenin sağ kolunu dış uyluğun önüne yeniden çizer ve karakterin kendi gölgesini kapatır (`shadow={false}`, çift gölge yok). Yalnızca Nermin + `sit`; karakter dosyası değişmez. **Kırılgan nokta:** `.lr-sofa-sit > g > g > g > g[filter] > g:nth-child(-n+3)` seçicisi Nermin'in iç yuvalanmasına bağlıdır — karakter sahibinden `chair?: boolean` prop'u istenmeli, gelince seçici kaldırılmalı.
 - Kanepe ve sehpa arka katmanda olduğu için karakterler her zaman bunların **önünde** durur; spot'lar mobilyaların önüne (y > 1780) konmuştur.
+
+## Malzeme ve detay notları
+- **Kanepe:** sırt minderlerinde düğme/kıvrım yok (yüz gibi okunuyordu); sağ üçte birde yumuşak dikey ışık. Oturak minderleri arasında koyu derz.
+- **Halı:** arka kenar gölgede → ön kenar aydınlık gradyan, ≈6 px aralıklı perspektif atkı dokusu, ortası hafif aşınmış, ön kenar boyunca 6 px bulanık temas gölgesi, püsküller 3 lifli hafif yelpaze (arka kenarda kısa ve soluk).
+- **Vitrin:** kulplar orta kayıtta (camın üstünde değil), camlarda hafif soğuk ton, raf bölmelerinin üstünde iç gölge.
+- **Petek:** solda gölge / sağda ışık gradyanı, denizlik altında ortam kapanması, duvara düşen yumuşak gölge; tülden parlak görünmez.
 
 ## Görsel üretim (İngilizce)
 **Style sentence (shared with characters):**

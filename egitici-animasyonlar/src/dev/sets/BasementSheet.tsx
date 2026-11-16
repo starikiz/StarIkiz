@@ -20,7 +20,7 @@ const S = BASEMENT.spots;
 export const SHEET_W = 3600;
 export const SHEET_H = 2800;
 
-type Cast = 'none' | 'inspect' | 'all';
+type Cast = 'none' | 'inspect' | 'layer' | 'all';
 
 /** Elif'in fener tuttuğu el (ekranda kolona yakın olan) */
 const elifProps = {x: S.elifInspect.x, y: S.elifInspect.y, scale: S.elifInspect.scale, pose: 'stand' as const, arms: 'point' as const, expr: 'thinking' as const, flip: true, lookX: 0.7, lookY: 0.05, seed: 0.31};
@@ -40,7 +40,7 @@ const Actors: React.FC<{cast: Cast; frame: number; pxScale?: number}> = ({cast, 
   );
   return (
     <g>
-      {cast === 'all' ? (
+      {cast === 'all' || cast === 'layer' ? (
         <>
           {shadow(S.nermin.x, S.nermin.y, S.nermin.scale)}
           <Nermin x={S.nermin.x} y={S.nermin.y} scale={S.nermin.scale} pose="stand" flip expr="worried" arms="hands-mouth" lookX={0.6} seed={5} />
@@ -113,6 +113,7 @@ const FrameOutlines: React.FC = () => {
       {draw(H.closeUp, 1920, 1080, '#E5534B', '16:9 yakın')}
       {draw(V.wide, 1080, 1920, '#CAF776', '9:16 geniş', '30 16')}
       {draw(V.twoShot, 1080, 1920, '#DCB7FA', '9:16 ikili', '30 16')}
+      {draw(V.group, 1080, 1920, '#7FD3F7', '9:16 grup', '12 12')}
       {/* dikey güvenli şerit (16:9 genişte orta şerit) */}
     </g>
   );
@@ -139,6 +140,7 @@ export const BasementSheet: React.FC = () => {
   const vcrops: {fr: CameraFrame; t: string; p?: Partial<BasementProps>; cast?: Cast}[] = [
     {fr: V.wide, t: '9:16 geniş', cast: 'all'},
     {fr: V.twoShot, t: '9:16 ikili'},
+    {fr: V.group, t: '9:16 grup', cast: 'all'},
     {fr: V.inspect, t: '9:16 inceleme'},
     {fr: V.closeUp, t: '9:16 yakın', cast: 'none', p: {time: 'night', damage: 1, inspect: 1, inspectFrom: {x: 1150, y: 1560}, inspectTorch: false}},
   ];
@@ -164,8 +166,8 @@ export const BasementSheet: React.FC = () => {
         <View x={930} y={1030} w={850} h={850} vb={FULL_VB} title="Yalnız arka katman (back)">
           <Scene p={{time: 'night', damage: 0.9}} cast="none" frontOn={false} />
         </View>
-        <View x={1820} y={1030} w={850} h={850} vb={FULL_VB} title="Arka + karakter + ön katman (front)">
-          <Scene p={{time: 'night', damage: 0.9}} cast="inspect" />
+        <View x={1820} y={1030} w={850} h={850} vb={FULL_VB} title="Arka + karakter + ön katman (front)" note="tripod Nermin'in önünde">
+          <Scene p={{time: 'night', damage: 0.9}} cast="layer" />
         </View>
         {/* hasar ilerleyişi */}
         <rect x={2704} y={1024} width={862} height={862} rx={14} fill={PANEL} />
@@ -222,9 +224,9 @@ export const BasementSheet: React.FC = () => {
           );
         })}
         {vcrops.map((c, i) => {
-          const w = 432;
-          const h = 768;
-          const x = 1580 + i * 500;
+          const w = 380;
+          const h = 676;
+          const x = 1580 + i * 402;
           const y = 1960;
           return (
             <View key={c.t} x={x} y={y} w={w} h={h} vb={basementViewBox(c.fr, 1080, 1920)} title={c.t}>
@@ -246,7 +248,7 @@ const Film: React.FC<{w: number; h: number}> = ({w, h}) => (
         <stop offset="1" stopColor="#05080F" stopOpacity={0.45} />
       </radialGradient>
       <filter id="bsGrain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={8} />
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={1} seed={8} />
         <feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1 0" />
       </filter>
     </defs>

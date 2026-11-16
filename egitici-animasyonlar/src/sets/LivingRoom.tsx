@@ -305,8 +305,8 @@ export const LIVING_ROOM = {
     // görünen alan = (1080/zoom) × (1920/zoom)
     vertical: {
       wide: {x: 980, y: 1200, zoom: 0.9},
-      /** iki kişi + birleşim + kolon: x 390–1470, y 340–2260 */
-      twoShotWall: {x: 930, y: 1300, zoom: 1.0},
+      /** iki kişi + birleşim + kolonun tamamı (1330–1500): x 420–1500, y 340–2260; Elif solda ≈40 px pay */
+      twoShotWall: {x: 960, y: 1300, zoom: 1.0},
       sofa: {x: 1260, y: 1400, zoom: 1.6},
       /** kılcal çatlak kadraj ortasında (sağ ikon şeridinden uzak) */
       hairlineClose: {x: 1330, y: 1020, zoom: 2.2},

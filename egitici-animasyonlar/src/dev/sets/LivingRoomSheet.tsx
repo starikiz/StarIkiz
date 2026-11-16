@@ -157,9 +157,10 @@ const FrameOutlines: React.FC<{which: 'h' | 'v'}> = ({which}) => {
       </g>
       {list.map(([k, f], i) => {
         const r = which === 'h' ? frameRect(f, 1920, 1080) : frameRect(f, 1080, 1920);
-        // küçük kadrajlarda etiket dışarıda (üstte), sırayla kaydırılır
+        // kısa kod (Y = yatay 16:9, D = dikey 9:16) sol üst köşede; açılımı sağdaki "Kadraj kodları" listesinde
+        const code = `${which === 'h' ? 'Y' : 'D'}${i + 1}`;
         const small = r.w < 700;
-        return <Tag key={k} x={r.x + 10} y={small ? r.y - 16 - (i % 2) * 100 : r.y + 92} t={k} c={col} size={small ? 64 : 80} />;
+        return <Tag key={k} x={small ? (which === 'h' ? r.x + r.w + 6 : r.x - 6) : r.x + 10} y={small ? r.y + 70 + (i % 3) * 64 : r.y + 84} t={code} c={col} size={small ? 60 : 76} anchor={small && which === 'v' ? 'end' : 'start'} />;
       })}
     </g>
   );
@@ -171,7 +172,7 @@ const SPOT_TAG: Partial<Record<keyof typeof SP, [number, number]>> = {
   nerminWall: [70, 92],
   nerminWallNear: [-10, 200],
   nerminSofa: [-150, 120],
-  front: [130, 40],
+  front: [-40, 170],
 };
 const SpotMarks: React.FC = () => (
   <g fontFamily={FONT}>
@@ -288,7 +289,7 @@ export const LivingRoomSheet: React.FC = () => {
         <Cell x={col(1)} y={r2} s={s} label="Kanepe sahnesi (akşam)" sub="NerminOnSofa · Elif ortada">
           <RoomScene time="evening" cast="sofa" crack={HAIR} />
         </Cell>
-        <Cell x={col(2)} y={r2} s={s} label="Kamera kadrajları" sub="yeşil 16:9 · lila 9:16 · düz çizgi = geniş" vb="0 150 2400 2400">
+        <Cell x={col(2)} y={r2} s={s} label="Kamera kadrajları" sub="yeşil Y = 16:9 · lila D = 9:16 · düz çizgi = geniş">
           <RoomScene time="day" cast="all" crack={DIAG} />
           <FrameOutlines which="h" />
           <FrameOutlines which="v" />
@@ -307,32 +308,43 @@ export const LivingRoomSheet: React.FC = () => {
               <text x={infoX + 106 + (i % 2) * 270} y={r1 + 138 + Math.floor(i / 2) * 76} fill={INK_SOFT} fontSize={20}>{c}</text>
             </g>
           ))}
-          <text x={infoX + 36} y={r1 + 380} fill={ACCENT} fontSize={34} fontWeight={700}>Durma noktaları</text>
+          <text x={infoX + 36} y={r1 + 336} fill={ACCENT} fontSize={34} fontWeight={700}>Durma noktaları</text>
           {Object.entries(SP).map(([k, v], i) => (
-            <text key={k} x={infoX + 36} y={r1 + 430 + i * 40} fill={INK} fontSize={21}>
+            <text key={k} x={infoX + 36} y={r1 + 376 + i * 32} fill={INK} fontSize={21}>
               {`${i + 1}. ${k}: x ${v.x}, y ${v.y}, ölçek ${v.scale}, ${v.facing === 'left' ? 'sola' : 'sağa'}`}
             </text>
           ))}
-          <text x={infoX + 36} y={r1 + 760} fill={ACCENT} fontSize={34} fontWeight={700}>Işık</text>
+          <text x={infoX + 36} y={r1 + 632} fill={ACCENT} fontSize={34} fontWeight={700}>Kadraj kodları</text>
+          {Object.entries(LR.frames.horizontal).map(([k, f], i) => (
+            <text key={'hk' + k} x={infoX + 36} y={r1 + 672 + i * 32} fill={H_COL} fontSize={21} fontWeight={600}>
+              {`Y${i + 1} ${k} · ${f.zoom}`}
+            </text>
+          ))}
+          {Object.entries(LR.frames.vertical).map(([k, f], i) => (
+            <text key={'vk' + k} x={infoX + 330} y={r1 + 672 + i * 32} fill={V_COL} fontSize={21} fontWeight={600}>
+              {`D${i + 1} ${k} · ${f.zoom}`}
+            </text>
+          ))}
+          <text x={infoX + 36} y={r1 + 938} fill={ACCENT} fontSize={34} fontWeight={700}>Işık</text>
           {[
             'Gündüz: pencere (sağ) · hüzme + zemin lekesi',
             'Akşam: abajur (sağ) + avize · #FFD08A',
             'Karakter rim: sağdan sıcak (varsayılan)',
             'Toz zerreleri, tül, yaprak, buhar: canlı',
           ].map((t, i) => (
-            <text key={i} x={infoX + 36} y={r1 + 810 + i * 40} fill={INK} fontSize={21}>{t}</text>
+            <text key={i} x={infoX + 36} y={r1 + 978 + i * 30} fill={INK} fontSize={21}>{t}</text>
           ))}
-          <text x={infoX + 36} y={r1 + 1010} fill={ACCENT} fontSize={34} fontWeight={700}>Çatlak (prop crack)</text>
+          <text x={infoX + 36} y={r1 + 1130} fill={ACCENT} fontSize={34} fontWeight={700}>Çatlak (prop crack)</text>
           {[
             "hairline-plaster: dolgu–kolon/kiriş derzinde kılcal",
             "diagonal-structural: birleşimden inen X çatlak",
             'progress 0..1 · wallCutaway 0..1 sıvayı açar',
           ].map((t, i) => (
-            <text key={i} x={infoX + 36} y={r1 + 1060 + i * 40} fill={INK} fontSize={21}>{t}</text>
+            <text key={i} x={infoX + 36} y={r1 + 1170 + i * 30} fill={INK} fontSize={21}>{t}</text>
           ))}
-          <text x={infoX + 36} y={r1 + 1240} fill={ACCENT} fontSize={34} fontWeight={700}>Katman ayrımı</text>
+          <text x={infoX + 36} y={r1 + 1290} fill={ACCENT} fontSize={34} fontWeight={700}>Katman ayrımı</text>
           {['Set: duvar, mobilya, kanepe, sehpa, objeler', 'Karakter: sandalye (Nermin otururken gizlenir)', 'Ön: bitki, berjer, orta sehpa, ışık havası'].map((t, i) => (
-            <text key={i} x={infoX + 36} y={r1 + 1290 + i * 40} fill={INK} fontSize={21}>{t}</text>
+            <text key={i} x={infoX + 36} y={r1 + 1330 + i * 30} fill={INK} fontSize={21}>{t}</text>
           ))}
         </g>
         {/* 3. satır: kadraj kırpımları */}

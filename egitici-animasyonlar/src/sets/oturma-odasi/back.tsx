@@ -52,12 +52,6 @@ export const Shell: React.FC<{u: string; pal: Pal; time: TimeOfDay}> = ({u, pal,
           <stop offset="0.35" stopColor={pal.wall} />
           <stop offset="1" stopColor={shade(pal.wall, 0.05)} />
         </linearGradient>
-        <linearGradient id={`${u}wallh`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#000" stopOpacity={eve ? 0.42 : 0.2} />
-          <stop offset="0.22" stopColor="#000" stopOpacity={0} />
-          <stop offset="0.8" stopColor="#000" stopOpacity={0} />
-          <stop offset="1" stopColor="#000" stopOpacity={eve ? 0.3 : 0.08} />
-        </linearGradient>
         <linearGradient id={`${u}floorv`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={shade(pal.floor, 0.28)} />
           <stop offset="0.25" stopColor={shade(pal.floor, 0.08)} />

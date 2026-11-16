@@ -42,10 +42,10 @@ export const STREET = {
   scaleAt,
   horizonY: HORIZON_Y,
   spots: {
-    elif: {x: 760, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
+    elif: {x: 690, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
     hasan: {x: 1520, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
     // 9:16 ikili kadrajı için Hasan (sağdaki Reels/TikTok düğme sütunundan uzak)
-    hasanDikey: {x: 1440, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
+    hasanDikey: {x: 1410, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
     nermin: {x: 1740, y: FLOOR_Y + 20, scale: scaleAt(FLOOR_Y + 20), facing: 'left'},
     // ön plana yakın (daha büyük) — tek kişilik orta plan / anlatım. Kadrajları: frames.*.onSol / frames.*.onSag
     onSol: {x: 640, y: 2010, scale: scaleAt(2010), facing: 'right'},
@@ -53,7 +53,7 @@ export const STREET = {
     // bina önü kaldırımda (uzak figür, ≈ 90 px; kapı 92 px) — uzak lambadan ve cephe kenarından açıkta
     binaOnu: {x: 1630, y: 1574, scale: scaleAt(1574), facing: 'left'},
     // çınar gövdesinin arkasından geçiş (örtme testi): ön katmandaki gövde bu noktadaki karakteri örter
-    agacArkasi: {x: TREE.x, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
+    agacArkasi: {x: TREE.x + 56, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
     // Stari: 1. kat balkonunun küpeştesinde durur. Çıkış animasyonu: y'yi stariBalcony.hiddenY → bu y'ye taşıyın ve
     // Stari'yi stariBalcony.clip ile kırpın (parapetin arkasından yükselir; ön katman parapeti alt kısmı örter).
     // Kesitten (xray) ÖNCE balkondan çıkmalıdır: stariBalcony.visible(xray) false olunca Stari'yi çizmeyin / soldurun.
@@ -110,7 +110,7 @@ export const STREET = {
   frames: {
     vertical: {
       genis: fr(1170, 1200, 0.8), // tüm bina + iki karakter (1350×2400)
-      ikili: fr(1170, 1330, 1.0), // Elif + Hasan (hasanDikey spot'u ile), bina alt katları
+      ikili: fr(1120, 1330, 1.0), // Elif + Hasan (hasanDikey spot'u ile), bina alt katları
       bina: fr(1200, 1170, 1.25), // bina tam boy (xray için)
       zeminKat: fr(1200, 1400, 1.6), // dükkân/yumuşak kat
       kisaKolon: fr(1040, 1500, 2.6), // bant pencere + kısa kolon B2
@@ -121,7 +121,7 @@ export const STREET = {
     },
     horizontal: {
       genis: fr(1200, 1272, 0.8), // 2400×1350: çatıdan ön kaldırıma (alt kenar 1947)
-      orta: fr(1155, 1480, 1.2), // iki karakter tam boy + zemin + bodrum (alt kenar 1930)
+      orta: fr(1110, 1480, 1.2), // iki karakter tam boy + zemin + bodrum (alt kenar 1930)
       bina: fr(1200, 1140, 1.0), // bina tam boy (xray için)
       zeminKat: fr(1200, 1420, 1.9),
       kisaKolon: fr(1050, 1528, 3.2),

@@ -98,7 +98,7 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
 
       <g mask={`url(#${id('wipe')})`}>
       {/* zemin altı kesit: toprak, yırtık "kesit çizgisi" kenarı ile zemine oyulmuş açıklık */}
-      <path d={soilPath} fill={SOIL_LIP} transform="translate(0 -6)" />
+
       <g clipPath={`url(#${id('soilClip')})`}>
         <rect x={SX0} y={PAVE_Y - 10} width={SX1 - SX0} height={botY - PAVE_Y + 40} fill={`url(#${id('soil')})`} />
         {/* altta kalan kaldırım/bordür/yol izleri (zeminin açıldığı okunsun) */}
@@ -110,6 +110,8 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
         {/* iç gölge: üst kenardan içeri */}
         <rect x={SX0} y={PAVE_Y - 10} width={SX1 - SX0} height={80} fill={`url(#${id('soilShade')})`} />
       </g>
+      {/* koyu kesit dudağı (üst kenar, 6 px) */}
+      <path d={`M${topEdge.join(' L')}`} fill="none" stroke={SOIL_LIP} strokeWidth={6} strokeLinejoin="round" />
       {/* krem kesit tarama kenarı */}
       <path d={soilPath} fill="none" stroke={CREAM} strokeWidth={2.2} strokeDasharray="10 7" opacity={0.75} />
       <rect x={BX0 - 70} y={PAVE_Y - 3} width={BX1 - BX0 + 140} height={5} fill="#8E8B86" />

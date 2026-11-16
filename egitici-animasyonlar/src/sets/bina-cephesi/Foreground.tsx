@@ -173,8 +173,8 @@ export const Foreground: React.FC<{c: Ctx; xray: number}> = ({c, xray}) => {
       </g>
       {/* bulanık ön plan: dubalar (alt köşeler) */}
       <g filter={`url(#${id('fgBlur2')})`}>
-        <Bollard c={c} x={640} baseY={2660} />
-        <Bollard c={c} x={1670} baseY={2720} />
+        <Bollard c={c} x={470} baseY={2660} />
+        <Bollard c={c} x={1960} baseY={2720} />
       </g>
     </g>
   );
