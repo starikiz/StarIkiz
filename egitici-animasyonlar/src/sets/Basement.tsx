@@ -1105,109 +1105,201 @@ const Clutter: React.FC<{fogc: Fogc}> = ({fogc}) => {
   );
 };
 
-const Car: React.FC<{fogc: Fogc; T: TimeLook}> = ({fogc}) => {
-  const Z = 7.4;
-  const body = fogc(C.car, Z);
-  const dark = shade(body, 0.3);
-  const glass = fogc('#1D2635', Z);
-  const sX = 1.35;
+/** Arkadan görülen markasız hatchback: koridora bakan sol yan yüz (X = X0) + arka yüz (Z = Z0). 3 ton: tüpten aydınlanan
+ *  tavan/omuz kenarı, orta yan yüz, koyu marşpiyel; sönük stop lambaları; tampon altında yumuşak temas gölgesi. */
+const Car: React.FC<{fogc: Fogc; T: TimeLook; X0: number; Z0: number; L?: number; tone?: string; haze?: number; url: (n: string) => string}> = ({fogc, T, X0, Z0, L = 3.95, tone = C.car, haze = 0, url}) => {
+  const W = 1.76;
+  const zm = Z0 + 0.5;
+  const hz = (c: string, z = zm) => mixHex(fogc(c, z), T.fog, haze);
+  const body = hz(tone);
+  const mid = hz(shade(tone, 0.1), Z0 + L * 0.5);
+  const dark = hz(shade(tone, 0.38));
+  const lit = hz(tint(tone, 0.28));
+  const glass = hz('#1A2231');
+  const rubber = hz('#12161E');
+  const Z1 = Z0 + L;
+  const wheel = (zc: number, r: number) => smooth(Array.from({length: 12}, (_, i) => {
+    const a = (i / 12) * Math.PI * 2;
+    return P(X0, 0.31 + Math.sin(a) * r, zc + Math.cos(a) * r);
+  }));
+  const cx = (W / 2) * 100;
   return (
     <g>
-      {/* yan yüz (koridora bakan) */}
-      <path d={qp([sX, 0.32, Z], [sX, 0.32, 11.1], [sX, 0.95, 11.1], [sX, 0.98, Z])} fill={shade(body, 0.12)} />
-      <path d={qp([sX + 0.08, 0.98, Z + 0.25], [sX + 0.12, 0.98, 10.4], [sX + 0.18, 1.38, 10.0], [sX + 0.16, 1.42, Z + 0.6])} fill={glass} />
-      <path d={qp([sX + 0.1, 1.0, 9.0], [sX + 0.1, 1.0, 9.08], [sX + 0.14, 1.4, 9.08], [sX + 0.14, 1.4, 9.0])} fill={shade(body, 0.2)} />
-      {[8.0, 10.3].map((z, i) => {
-        const c = P(sX, 0.3, z);
-        const s = F / z;
-        return <ellipse key={i} cx={c.x} cy={c.y} rx={s * 0.12} ry={s * 0.3} fill="#141820" />;
-      })}
-      {/* arka yüz */}
-      <g transform={planeT(2.25, 0, Z)}>
-        <ellipse cx={0} cy={2} rx={110} ry={9} fill="#0A0D14" opacity={0.6} />
-        <rect x={-84} y={-34} width={24} height={34} rx={5} fill="#12161E" />
-        <rect x={60} y={-34} width={24} height={34} rx={5} fill="#12161E" />
-        <path d="M-90 -34 L-90 -88 Q-90 -98 -80 -100 L80 -100 Q90 -98 90 -88 L90 -34 Q90 -26 82 -26 L-82 -26 Q-90 -26 -90 -34Z" fill={body} />
-        <path d="M-90 -60 L90 -60 L90 -34 Q90 -26 82 -26 L-82 -26 Q-90 -26 -90 -34Z" fill={shade(body, 0.12)} />
-        <path d="M-88 -92 Q-88 -99 -80 -100 L80 -100 Q88 -99 88 -92 L88 -88 L-88 -88Z" fill={tint(body, 0.18)} />
-        {/* arka cam */}
-        <path d="M-70 -100 L-58 -140 Q-56 -145 -50 -145 L50 -145 Q56 -145 58 -140 L70 -100Z" fill={glass} />
-        <path d="M-54 -143 L54 -143 L56 -138 L-56 -138Z" fill={tint(body, 0.1)} opacity={0.6} />
-        <path d="M-40 -104 L-22 -136 L-10 -136 L-28 -104Z" fill="#CFE8F5" opacity={0.18} />
-        <path d="M14 -104 L26 -136 L32 -136 L20 -104Z" fill="#CFE8F5" opacity={0.12} />
-        {/* stop lambaları */}
-        <path d="M-88 -90 L-62 -90 L-62 -74 Q-62 -70 -66 -70 L-88 -70Z" fill="#7A2630" />
-        <path d="M88 -90 L62 -90 L62 -74 Q62 -70 66 -70 L88 -70Z" fill="#7A2630" />
-        <rect x={-86} y={-88} width={22} height={4} fill="#C0545A" opacity={0.6} />
-        <rect x={64} y={-88} width={22} height={4} fill="#C0545A" opacity={0.6} />
-        {/* plaka (boş) */}
-        <rect x={-28} y={-58} width={56} height={14} rx={1.5} fill={fogc('#D9DEE4', Z)} />
-        <rect x={-28} y={-58} width={7} height={14} rx={1.5} fill={fogc('#2D4F9A', Z)} />
-        {/* tampon */}
-        <rect x={-90} y={-40} width={180} height={8} rx={3} fill={dark} />
-        <rect x={-30} y={-96} width={60} height={4} rx={2} fill={shade(body, 0.2)} />
-        {/* toz */}
-        <rect x={-90} y={-100} width={180} height={74} fill="#C8B9A0" opacity={0.06} />
+      {/* zemin gölgesi (araç altı) */}
+      <path d={qp([X0 - 0.06, 0, Z0 - 0.08], [X0 + W + 0.06, 0, Z0 - 0.08], [X0 + W + 0.06, 0, Z1], [X0 - 0.06, 0, Z1])} fill="#06080E" opacity={0.55} filter={url('soft3')} />
+      {/* ── yan yüz ── */}
+      <path d={qp([X0, 0.42, Z0 + 0.03], [X0, 0.42, Z1 - 0.08], [X0, 0.9, Z1 - 0.2], [X0, 0.93, Z0 + 0.08])} fill={mid} />
+      <path d={qp([X0, 0.2, Z0 + 0.12], [X0, 0.2, Z1 - 0.18], [X0, 0.42, Z1 - 0.08], [X0, 0.42, Z0 + 0.03])} fill={dark} />
+      <path d={qp([X0, 0.88, Z0 + 0.06], [X0, 0.88, Z1 - 0.18], [X0, 0.93, Z1 - 0.2], [X0, 0.93, Z0 + 0.08])} fill={lit} opacity={0.8} />
+      {/* kapı derzleri */}
+      {[Z0 + 1.35, Z0 + 2.45].map((z, i) => (
+        <path key={i} d={qp([X0, 0.25, z], [X0, 0.25, z + 0.02], [X0, 0.92, z + 0.02], [X0, 0.92, z])} fill={dark} opacity={0.6} />
+      ))}
+      {/* tekerlekler: çamurluk boşluğu + lastik + jant */}
+      {[Z0 + 0.72, Z1 - 0.78].map((zc, i) => (
+        <g key={i}>
+          <path d={wheel(zc, 0.38)} fill={hz('#0E121A')} />
+          <path d={wheel(zc, 0.31)} fill={rubber} />
+          <path d={wheel(zc, 0.18)} fill={hz('#5C6672')} />
+          <path d={wheel(zc, 0.07)} fill={hz('#2A3038')} />
+        </g>
+      ))}
+      {/* cam evi + direkler */}
+      <path d={qp([X0 + 0.05, 0.94, Z0 + 0.2], [X0 + 0.05, 0.94, Z1 - 0.62], [X0 + 0.12, 1.37, Z1 - 1.3], [X0 + 0.12, 1.37, Z0 + 0.58])} fill={body} />
+      <path d={qp([X0 + 0.06, 0.97, Z0 + 0.62], [X0 + 0.06, 0.97, Z1 - 0.7], [X0 + 0.12, 1.33, Z1 - 1.33], [X0 + 0.12, 1.33, Z0 + 0.82])} fill={glass} />
+      <path d={qp([X0 + 0.07, 0.97, Z0 + 1.95], [X0 + 0.07, 0.97, Z0 + 2.05], [X0 + 0.12, 1.33, Z0 + 2.02], [X0 + 0.12, 1.33, Z0 + 1.93])} fill={body} />
+      <path d={qp([X0 + 0.07, 1.0, Z0 + 0.9], [X0 + 0.07, 1.0, Z0 + 1.3], [X0 + 0.11, 1.3, Z0 + 1.25], [X0 + 0.11, 1.3, Z0 + 1.0])} fill="#CFE8F5" opacity={0.08} />
+      {/* tüpten aydınlanan tavan kenarı */}
+      <path d={qp([X0 + 0.12, 1.37, Z0 + 0.58], [X0 + 0.12, 1.37, Z1 - 1.3], [X0 + 0.2, 1.45, Z1 - 1.36], [X0 + 0.2, 1.45, Z0 + 0.62])} fill={lit} />
+      {/* ── arka yüz (yerel cm, köken arka orta / zemin) ── */}
+      <g transform={planeT(X0 + W / 2, 0, Z0)}>
+        <ellipse cx={0} cy={1.5} rx={cx + 14} ry={7} fill="#04060B" opacity={0.55} filter={url('soft3')} />
+        <ellipse cx={0} cy={0.5} rx={cx - 6} ry={2.5} fill="#04060B" opacity={0.7} />
+        <rect x={-cx + 4} y={-33} width={24} height={33} rx={5} fill={rubber} />
+        <rect x={cx - 28} y={-33} width={24} height={33} rx={5} fill={rubber} />
+        {/* gövde: koyu alt bant (tampon/marşpiyel), orta, aydınlık omuz */}
+        <path d={`M${-cx} -40 L${-cx} -88 Q${-cx} -96 ${-cx + 8} -97 L${cx - 8} -97 Q${cx} -96 ${cx} -88 L${cx} -40 Q${cx} -24 ${cx - 10} -24 L${-cx + 10} -24 Q${-cx} -24 ${-cx} -40Z`} fill={body} />
+        <path d={`M${-cx} -50 L${cx} -50 L${cx} -40 Q${cx} -24 ${cx - 10} -24 L${-cx + 10} -24 Q${-cx} -24 ${-cx} -40Z`} fill={dark} />
+        <path d={`M${-cx + 2} -91 Q${-cx + 2} -96 ${-cx + 9} -97 L${cx - 9} -97 Q${cx - 2} -96 ${cx - 2} -91 L${cx - 2} -88 L${-cx + 2} -88Z`} fill={lit} />
+        <rect x={-cx} y={-42} width={cx * 2} height={3} fill={shade(dark, 0.3)} />
+        {/* arka cam + tavan (üst kenar tüpten aydınlık) */}
+        <path d={`M${-cx + 14} -97 L${-cx + 26} -136 Q${-cx + 28} -141 ${-cx + 34} -141 L${cx - 34} -141 Q${cx - 28} -141 ${cx - 26} -136 L${cx - 14} -97Z`} fill={body} />
+        <path d={`M${-cx + 19} -99 L${-cx + 29} -132 L${cx - 29} -132 L${cx - 19} -99Z`} fill={glass} />
+        <path d={`M${-cx + 30} -141 L${cx - 30} -141 L${cx - 32} -145 L${-cx + 32} -145Z`} fill={lit} />
+        <path d="M-30 -102 L-16 -129 L-8 -129 L-22 -102Z" fill="#CFE8F5" opacity={0.1} />
+        {/* sönük stop lambaları */}
+        <path d={`M${-cx + 2} -88 L${-cx + 26} -88 L${-cx + 26} -74 Q${-cx + 26} -70 ${-cx + 22} -70 L${-cx + 2} -70Z`} fill={hz('#5A2329')} />
+        <path d={`M${cx - 2} -88 L${cx - 26} -88 L${cx - 26} -74 Q${cx - 26} -70 ${cx - 22} -70 L${cx - 2} -70Z`} fill={hz('#5A2329')} />
+        <rect x={-cx + 4} y={-86} width={18} height={3} rx={1.5} fill={hz('#A04C52')} opacity={0.55} />
+        <rect x={cx - 22} y={-86} width={18} height={3} rx={1.5} fill={hz('#A04C52')} opacity={0.55} />
+        {/* boş plaka */}
+        <rect x={-26} y={-60} width={52} height={13} rx={1.5} fill={hz('#C9CFD6')} />
+        <rect x={-26} y={-60} width={6} height={13} rx={1.5} fill={hz('#2D4F9A')} />
+        <rect x={-14} y={-93} width={28} height={3} rx={1.5} fill={shade(body, 0.2)} />
+        <rect x={-cx} y={-97} width={cx * 2} height={73} fill="#C8B9A0" opacity={0.05} />
       </g>
     </g>
   );
 };
 
+/** Çalışma projektörü — 3/4 görünüş: sola-kameraya dönük lens yüzü, sarı gövde (aydınlık üst, orta yan, koyu alt yüz),
+ *  direk tepesine bağlı U-çatal, koyu havalandırma kanatları. */
 const WorkLamp: React.FC<{lamp: number; url: (n: string) => string}> = ({lamp, url}) => {
   const metal = '#3B4350';
-  const yel = '#E3A93A';
-  const head = P(LAMP.X, LAMP.Y, LAMP.Z);
+  const yel = '#D99E33';
+  const foot = P(LAMP.X, 0, LAMP.Z);
+  const k = F / LAMP.Z / 100;
+  const lens = {x: foot.x - 16 * k, y: foot.y - 163 * k};
+  const em = 0.6; // yayıcı yüz parlaklığı (göz çekmesin diye %40 kısık)
   return (
     <g>
-      <ellipse cx={head.x - 110} cy={head.y - 8} rx={190} ry={160} fill={url('lampHalo')} opacity={0.45 * lamp} style={{mixBlendMode: 'screen'}} />
+      <ellipse cx={lens.x - 70} cy={lens.y + 4} rx={170} ry={140} fill={url('lampHalo')} opacity={0.32 * lamp} style={{mixBlendMode: 'screen'}} />
       <g transform={planeT(LAMP.X, 0, LAMP.Z)}>
         <ellipse cx={0} cy={3} rx={58} ry={7} fill="#090C12" opacity={0.45} />
         {/* tripod */}
         <path d="M-1 -70 L-48 0 L-42 0 L1 -64Z" fill={metal} />
         <path d="M1 -70 L46 0 L52 0 L3 -64Z" fill={shade(metal, 0.2)} />
         <path d="M0 -70 L10 4 L15 4 L3 -70Z" fill={tint(metal, 0.12)} />
-        <rect x={-2.5} y={-152} width={5} height={88} fill={tint(metal, 0.1)} />
+        <rect x={-2.5} y={-141} width={5} height={77} fill={tint(metal, 0.1)} />
+        <rect x={-2.5} y={-141} width={1.6} height={77} fill={tint(metal, 0.35)} opacity={0.6} />
         <rect x={-4} y={-74} width={8} height={10} rx={2} fill={shade(metal, 0.2)} />
-        {/* boyunduruk + kafa (sola bakar) */}
-        <path d="M-2 -150 L-14 -150 L-14 -170 L-10 -170 L-10 -154 L-2 -154Z" fill={metal} />
-        <g transform="translate(-10 -162) rotate(-8)">
-          <rect x={-6} y={-16} width={30} height={32} rx={4} fill={yel} />
-          <rect x={-6} y={-16} width={30} height={7} rx={3} fill={tint(yel, 0.3)} />
-          <rect x={14} y={-16} width={10} height={32} rx={3} fill={shade(yel, 0.2)} />
-          {[0, 5, 10, 15].map((x) => (
-            <rect key={x} x={x - 2} y={-12} width={2} height={24} fill={shade(yel, 0.35)} opacity={0.8} />
-          ))}
-          <rect x={-10} y={-17} width={6} height={34} rx={2} fill="#FFF3D6" />
-        </g>
+        <rect x={-3.5} y={-112} width={7} height={6} rx={1.5} fill={shade(metal, 0.25)} />
+        {/* U-çatal: direk tepesinden başın iki yanına */}
+        <rect x={-4} y={-143} width={8} height={5} rx={1.5} fill={shade(metal, 0.15)} />
+        <path d="M-18 -163 L-18 -145 Q-18 -140 -13 -140 L11 -140 Q16 -140 16 -145 L16 -166" fill="none" stroke={metal} strokeWidth={2.8} strokeLinejoin="round" />
+        <path d="M-18 -163 L-18 -145 Q-18 -140 -13 -140 L0 -140" fill="none" stroke={tint(metal, 0.3)} strokeWidth={0.9} opacity={0.7} />
+        {/* gövde yan yüzü (orta ton) + koyu kanatlar */}
+        <path d="M-6 -177 L17 -181 L17 -153 L-6 -149Z" fill={yel} />
+        {[0, 1, 2, 3].map((i) => (
+          <path key={i} d={`M${-1.5 + i * 5} ${-174.5 - i * 0.85} L${-1.5 + i * 5} ${-153.5 - i * 0.7}`} stroke={shade(yel, 0.62)} strokeWidth={2} strokeLinecap="round" />
+        ))}
+        {/* aydınlık üst + koyu alt yüz */}
+        <path d="M-28 -179 L-6 -177 L17 -181 L-3 -183.5Z" fill={tint(yel, 0.38)} />
+        <path d="M-28 -152 L-6 -149 L17 -153 L17 -150.5 L-6 -146.5 L-28 -149.5Z" fill={shade(yel, 0.5)} />
+        {/* lens yüzü: koyu çerçeve + krem lens + iç parıltı + koruma teli */}
+        <path d="M-28 -179 L-6 -177 L-6 -149 L-28 -152Z" fill="#2A2E36" />
+        <path d="M-26 -176.5 L-8.5 -175 L-8.5 -151.5 L-26 -154Z" fill="#FFF3D6" opacity={(0.3 + 0.7 * lamp) * em} />
+        <path d="M-23 -172 L-11.5 -171 L-11.5 -156 L-23 -157.5Z" fill="#FFFFFF" opacity={0.55 * lamp * em} />
+        {[-21.5, -17, -12.5].map((x) => (
+          <path key={x} d={`M${x} ${-176 + (x + 26) * 0.09} L${x} ${-152.5 + (x + 26) * 0.12}`} stroke="#B9A57E" strokeWidth={0.5} opacity={0.45} />
+        ))}
+        <path d="M-28 -179 L-6 -177" stroke={tint(yel, 0.5)} strokeWidth={0.8} />
+        <circle cx={-18} cy={-163} r={2.6} fill="#1E232B" />
+        <circle cx={16} cy={-165.5} r={2.6} fill="#1E232B" />
         {/* kablo */}
         <path d="M2 -66 C8 -40 30 -8 70 -2 C120 4 170 0 260 6" fill="none" stroke="#1C2028" strokeWidth={3} />
       </g>
-      {/* lens önünde küçük parlama (kafa net kalsın diye yalnız lens tarafında) */}
-      <ellipse cx={head.x - 70} cy={head.y - 6} rx={40} ry={66} fill={url('lampHalo')} opacity={0.75 * lamp} style={{mixBlendMode: 'screen'}} />
+      {/* lens parlaması (screen, r≈40) */}
+      <circle cx={lens.x} cy={lens.y} r={40} fill={url('lampHalo')} opacity={0.55 * lamp} style={{mixBlendMode: 'screen'}} />
     </g>
   );
 };
 
-/** Çatlak: malzemenin kendi renginde koyu yarık + hafif ofsetli açık dudak; ortası kalın, uçları ince; isteğe bağlı pas sızıntısı. */
-const CrackPair: React.FC<{x0: number; y0: number; x1: number; y1: number; sd: number; amp?: number; step?: number; w: number; base: string; hl?: number; rust?: number; rustUrl?: string}> = ({x0, y0, x1, y1, sd, amp = 1, step = 3, w, base, hl = 0.6, rust = 0, rustUrl}) => {
-  const pts = crackPts(x0, y0, x1, y1, sd, amp, step);
-  const n = pts.length;
-  const mid = pts.slice(Math.floor(n * 0.22), Math.ceil(n * 0.78) + 1);
+/** Kılcal çatlak: tek koyu şerit (malzeme renginin koyusu), düzensiz adımlar, iki ucu sıfıra sivrilir, 1-2 kısa yan dal.
+ *  Açık dudak yalnız bir yanda (lamba tarafı), çok hafif. */
+const Crack: React.FC<{pts: Pt[]; w: number; base: string; sd: number; hl?: number; hlOff?: number; branches?: number; peak?: number; op?: number}> = ({pts, w, base, sd, hl = 0.25, hlOff = 0.3, branches = 0, peak = 0.5, op = 0.8}) => {
   const dark = shade(base, 0.45);
+  const n = pts.length;
+  let L = 0;
+  for (let i = 1; i < n; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  const br = Array.from({length: branches}, (_, b) => {
+    const i = Math.max(1, Math.min(n - 2, Math.floor((n - 1) * (0.25 + 0.5 * hash(b + 1, sd + 3)))));
+    const p = pts[i];
+    const q = pts[i + 1];
+    const ang = Math.atan2(q.y - p.y, q.x - p.x) + (b % 2 ? 1 : -1) * (0.55 + 0.35 * hash(b, sd + 5));
+    const bl = L * (0.12 + 0.12 * hash(b, sd + 7));
+    return taperPoly(crackWalk(p.x, p.y, p.x + Math.cos(ang) * bl, p.y + Math.sin(ang) * bl, sd + 11 + b, w * 0.35, w * 4), w * 0.55, 0.12);
+  });
   return (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {rust > 0 && rustUrl
-        ? [0.3, 0.62].map((t, i) => {
-            const p = pts[Math.min(n - 1, Math.round(t * (n - 1)))];
-            return <path key={i} d={taperStreak(p.x, p.y, w * 3.2, w * (10 + 8 * i), sd + i)} fill={rustUrl} stroke="none" opacity={0.55 * rust} />;
-          })
-        : null}
-      <path d={polyD(pts)} stroke={tint(base, 0.3)} strokeWidth={w * 0.45} opacity={0.5} transform={`translate(${hl} ${r3(hl * 0.35)})`} />
-      <path d={polyD(pts)} stroke={dark} strokeWidth={w * 0.5} opacity={0.75} />
-      {mid.length > 1 ? <path d={polyD(mid)} stroke={dark} strokeWidth={w} opacity={0.75} /> : null}
+    <g>
+      {hl > 0 ? <path d={polyD(pts)} fill="none" stroke={tint(base, 0.3)} strokeWidth={w * 0.3} strokeLinecap="round" opacity={hl} transform={`translate(${hlOff} ${r3(hlOff * 0.3)})`} /> : null}
+      <path d={taperPoly(pts, w, peak)} fill={dark} opacity={op} />
+      {br.map((d, i) => (
+        <path key={i} d={d} fill={dark} opacity={op * 0.85} />
+      ))}
     </g>
   );
 };
+
+/** Pas akıntısı merkez hattı (dripPath ile aynı formül) */
+const dripCx = (x: number, w: number, sd: number, t: number, dir = 1) => x + dir * Math.sin(t * 4.2 + sd * 2.3) * w * 0.55 * t + (hash(sd, 9) - 0.5) * w * 0.9 * t * t;
+/** Pas akıntısı: kaynağında dar ve en koyu, biraz genişler, aşağıda incelip söner; menderes aşağı indikçe büyür */
+const dripPath = (x: number, y: number, w: number, L: number, sd: number, dir = 1) => {
+  const n = 14;
+  const lf: string[] = [];
+  const rt: string[] = [];
+  let tip = '';
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const half = (w / 2) * (0.5 + 0.7 * Math.min(1, t / 0.3)) * (1 - 0.62 * Math.pow(t, 1.4));
+    const cx = dripCx(x, w, sd, t, dir);
+    const yy = y + L * t;
+    lf.push(`${r2(cx - half)} ${r2(yy)}`);
+    rt.unshift(`${r2(cx + half)} ${r2(yy)}`);
+    if (i === n) tip = `${r2(cx)} ${r2(yy + half * 1.3)}`;
+  }
+  return 'M' + lf.join('L') + 'L' + tip + 'L' + rt.join('L') + 'Z';
+};
+type Drip = {x: number; y: number; w: number; L: number; op: number; sd: number; split?: boolean};
+/** Kaynaktan (çatlak / donatı hattı) aşağı akan pas izleri: açık hale + gradyanlı gövde + koyu çekirdek + kaynakta koyu nokta; bazıları ikiye ayrılır */
+const RustDrips: React.FC<{drips: Drip[]; grow: number; url: (n: string) => string}> = ({drips, grow, url}) => (
+  <g>
+    {drips.map((s, i) => {
+      const LL = s.L * grow;
+      const bt = 0.42;
+      const bx = dripCx(s.x, s.w, s.sd, bt);
+      return (
+        <g key={i}>
+          <path d={dripPath(s.x, s.y - 0.4, s.w * 2.4, LL * 0.8, s.sd)} fill="#9A5A30" opacity={0.13 * s.op} filter={url('stainBlur')} />
+          <path d={dripPath(s.x, s.y, s.w, LL, s.sd)} fill={url('rustRun')} opacity={s.op} />
+          <path d={dripPath(s.x, s.y, s.w * 0.42, LL * 0.5, s.sd + 0.3)} fill={url('rustRun')} opacity={s.op * 0.75} />
+          {s.split ? <path d={dripPath(bx, s.y + LL * bt, s.w * 0.45, LL * 0.52, s.sd + 1.7, -1)} fill={url('rustRun')} opacity={s.op * 0.8} /> : null}
+          <ellipse cx={s.x} cy={s.y + 0.3} rx={s.w * 0.45} ry={s.w * 0.22} fill={C.rustDark} opacity={0.55 * s.op} />
+        </g>
+      );
+    })}
+  </g>
+);
 
 // ───────────────────────── kahraman kolon + hasar ─────────────────────────
 /** Kırık beton kenarı: köşeli, düzensiz kapalı çokgen (yerel birim) */
@@ -1216,13 +1308,37 @@ const jagged = (cx: number, cy: number, rx: number, ry: number, sd: number, n = 
   Array.from({length: n}, (_, i) => {
     const a = (i / n) * Math.PI * 2;
     const k = 1 - jag + jag * 2 * hash(i + 3, sd) - (i % 2 ? jag * 0.6 : 0);
-    return `${r1(cx + Math.cos(a) * rx * k)} ${r1(cy + Math.sin(a) * ry * k)}`;
+    return `${r2(cx + Math.cos(a) * rx * k)} ${r2(cy + Math.sin(a) * ry * k)}`;
   }).join('L') +
   'Z';
 
-const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string) => string; url: (n: string) => string; frame: number}> = ({d, lamp, id, url}) => {
-  const W = 60;
-  const H = 215;
+/** Kahraman kolonun zemine düşen gölgesi (her zaman arka katmanda) */
+const HeroColumnShadow: React.FC<{lamp: number; url: (n: string) => string}> = ({lamp, url}) => {
+  const sh = [P(HERO.X0, 0, HERO.Z0), P(HERO.X1, 0, HERO.Z1), P(HERO.X1 - 2.6, 0, HERO.Z1 + 0.55), P(HERO.X0 - 2.4, 0, HERO.Z0 + 0.4)];
+  return (
+    <g>
+      <path d={'M' + sh.map((p) => `${r1(p.x)} ${r1(p.y)}`).join('L') + 'Z'} fill="#0B0F18" opacity={0.42 * lamp} filter={url('soft')} />
+      <ellipse cx={(heroTL.x + heroBR.x) / 2} cy={heroBR.y + 4} rx={170} ry={16} fill="#0A0E16" opacity={0.45} filter={url('soft3')} />
+    </g>
+  );
+};
+
+/** Kolon ön yüzü (yerel cm) — hasar geometrisi: çatlaklar ve pas kaynakları bu hatlara oturur */
+const CW = 60;
+const CH = 215;
+const BAR_X = 54; // köşe donatısı ekseni (paspayı ~4 cm + etriye)
+const MID_X = 30; // orta donatı ekseni
+const SP_OX = 50;
+const SP_OY = 92;
+const SP: [number, number][] = [
+  [48, 57], [52, 54.5], [55, 56.5], [58, 55], [62, 58], [62, 129], [58.5, 127], [55, 131], [51, 127.5], [47.5, 123], [43, 119.5], [40, 112], [40.5, 104], [37.5, 97], [39, 89], [37.5, 81], [41, 74], [43, 67], [45.5, 62],
+];
+
+/** Kahraman kolon gövdesi: yüz dokusu + ışık + pas + çatlak + kabuk atma + döküntü + fener lekesi.
+ *  heroColumnLayer='front' (varsayılan) iken ön katmanda çizilir: Z > 4.1'deki karakterler kolonun arkasında kalır. */
+const HeroColumnBody: React.FC<{d: number; ins: number; lamp: number; id: (n: string) => string; url: (n: string) => string}> = ({d, ins, lamp, id, url}) => {
+  const W = CW;
+  const H = CH;
   const sStain = ramp(d, 0.02, 0.45);
   const sCrack = ramp(d, 0.2, 0.55);
   const sSpall = ramp(d, 0.5, 0.82);
@@ -1230,44 +1346,78 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
   const sBeam = ramp(d, 0.15, 0.6);
   const c = C.col;
   const side = qp([HERO.X1, BEAM_BOT, HERO.Z0], [HERO.X1, BEAM_BOT, HERO.Z1], [HERO.X1, 0, HERO.Z1], [HERO.X1, 0, HERO.Z0]);
-  const sh = [P(HERO.X0, 0, HERO.Z0), P(HERO.X1, 0, HERO.Z1), P(HERO.X1 - 2.6, 0, HERO.Z1 + 0.55), P(HERO.X0 - 2.4, 0, HERO.Z0 + 0.4)];
-  const cx = DMG.x + 1;
-  const cy = DMG.y;
+  const ox = SP_OX;
+  const oy = SP_OY;
   const ss = 0.4 + 0.6 * sSpall; // kabuk atma büyür
-  const SP: [number, number][] = [
-    [48, 57], [52, 54.5], [55, 56.5], [58, 55], [62, 58], [62, 129], [58.5, 127], [55, 131], [51, 127.5], [47.5, 123], [43, 119.5], [40, 112], [40.5, 104], [37.5, 97], [39, 89], [37.5, 81], [41, 74], [43, 67], [45.5, 62],
-  ];
-  const ox = 50;
-  const oy = 92;
-  const toD = (k: number, dy: number) => 'M' + SP.map(([x, y]) => `${r1(ox + (x - ox) * ss * k)} ${r1(oy + (y - oy) * ss * k + dy)}`).join('L') + 'Z';
+  const toD = (k: number, dy: number) => 'M' + SP.map(([x, y]) => `${r2(ox + (x - ox) * ss * k)} ${r2(oy + (y - oy) * ss * k + dy)}`).join('L') + 'Z';
   const rimD = toD(1, 0);
   const innerD = toD(0.84, 1);
-  const barW = 1.5 * (1 - 0.4 * sLoss); // yarı genişlik (cm), kesit kaybıyla incelir
-  const barX = 54;
+  const barX = BAR_X;
+  const barW = 1.5; // yarı genişlik (cm)
   const by0 = oy - 40 * ss;
   const by1 = oy + 40 * ss;
   const stY = [oy - 22 * ss, oy + 3 * ss, oy + 28 * ss]; // etriyeler ~25 cm arayla
   const spallOp = ramp(d, 0.5, 0.56);
-  // pas akıntıları: [x, başlangıç y, genişlik, uzunluk]
-  const streaks: [number, number, number, number][] = [
-    [54, 30, 3.2, 30],
-    [55.5, 40, 2, 22],
-    [53, oy + 38 * ss, 5.5, 58],
-    [57, oy + 36 * ss, 2.6, 44],
-    [48.5, oy + 31 * ss, 2.2, 32],
-    [30, 56, 2.4, 34],
-    [30.5, 92, 3, 50],
-    [29, 120, 1.6, 26],
-    [42, 47, 1.8, 16],
-    [6, 78, 1.8, 22],
+  // ── çatlak geometrisi (tam boy; görünen boy sCrack ile büyür). Düşey çatlaklar ≤ ~0.35·H ──
+  const crk = (x0: number, y0: number, x1: number, y1: number, sd: number, amp: number) => crackWalk(x0, y0, x0 + (x1 - x0) * Math.max(0.05, sCrack), y0 + (y1 - y0) * Math.max(0.05, sCrack), sd, amp, 3);
+  const c1 = crk(54.1, 30, 54.5, 105, 1, 0.22); // köşe donatısı boyunca (orta kısmı kabuk atmada kaybolur)
+  const c3 = crk(MID_X + 0.3, 60, MID_X - 0.2, 132, 3, 0.2); // orta donatı boyunca
+  const c4 = crk(50.6, 46.3, 36.5, 45.7, 4, 0.15); // üst etriye hizası (yatay, kısa)
+  const c2 = crackWalk(53.9, oy + 37 * ss, 53.5, oy + 37 * ss + 30 * sSpall + 0.5, 2, 0.2, 3); // kabuk atmanın altından aşağı
+  // ── pas kaynakları: yalnız çatlak / donatı hatları üzerinde ──
+  const c1Full = crackWalk(54.1, 30, 54.5, 105, 1, 0.22, 3);
+  const c3Full = crackWalk(MID_X + 0.3, 60, MID_X - 0.2, 132, 3, 0.2, 3);
+  const at = (pts: Pt[], t: number) => pts[Math.min(pts.length - 1, Math.round(t * (pts.length - 1)))];
+  const drips: Drip[] = [
+    // köşe donatısı / üst çatlak (kabuk atmanın üstü) — kısa
+    {...at(c1Full, 0.04), w: 2.4, L: 18, op: 0.75, sd: 1},
+    {...at(c1Full, 0.17), w: 1.3, L: 9, op: 0.45, sd: 2},
+    // kabuk atmanın altından çıkan donatıdan: ana akıntı + ayrılan ikinci kol
+    {x: barX - 0.6, y: oy + 36 * ss, w: 5.2, L: 62, op: 0.8, sd: 3, split: true},
+    {x: barX + 1, y: oy + 37 * ss, w: 2.2, L: 34, op: 0.5, sd: 4},
+    {x: 47.5, y: oy + 30 * ss, w: 1.6, L: 22, op: 0.4, sd: 5},
+    // orta donatı çatlağı: üst ucu, ortası, alt ucu
+    {...at(c3Full, 0.0), w: 3.0, L: 40, op: 0.65, sd: 6, split: true},
+    {...at(c3Full, 0.48), w: 1.4, L: 26, op: 0.42, sd: 7},
+    {...at(c3Full, 1.0), w: 2.1, L: 24, op: 0.55, sd: 8},
+    // yatay etriye çatlağının ucu
+    {x: 37, y: 45.8, w: 1.1, L: 12, op: 0.35, sd: 9},
   ];
+  // ── kesit kayıplı boyuna donatı: 3 yerde boğumlanır ──
+  const necks = [0.22, 0.5, 0.78].map((t, k) => by0 + t * (by1 - by0) + (hash(k, 23) - 0.5) * 5);
+  const NB = 30;
+  const barL: Pt[] = [];
+  const barR: Pt[] = [];
+  const barC: Pt[] = [];
+  for (let i = 0; i <= NB; i++) {
+    const y = by0 + ((by1 - by0) * i) / NB;
+    let nk = 0;
+    necks.forEach((ny, k) => {
+      nk = Math.max(nk, Math.exp(-(((y - ny) / 2.4) ** 2)) * (k === 1 ? 1 : 0.85));
+    });
+    const loss = 0.45 * sLoss * nk;
+    const bite = 0.14 * sLoss * hash(i, 21);
+    const hl = barW * (1 - loss * 1.2 - bite);
+    const hr = barW * (1 - loss * 0.8 - 0.6 * bite * hash(i, 22));
+    barL.push({x: barX - hl, y});
+    barR.push({x: barX + hr, y});
+    barC.push({x: barX - hl * 0.15, y});
+  }
+  const ptsStr = (a: Pt[]) => a.map((p) => `${r2(p.x)} ${r2(p.y)}`).join('L');
+  const barBody = 'M' + ptsStr(barL) + 'L' + ptsStr([...barR].reverse()) + 'Z';
+  const barShadow = 'M' + ptsStr(barL) + 'L' + ptsStr([...barC].reverse()) + 'Z';
+  const barHi = 'M' + ptsStr(barR.map((p) => ({x: p.x - 0.18, y: p.y}))) + 'L' + ptsStr([...barR].reverse().map((p) => ({x: p.x - 0.68, y: p.y}))) + 'Z';
+  const rustBase = '#7A3D1A';
+  const rustDk = C.rustDark;
+  const rustLt = '#C9803F';
+  // ışıklı kırık dudak: üst-sağ kenar (lambaya bakan)
+  const lip = SP.slice(0, 5).map(([x, y]) => `${r2(ox + (x - ox) * ss)} ${r2(oy + (y - oy) * ss - 0.5)}`).join('L');
   return (
     <g>
-      <path d={'M' + sh.map((p) => `${r1(p.x)} ${r1(p.y)}`).join('L') + 'Z'} fill="#0B0F18" opacity={0.42 * lamp} filter={url('soft')} />
-      <ellipse cx={(heroTL.x + heroBR.x) / 2} cy={heroBR.y + 4} rx={170} ry={16} fill="#0A0E16" opacity={0.45} filter={url('soft3')} />
       <path d={side} fill={tint(c, 0.12)} />
       <path d={side} fill={C.warm} opacity={0.22 * lamp} />
       <path d={qp([HERO.X1, 0.43, HERO.Z0], [HERO.X1, 0.43, HERO.Z1], [HERO.X1, 0, HERO.Z1], [HERO.X1, 0, HERO.Z0])} fill={shade('#C99A35', 0.05)} />
+      <path d={qp([HERO.X1, 0.6, HERO.Z0], [HERO.X1, 0.6, HERO.Z1], [HERO.X1, 0.43, HERO.Z1], [HERO.X1, 0.43, HERO.Z0])} fill="#2E3A44" opacity={0.15} />
       <g transform={planeT(HERO.X0, BEAM_BOT, HERO.Z0)}>
         <defs>
           <clipPath id={id('face')}>
@@ -1276,27 +1426,62 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
           <clipPath id={id('crater')}>
             <path d={innerD} />
           </clipPath>
+          <linearGradient id={id('crWall')} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#2C3139" />
+            <stop offset="0.5" stopColor="#4B515A" />
+            <stop offset="1" stopColor="#848C96" />
+          </linearGradient>
+          <radialGradient id={id('rHalo')}>
+            <stop offset="0" stopColor={C.rust} stopOpacity={0.7} />
+            <stop offset="0.55" stopColor={C.rust} stopOpacity={0.3} />
+            <stop offset="1" stopColor={C.rust} stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={id('hotSpot')}>
+            <stop offset="0" stopColor="#FFF4DC" stopOpacity={1} />
+            <stop offset="0.5" stopColor="#FFF4DC" stopOpacity={0.42} />
+            <stop offset="1" stopColor="#FFF4DC" stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={id('hotDark')} gradientUnits="userSpaceOnUse" cx={DMG.x} cy={DMG.y - 6} r={46} gradientTransform={`translate(${DMG.x} ${DMG.y - 6}) scale(1 1.9) translate(${-DMG.x} ${-(DMG.y - 6)})`}>
+            <stop offset="0.4" stopColor="#070B16" stopOpacity={0} />
+            <stop offset="1" stopColor="#070B16" stopOpacity={1} />
+          </radialGradient>
         </defs>
         <g clipPath={url('face')}>
           <rect x={0} y={0} width={W} height={H} fill={url('heroFace')} />
-          {/* geniş ölçekli beton benekleri (düz kart gibi okunmasın) */}
-          <g opacity={0.14} filter={url('stainBlur')}>
-            {Array.from({length: 8}, (_, i) => (
-              <path key={i} d={blob(6 + hash(i, 61) * 48, 10 + hash(i, 62) * 150, 6 + hash(i, 63) * 9, 9 + hash(i, 64) * 16, i + 40, 10, 0.35)} fill={i % 2 ? tint(c, 0.06) : shade(c, 0.08)} />
+          {/* beton benekleri (20 adet, çok düşük kontrast) */}
+          <g opacity={0.5} filter={url('stainBlur')}>
+            {Array.from({length: 20}, (_, i) => (
+              <path key={i} d={blob(3 + hash(i, 61) * 54, 6 + hash(i, 62) * 160, 3 + hash(i, 63) * 7, 4 + hash(i, 64) * 11, i + 40, 10, 0.35)} fill={i % 2 ? tint(c, 0.08) : shade(c, 0.09)} opacity={0.35 + 0.3 * hash(i, 65)} />
             ))}
           </g>
-          {/* kalıp derzleri + hava boşlukları */}
-          {[55, 110].map((y) => (
-            <rect key={y} x={0} y={y} width={W} height={0.5} fill={shade(c, 0.25)} opacity={0.45} />
+          {/* kalıp izi: düşey tahta derzleri + ~60 cm'de bir döküm (yatay) derzi + bağ çubuğu delikleri */}
+          {[13.5, 27, 41.5].map((x, i) => (
+            <rect key={x} x={x + (hash(i, 66) - 0.5)} y={0} width={0.28} height={172} fill={shade(c, 0.22)} opacity={0.2} />
           ))}
-          {Array.from({length: 18}, (_, i) => (
-            <ellipse key={i} cx={3 + hash(i, 1) * 54} cy={6 + hash(i, 2) * 160} rx={0.6} ry={0.45} fill={shade(c, 0.35)} opacity={0.55} />
+          {[60, 120].map((y) => (
+            <g key={y}>
+              <rect x={0} y={y} width={W} height={0.3} fill={shade(c, 0.3)} opacity={0.4} />
+              <rect x={0} y={y + 0.3} width={W} height={0.25} fill={tint(c, 0.2)} opacity={0.25} />
+            </g>
+          ))}
+          {[30, 90, 150].map((y) =>
+            [12, 48].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r={0.75} fill={shade(c, 0.35)} opacity={0.5} />),
+          )}
+          {Array.from({length: 16}, (_, i) => (
+            <ellipse key={i} cx={3 + hash(i, 1) * 54} cy={6 + hash(i, 2) * 160} rx={0.5} ry={0.38} fill={shade(c, 0.35)} opacity={0.45} />
           ))}
           {/* döşeme–kiriş birleşiminden sızan nem */}
           <path d={blob(24, 1, 30, 9, 6.6, 12, 0.3)} fill="#3C4A52" opacity={0.12 + 0.1 * sStain} filter={url('stainBlur')} />
           {[6, 17, 36].map((x, i) => (
             <path key={i} d={streak(x, 6, 2 + i * 0.6, 12 + i * 6, i + 2)} fill={url('dampStreak')} opacity={0.3} filter={url('stainBlur')} />
           ))}
+          {/* kılcal nem: tampon boyasının üstünde düzensiz koyu bant */}
+          <path
+            d={`M0 172 L0 ${152 + 3 * hash(1, 81)}${Array.from({length: 9}, (_, i) => `L${r2(((i + 1) / 9) * W)} ${r2(150 + 6 * hash(i + 2, 81) + 2 * Math.sin(i * 1.7))}`).join('')} L${W} 172Z`}
+            fill="#26323C"
+            opacity={0.15}
+            filter={url('stainBlur')}
+          />
           {/* sarı-siyah tampon boyası (0–0.43 m) */}
           <rect x={0} y={172} width={W} height={43} fill="#262B33" />
           {[0, 1, 2, 3, 4].map((i) => (
@@ -1308,115 +1493,103 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
           {Array.from({length: 6}, (_, i) => (
             <rect key={i} x={4 + i * 9.5} y={175 + hash(i, 9) * 26} width={2 + hash(i, 4) * 3} height={1} fill={shade(c, 0.05)} opacity={0.6} />
           ))}
-          {/* 3 ton: AO + düşey ışık düşümü + lamba tarafı sıcak kenar */}
+          {/* 3 ton: düşey ışık düşümü + AO + soldan serin gölge + sağdan (lamba) sıcak yıkama */}
           <rect x={0} y={0} width={W} height={172} fill={url('heroFall')} />
           <rect x={0} y={0} width={W} height={H} fill={url('heroAO')} />
-          <rect x={0} y={0} width={W} height={H} fill={url('warmEdge')} opacity={0.55 * lamp} />
+          <rect x={0} y={0} width={W} height={H} fill={url('heroCool')} />
+          <rect x={0} y={0} width={W} height={H} fill={url('warmEdge')} opacity={0.6 * lamp} />
 
-          {/* ── pas lekeleri: donatı hatları boyunca, çatlaklardan aşağı akar ── */}
-          <g opacity={sStain} filter={url('stainBlur')}>
-            <path d={blob(cx, cy, 15 + 6 * sStain, 30 + 10 * sStain, 8.1, 14, 0.25)} fill={C.rust} opacity={0.16} />
-            <path d={blob(barX, 52, 2.4, 22, 1.7, 10, 0.3)} fill={C.rust} opacity={0.22} />
-            <path d={blob(30, 82, 2.2, 32, 1.1, 10, 0.35)} fill={C.rust} opacity={0.16} />
-            {streaks.map(([x, y, w, L], i) => {
-              const LL = L * (0.4 + 0.6 * sStain);
-              const tipX = x + Math.sin(0.85 * 5.5 + i * 7) * w * 1.6 * 0.22 * 0.85 + (hash(i, 3) - 0.5) * w * 1.6 * 0.3 * 0.85;
-              return (
-                <g key={i}>
-                  <path d={taperStreak(x, y, w * 1.6, LL, i)} fill={url('rustRun')} opacity={0.75} />
-                  <path d={taperStreak(x, y, w * 0.6, LL * 0.7, i + 0.5)} fill={url('rustRun')} opacity={0.55} />
-                  <ellipse cx={x} cy={y + 0.4} rx={w * 0.55} ry={w * 0.3} fill={C.rustDark} opacity={0.4} />
-                  {i % 3 === 0 ? <ellipse cx={tipX} cy={y + LL * 0.82} rx={w * 0.22} ry={w * 0.32} fill={C.rustDark} opacity={0.3} /> : null}
-                </g>
-              );
-            })}
+          {/* ── pas: önce donatı hatlarında hafif renk değişimi, sonra çatlak/donatıdan aşağı akan izler ── */}
+          <g opacity={sStain}>
+            <path d={blob(barX, 56, 2.2, 20, 1.7, 10, 0.3)} fill={C.rust} opacity={0.18} filter={url('stainBlur')} />
+            <path d={blob(MID_X, 90, 2.0, 30, 1.1, 10, 0.35)} fill={C.rust} opacity={0.14} filter={url('stainBlur')} />
+            <path d={blob(ox + 2, oy, 12 + 5 * sStain, 26 + 9 * sStain, 8.1, 14, 0.25)} fill={C.rust} opacity={0.12} filter={url('stainBlur')} />
+            <RustDrips drips={drips} grow={0.4 + 0.6 * sStain} url={url} />
           </g>
           {/* kirişteki hasardan köşe donatısı hattına inen pas izi (süreklilik) */}
-          <path d={taperStreak(55.5, 0, 3.2, 26 * sBeam, 9)} fill={url('rustRun')} opacity={0.7 * sBeam} filter={url('stainBlur')} />
+          {sBeam > 0 ? <RustDrips drips={[{x: 55.4, y: 0, w: 2.6, L: 24, op: 0.7 * sBeam, sd: 12}]} grow={sBeam} url={url} /> : null}
           {/* ── çatlaklar: donatıya paralel (düşey) + etriye boyunca (yatay) ── */}
           {sCrack > 0 ? (
-            <g opacity={Math.min(1, sCrack * 1.6)}>
-              <CrackPair x0={54} y0={24} x1={54.5} y1={24 + 40 * (0.3 + 0.7 * sCrack)} sd={1} amp={0.45} step={2.2} w={0.42 + 0.3 * sCrack} base={c} rust={sCrack} rustUrl={url('rustRun')} />
-              <CrackPair x0={54} y0={oy + 38 * ss} x1={53.5} y1={oy + 38 * ss + 34 * sCrack} sd={2} amp={0.4} step={2.2} w={0.4 + 0.28 * sCrack} base={c} rust={sCrack} rustUrl={url('rustRun')} />
-              <CrackPair x0={30} y0={56} x1={30.5} y1={56 + 76 * sCrack} sd={3} amp={0.4} step={2.2} w={0.38 + 0.26 * sCrack} base={c} rust={sCrack * 0.8} rustUrl={url('rustRun')} />
-              {/* etriye hizasında kısa yatay çatlak — düşey çatlaklara değmez */}
-              <CrackPair x0={51.2} y0={45.6} x1={51.2 - 15 * sCrack} y1={45.2} sd={4} amp={0.3} step={2.2} w={0.22 + 0.12 * sCrack} base={tint(c, 0.12)} rust={sCrack * 0.5} rustUrl={url('rustRun')} />
+            <g opacity={Math.min(1, sCrack * 1.8)}>
+              <Crack pts={c1} w={0.5 + 0.25 * sCrack} base={c} sd={1} branches={1} peak={0.65} />
+              <Crack pts={c3} w={0.45 + 0.22 * sCrack} base={c} sd={3} branches={2} peak={0.35} />
+              <Crack pts={c4} w={0.3 + 0.12 * sCrack} base={c} sd={4} peak={0.25} hl={0} />
+              {sSpall > 0 ? <Crack pts={c2} w={0.45 + 0.2 * sSpall} base={c} sd={2} branches={1} peak={0.2} /> : null}
             </g>
           ) : null}
           {/* ── kabuk atma: paspayı dökülmüş, boyuna donatı + etriyeler açıkta ── */}
           {sSpall > 0 ? (
             <g opacity={spallOp}>
-              {/* kırık yüzey (taze beton, biraz açık) */}
-              <path d={rimD} fill="#6E7680" />
-              <path d={rimD} fill={C.rust} opacity={0.14} />
-              <path d={innerD} fill="#575D66" />
+              {/* krater duvarı: üst-sol gölgede, alt-sağ lambadan ışık alır */}
+              <path d={rimD} fill={url('crWall')} />
+              <path d={innerD} fill="#59606A" />
               <g clipPath={url('crater')}>
-                {/* agrega: köşeli, kraterle aynı ton ailesinde */}
-                {Array.from({length: 14}, (_, i) => {
+                {/* krater tabanı: pas halesi + 3 tonlu agrega */}
+                <ellipse cx={barX - 1} cy={oy} rx={11} ry={(by1 - by0) / 2 + 4} fill={url('rHalo')} />
+                {Array.from({length: 24}, (_, i) => {
                   const a = hash(i, 11) * Math.PI * 2;
                   const rr = Math.sqrt(hash(i, 12));
-                  const agg = '#575D66';
+                  const agg = '#59606A';
                   return (
                     <path
                       key={i}
-                      d={jagged(cx + Math.cos(a) * rr * 11 * ss, cy + Math.sin(a) * rr * 25 * ss, 1.0 + hash(i, 13) * 1.3, 0.8 + hash(i, 14) * 0.9, i + 5, 6, 0.28)}
-                      fill={[tint(agg, 0.12), shade(agg, 0.1), tint(agg, 0.06), mixHex(agg, '#7A6A58', 0.25)][i % 4]}
+                      d={jagged(ox + 1 + Math.cos(a) * rr * 11 * ss, oy + Math.sin(a) * rr * 30 * ss, 0.6 + hash(i, 13) * 1.1, 0.5 + hash(i, 14) * 0.8, i + 5, 6, 0.3)}
+                      fill={[tint(agg, 0.16), shade(agg, 0.16), mixHex(agg, '#8A7A66', 0.35)][i % 3]}
                     />
                   );
                 })}
-                {/* krater duvarı: üst ve sol iç kenar koyu (ışık yukarı-sağdan) */}
-                <path d={jagged(ox + 2, oy - 30 * ss, 14 * ss, 8 * ss, 7.7, 16, 0.2)} fill="#2C3037" opacity={0.75} />
-                <path d={toD(0.84, 1)} fill="none" stroke="#262A31" strokeWidth={2.2} opacity={0.45} transform="translate(0.9 0.9)" />
-                <rect x={ox - 14 * ss} y={by0} width={4} height={by1 - by0} fill="#30343B" opacity={0.4} />
-                {/* donatı çevresi pas halesi */}
-                <rect x={barX - 4.5} y={by0} width={9} height={by1 - by0} rx={4} fill={C.rust} opacity={0.5} />
-                {/* boyuna donatı (nervürlü, kesit kayıplı) */}
-                <path
-                  d={`M${r1(barX - barW)} ${r1(by0)}${Array.from({length: 12}, (_, i) => {
-                    const y = by0 + ((i + 1) / 12) * (by1 - by0);
-                    const bite = (hash(i, 21) > 0.5 ? 0.85 : 0.15) * sLoss * barW;
-                    return `L${r1(barX - barW + bite)} ${r1(y)}`;
-                  }).join('')}L${r1(barX + barW)} ${r1(by1)}${Array.from({length: 12}, (_, i) => {
-                    const y = by1 - ((i + 1) / 12) * (by1 - by0);
-                    const bite = (hash(i, 22) > 0.5 ? 0.75 : 0.1) * sLoss * barW;
-                    return `L${r1(barX + barW - bite)} ${r1(y)}`;
-                  }).join('')}Z`}
-                  fill="#6E3518"
-                />
-                <rect x={barX - barW * 0.15} y={by0} width={barW * 0.55} height={by1 - by0} fill="#B9682F" opacity={0.8} />
-                <rect x={barX - barW} y={by0} width={barW * 0.4} height={by1 - by0} fill="#3E1C0B" opacity={0.6} />
-                {Array.from({length: 14}, (_, i) => (
-                  <path key={i} d={`M${r1(barX - barW)} ${r1(by0 + 2 + i * ((by1 - by0 - 4) / 14))} l${r1(barW * 2)} -1.3`} stroke="#4A220E" strokeWidth={0.45} opacity={0.75} />
+                {/* üst-sol krater duvarının tabana düşen gölgesi */}
+                <path d={jagged(ox + 1, oy - 31 * ss, 13 * ss, 7 * ss, 7.7, 16, 0.2)} fill="#262A31" opacity={0.7} />
+                <path d={innerD} fill="none" stroke="#22262D" strokeWidth={2.4} opacity={0.5} transform="translate(1 1.2)" />
+                {/* boyuna donatı: koyu pas tabanı, gölge yarısı, ince ışık şeridi, düzensiz nervür, boğumlar */}
+                <path d={barBody} fill={rustBase} />
+                <path d={barShadow} fill={rustDk} opacity={0.9} />
+                <path d={barHi} fill={rustLt} opacity={0.5 * (1 - 0.4 * sLoss)} />
+                {Array.from({length: 13}, (_, i) => {
+                  const y = by0 + 3 + (i + 0.4 * hash(i, 24)) * ((by1 - by0 - 6) / 13);
+                  return <path key={i} d={`M${r2(barX - barW * 0.9)} ${r2(y)} l${r2(barW * 1.8)} -1.1`} stroke="#3A1A08" strokeWidth={0.35} opacity={0.35} />;
+                })}
+                {necks.map((ny, k) => (
+                  <g key={k} opacity={sLoss}>
+                    <ellipse cx={barX - 0.3} cy={ny} rx={0.9} ry={1.6} fill="#2E1406" opacity={0.6} />
+                    {/* laminer pas pulları (donatının yanında kabarmış katmanlar) */}
+                    <path d={jagged(barX - barW - 1.3, ny + 0.6, 1.3, 2.2, k + 30, 7, 0.35)} fill="#5E2D12" />
+                    <path d={jagged(barX - barW - 1.1, ny + 0.2, 0.7, 1.2, k + 33, 6, 0.35)} fill="#8A4B25" />
+                    <path d={jagged(barX + barW + 0.9, ny - 1.2, 0.9, 1.5, k + 36, 6, 0.35)} fill="#5E2D12" opacity={0.85} />
+                  </g>
                 ))}
-                {/* etriyeler: donatının önünden geçer, köşede kıvrılır; ortadaki kesit kaybından kopmuş */}
+                {/* etriyeler: donatının önünden geçer; ortadaki kesit kaybından kopmuş */}
                 {stY.map((yy, i) => {
                   const sw = 0.85 * (1 - 0.35 * sLoss);
                   const broken = i === 1 && sLoss > 0.35;
                   const x0 = ox - 13 * ss;
-                  return (
-                    <g key={i}>
-                      {broken ? (
-                        <>
-                          <rect x={x0} y={yy - sw} width={barX - 5 - x0} height={sw * 2} rx={sw} fill="#7E3F1D" />
-                          <rect x={barX + 1.5} y={yy - sw * 0.6} width={8} height={sw * 1.2} rx={sw} fill="#7E3F1D" />
-                          <ellipse cx={barX - 2} cy={yy + 0.8} rx={1.4} ry={0.8} fill="#C27A3A" opacity={0.85} />
-                        </>
-                      ) : (
-                        <rect x={x0} y={yy - sw} width={62 - x0} height={sw * 2} rx={sw} fill="#7E3F1D" />
-                      )}
-                      <rect x={x0 + 1} y={yy - sw * 0.75} width={62 - x0} height={sw * 0.55} fill="#C47A3C" opacity={0.7} />
+                  const seg = (a: number, b: number, k: number) => (
+                    <g key={k}>
+                      <rect x={a} y={yy - sw} width={b - a} height={sw * 2} rx={sw} fill={rustDk} />
+                      <rect x={a + 0.5} y={yy - sw * 0.85} width={b - a - 1} height={sw * 1.1} rx={sw * 0.5} fill={rustBase} />
+                      <rect x={a + 1} y={yy - sw * 0.85} width={b - a - 2} height={0.3} fill={rustLt} opacity={0.45} />
                     </g>
                   );
+                  return <g key={i}>{broken ? [seg(x0, barX - 5, 0), seg(barX + 1.5, 62, 1)] : seg(x0, 62, 0)}</g>;
                 })}
-                {/* pas pulları */}
+                {/* küçük açık pas pulları (lekeler) */}
                 {Array.from({length: 9}, (_, i) => (
-                  <path key={i} d={blob(barX - 5 + hash(i, 31) * 10, by0 + 4 + hash(i, 32) * (by1 - by0 - 8), 1.1, 0.8, i, 6, 0.5)} fill={i % 2 ? '#C9803F' : '#5E2D12'} opacity={0.35 + 0.65 * sLoss} />
+                  <circle key={i} cx={barX - 4 + hash(i, 31) * 8} cy={by0 + 4 + hash(i, 32) * (by1 - by0 - 8)} r={0.22 + 0.2 * hash(i, 33)} fill={rustLt} opacity={0.3 + 0.5 * sLoss} />
                 ))}
               </g>
-              {/* alt kırık dudak ışık alır, üst kenar gölgeli */}
-              <path d={jagged(ox + 5, oy + 33.5 * ss, 6 * ss, 0.9, 9.3, 14, 0.3)} fill={tint(c, 0.3)} opacity={0.6} />
-              <path d={jagged(ox + 1, oy + 30 * ss, 3 * ss, 0.7, 4.4, 8, 0.3)} fill={tint(c, 0.4)} opacity={0.55} />
-              <path d={jagged(ox + 3, oy - 35.5 * ss, 9 * ss, 1.1, 3.9, 14, 0.3)} fill="#3A3F47" opacity={0.6} />
+              {/* kırık dudaklar: üst-sağ kenar lambaya bakar (açık), alt dudak ışık alır, üst kenarın altı gölgede */}
+              <path d={'M' + lip} fill="none" stroke={tint(c, 0.38)} strokeWidth={1} strokeLinejoin="round" opacity={0.85} />
+              <path d={jagged(ox + 5, oy + 33.5 * ss, 6 * ss, 0.9, 9.3, 14, 0.3)} fill={tint(c, 0.3)} opacity={0.55} />
+              <path d={jagged(ox + 1, oy + 30 * ss, 3 * ss, 0.7, 4.4, 8, 0.3)} fill={tint(c, 0.4)} opacity={0.5} />
+              <path d={jagged(ox - 2, oy - 34 * ss, 8 * ss, 1.1, 3.9, 14, 0.3)} fill="#2E333A" opacity={0.6} />
+            </g>
+          ) : null}
+          {/* ── fener: kabuk atmada eliptik sıcak leke + yüzün geri kalanı hafif kararır ── */}
+          {ins > 0 ? (
+            <g>
+              <rect x={0} y={0} width={W} height={H} fill={url('hotDark')} opacity={0.2 * ins} />
+              <ellipse cx={DMG.x - 1} cy={DMG.y - 6} rx={20} ry={46} fill={url('hotSpot')} opacity={0.55 * ins} style={{mixBlendMode: 'screen'}} />
+              <ellipse cx={DMG.x + 1} cy={DMG.y - 12} rx={8} ry={20} fill={url('hotSpot')} opacity={0.35 * ins} style={{mixBlendMode: 'screen'}} />
             </g>
           ) : null}
         </g>
@@ -1431,8 +1604,8 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
             return (
               <g opacity={spallOp}>
                 <path d={`M${r1(a.x)} ${r1(a.y)}L${r1(a2.x)} ${r1(a2.y)}L${r1(a2.x + 1)} ${r1((a2.y + b2.y) / 2)}L${r1(b2.x)} ${r1(b2.y)}L${r1(b.x)} ${r1(b.y)}Z`} fill="#5D636C" />
-                <path d={`M${r1(a.x + 1)} ${r1(a.y + 8)}L${r1(a2.x - 4)} ${r1(a2.y + 10)}`} stroke="#7E3F1D" strokeWidth={3} />
-                <path d={`M${r1(a.x + 1)} ${r1((a.y + b.y) / 2 + 4)}L${r1(a2.x - 4)} ${r1((a2.y + b2.y) / 2 + 2)}`} stroke="#7E3F1D" strokeWidth={3} />
+                <path d={`M${r1(a.x + 1)} ${r1(a.y + 8)}L${r1(a2.x - 4)} ${r1(a2.y + 10)}`} stroke={rustDk} strokeWidth={3} />
+                <path d={`M${r1(a.x + 1)} ${r1((a.y + b.y) / 2 + 4)}L${r1(a2.x - 4)} ${r1((a2.y + b2.y) / 2 + 2)}`} stroke={rustBase} strokeWidth={3} />
               </g>
             );
           })()
@@ -1458,91 +1631,104 @@ const HeroColumn: React.FC<{d: number; ins: number; lamp: number; id: (n: string
   );
 };
 
-const HeroBeamDamage: React.FC<{d: number; url: (n: string) => string}> = ({d, url}) => {
+const HeroBeamDamage: React.FC<{d: number; id: (n: string) => string; url: (n: string) => string}> = ({d, id, url}) => {
   const sStain = ramp(d, 0.1, 0.55);
   const sCrack = ramp(d, 0.25, 0.6);
   const sSpall = ramp(d, 0.6, 0.9);
   const sLoss = ramp(d, 0.8, 1);
   const c = C.beam;
   const cx = BEAM_DMG.x;
-  const barY = 50.6; // alt donatı ekseni (paspayı ~4 cm)
-  const Lh = 16 + 16 * sSpall; // mercek yarı boyu (d>0.8'de ~1.5x)
-  const top = 55 - (5.5 + 2.5 * sSpall);
-  // mercek biçimli kabuk atma: alt kenar boyunca uzanır, kenarı ısırır
+  const barY = 50.6; // ön alt donatı ekseni (paspayı ~4 cm)
+  const bar2Y = 57.8; // ikinci alt donatı: alt yüzde (perspektifte ön kenarın altında) görünür
+  const Lh = 16 + 16 * sSpall;
+  const top = 55 - (8 + 6 * sSpall); // kabuk atma yüksekliği ~14 cm'ye kadar
   const lens = (k: number, dy: number) => {
-    const n = 14;
+    const n = 16;
     const up: string[] = [];
     for (let i = 0; i <= n; i++) {
       const t = i / n;
       const x = cx - Lh * k + 2 * Lh * k * t;
-      const y = 55 - (55 - top) * k * Math.pow(Math.sin(Math.PI * t), 0.9) + (hash(i, 51) - 0.5) * 1.8 * Math.sin(Math.PI * t) + dy;
-      up.push(`${r1(x)} ${r1(y)}`);
+      const y = 55 - (55 - top) * k * Math.pow(Math.sin(Math.PI * t), 0.75) + (hash(i, 51) - 0.5) * 2.2 * Math.sin(Math.PI * t) + dy;
+      up.push(`${r2(x)} ${r2(y)}`);
     }
     const lo: string[] = [];
     for (let i = n - 1; i >= 1; i--) {
       const t = i / n;
       const x = cx - Lh * k + 2 * Lh * k * t;
-      lo.push(`${r1(x)} ${r1(55.3 + 2.4 * k * Math.sin(Math.PI * t) + 0.9 * hash(i, 52))}`);
+      lo.push(`${r2(x)} ${r2(55.3 + 5.5 * k * Math.pow(Math.sin(Math.PI * t), 0.8) + 0.9 * hash(i, 52))}`);
     }
     return 'M' + up.join('L') + 'L' + lo.join('L') + 'Z';
   };
   const stirX = [-12, 8, 28].filter((x) => Math.abs(x - cx) < Lh * 0.8);
   const crackL = 40 * sCrack;
+  const rustBase = '#7A3D1A';
+  const rustDk = C.rustDark;
+  const bar = (y: number, th: number, k: number, darker = 0) => (
+    <g key={k}>
+      <rect x={cx - Lh} y={y - th / 2} width={Lh * 2} height={th} rx={th / 2} fill={shade(rustBase, darker)} />
+      <rect x={cx - Lh} y={y + th * 0.05} width={Lh * 2} height={th * 0.45} fill={rustDk} opacity={0.85} />
+      <rect x={cx - Lh} y={y - th * 0.12} width={Lh * 2} height={th * 0.24} fill="#3A1A08" opacity={0.55} />
+      <rect x={cx - Lh} y={y - th / 2 + 0.05} width={Lh * 2} height={0.35} fill="#C9803F" opacity={0.45 * (1 - darker)} />
+      {Array.from({length: 7}, (_, i) => (
+        <ellipse key={i} cx={cx - Lh * 0.85 + hash(i, 77 + k) * Lh * 1.7} cy={y + (hash(i, 78 + k) - 0.5) * th * 0.4} rx={0.45 + 0.4 * hash(i, 79)} ry={0.3} fill="#2A1205" opacity={0.4 + 0.5 * sLoss} />
+      ))}
+    </g>
+  );
   return (
     <g transform={planeT(beamO.X, beamO.Y, beamO.Z)}>
       <defs>
-        <clipPath id={url('bcr').slice(5, -1)}>
-          <path d={lens(0.84, 0.8)} />
+        <clipPath id={id('bcr')}>
+          <path d={lens(0.86, 0.8)} />
         </clipPath>
       </defs>
       {/* birleşimden nem + beyaz çiçeklenme (kireç) */}
       {[-4, 18].map((x, i) => (
         <path key={i} d={taperStreak(x, 30 + i * 5, 1.4, 9 + i * 4, i + 3)} fill="#DDE5E8" opacity={0.12 * sStain} filter={url('stainBlur')} />
       ))}
-      {/* alt donatı hattı boyunca pas bandı + kısa akıntılar */}
+      {/* alt donatı hattı boyunca pas bandı + kaynaktan sarkan kısa akıntılar */}
       <g opacity={sStain}>
-        <path d={blob(cx, barY, 30 + 14 * sStain, 3.6, 3.3, 16, 0.25)} fill={C.rust} opacity={0.38} filter={url('stainBlur')} />
-        {[-22, -14, -3, 15, 24, 33].map((x, i) => (
-          <path key={i} d={taperStreak(cx + x, barY + 0.5, 2.2, 4.2 + hash(i, 5) * 1.5, i)} fill={url('rustRun')} opacity={0.7} />
-        ))}
+        <path d={blob(cx, barY, 30 + 14 * sStain, 3.4, 3.3, 16, 0.25)} fill={C.rust} opacity={0.34} filter={url('stainBlur')} />
+        <RustDrips
+          drips={[-24, -15, -4, 16, 25, 34].map((x, i) => ({x: cx + x + (hash(i, 5) - 0.5) * 2, y: barY + 0.4, w: 1.4 + hash(i, 6) * 1.4, L: 3 + hash(i, 5) * 2.6, op: 0.4 + 0.4 * hash(i, 8), sd: i + 20}))}
+          grow={1}
+          url={url}
+        />
       </g>
-      {/* donatıya paralel çatlaklar (kabuk atmanın iki ucundan ±40 cm) */}
+      {/* donatıya paralel çatlaklar (kabuk atmanın iki ucundan dışa) */}
       {sCrack > 0 ? (
         <g>
-          <CrackPair x0={cx - Lh * 0.6} y0={barY - 0.3} x1={cx - Lh * 0.6 - crackL} y1={barY + 0.2} sd={7} amp={0.35} step={2.2} w={0.5} base={c} rust={sCrack * 0.6} rustUrl={url('rustRun')} />
-          <CrackPair x0={cx + Lh * 0.6} y0={barY - 0.3} x1={cx + Lh * 0.6 + crackL} y1={barY - 0.1} sd={8} amp={0.35} step={2.2} w={0.5} base={c} rust={sCrack * 0.6} rustUrl={url('rustRun')} />
+          <Crack pts={crackWalk(cx - Lh * 0.65, barY - 0.2, cx - Lh * 0.65 - crackL, barY + 0.3, 7, 0.2, 3)} w={0.55} base={c} sd={7} branches={1} peak={0.2} />
+          <Crack pts={crackWalk(cx + Lh * 0.65, barY - 0.2, cx + Lh * 0.65 + crackL, barY - 0.1, 8, 0.2, 3)} w={0.55} base={c} sd={8} branches={1} peak={0.2} />
         </g>
       ) : null}
       {sSpall > 0 ? (
         <g opacity={ramp(d, 0.6, 0.66)}>
-          <path d={lens(1, 0)} fill={shade(c, 0.04)} />
+          <path d={lens(1, 0)} fill={shade(c, 0.12)} />
           <path d={lens(1, 0)} fill={C.rust} opacity={0.12} />
-          <path d={lens(0.84, 0.8)} fill="#575D66" />
+          <path d={lens(0.86, 0.8)} fill="#575D66" />
           <g clipPath={url('bcr')}>
-            {Array.from({length: 9}, (_, i) => (
-              <path key={i} d={jagged(cx - Lh * 0.7 + hash(i, 71) * Lh * 1.4, 49 + hash(i, 72) * 6, 0.9 + hash(i, 73), 0.6 + hash(i, 74) * 0.5, i + 20, 6, 0.28)} fill={[tint('#575D66', 0.1), shade('#575D66', 0.1), tint('#575D66', 0.05)][i % 3]} />
+            <rect x={cx - Lh} y={barY - 3.5} width={Lh * 2} height={12} rx={3} fill={C.rust} opacity={0.4} />
+            {Array.from({length: 14}, (_, i) => (
+              <path key={i} d={jagged(cx - Lh * 0.75 + hash(i, 71) * Lh * 1.5, top + 2 + hash(i, 72) * (60 - top), 0.7 + hash(i, 73) * 0.8, 0.5 + hash(i, 74) * 0.5, i + 20, 6, 0.3)} fill={[tint('#575D66', 0.14), shade('#575D66', 0.14), mixHex('#575D66', '#8A7A66', 0.35)][i % 3]} />
             ))}
             {/* üst krater duvarı gölgede */}
-            <path d={lens(0.84, 0.8)} fill="none" stroke="#2A2E35" strokeWidth={2} opacity={0.55} transform="translate(0 1.1)" />
-            {/* pas halesi + etriyeler + alt donatı */}
-            <rect x={cx - Lh} y={barY - 2.4} width={Lh * 2} height={4.8} rx={2} fill={C.rust} opacity={0.45} />
+            <path d={lens(0.86, 0.8)} fill="none" stroke="#22262D" strokeWidth={2.4} opacity={0.55} transform="translate(0 1.2)" />
+            {/* düşey etriye kolları (iki alt donatıyı sarar) */}
             {stirX.map((x) => (
               <g key={x}>
-                <rect x={x - 0.6} y={44} width={1.2} height={12} fill="#7E3F1D" />
-                <rect x={x - 0.2} y={44} width={0.4} height={12} fill="#C47A3C" opacity={0.6} />
+                <rect x={x - 0.6} y={top + 1} width={1.2} height={60 - top} fill={rustDk} />
+                <rect x={x - 0.35} y={top + 1} width={0.5} height={60 - top} fill={rustBase} />
               </g>
             ))}
-            <rect x={cx - Lh} y={barY - 1.25 * (1 - 0.35 * sLoss)} width={Lh * 2} height={2.5 * (1 - 0.35 * sLoss)} rx={1.1} fill="#6E3518" />
-            <rect x={cx - Lh} y={barY - 0.9} width={Lh * 2} height={0.7} fill="#C27A3A" opacity={0.75} />
-            {Array.from({length: Math.round(Lh / 1.6)}, (_, i) => (
-              <path key={i} d={`M${r1(cx - Lh + 1 + i * 3.2)} ${r1(barY + 1.2)} l1 -2.4`} stroke="#4A220E" strokeWidth={0.35} />
-            ))}
+            {/* iki ayrı alt boyuna donatı: önde (yüzde) ve arkada (alt yüzde) */}
+            {bar(bar2Y, 1.8 * (1 - 0.35 * sLoss), 1, 0.25)}
+            {bar(barY, 1.8 * (1 - 0.35 * sLoss), 0)}
             {sLoss > 0
-              ? Array.from({length: 6}, (_, i) => <path key={'f' + i} d={blob(cx - Lh * 0.6 + hash(i, 75) * Lh * 1.2, barY + (hash(i, 76) - 0.5) * 2, 0.9, 0.6, i, 6, 0.5)} fill={i % 2 ? '#C9803F' : '#5E2D12'} opacity={0.4 + 0.6 * sLoss} />)
+              ? Array.from({length: 7}, (_, i) => <path key={'f' + i} d={jagged(cx - Lh * 0.7 + hash(i, 75) * Lh * 1.4, barY + 1.2 + (hash(i, 76) - 0.3) * 1.5, 0.9, 0.55, i + 40, 6, 0.4)} fill={i % 2 ? '#8A4B25' : '#5E2D12'} opacity={0.5 + 0.5 * sLoss} />)
               : null}
           </g>
-          {/* üst kırık kenar: ince açık dudak (yüz tarafı) */}
-          <path d={lens(1, 0).split('L').slice(0, 15).join('L')} fill="none" stroke={tint(c, 0.28)} strokeWidth={0.45} opacity={0.7} />
+          {/* üst kırık kenar: ince açık dudak (lamba tarafı daha açık) */}
+          <path d={lens(1, 0).split('L').slice(0, 17).join('L')} fill="none" stroke={tint(c, 0.3)} strokeWidth={0.5} opacity={0.7} />
         </g>
       ) : null}
     </g>
