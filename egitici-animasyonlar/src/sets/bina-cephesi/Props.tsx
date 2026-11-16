@@ -154,7 +154,7 @@ const Lamp: React.FC<{c: Ctx; x: number; baseY: number; headX: number; headY: nu
   );
 };
 
-export const NearLamp: React.FC<{c: Ctx}> = ({c}) => <Lamp c={c} x={NEAR_LAMP.x} baseY={NEAR_LAMP.baseY} headX={NEAR_LAMP.headX} headY={NEAR_LAMP.headY} w={34} n={1} bin />;
+export const NearLamp: React.FC<{c: Ctx}> = ({c}) => <Lamp c={c} x={NEAR_LAMP.x} baseY={NEAR_LAMP.baseY} headX={NEAR_LAMP.headX} headY={NEAR_LAMP.headY} w={34} n={1} />;
 export const FarLamp: React.FC<{c: Ctx}> = ({c}) => <Lamp c={c} x={FAR_LAMP.x} baseY={FAR_LAMP.baseY} headX={FAR_LAMP.headX} headY={FAR_LAMP.headY} w={9} n={2} />;
 
 // ------------------------------------------------------------------ elektrik direği + kablolar

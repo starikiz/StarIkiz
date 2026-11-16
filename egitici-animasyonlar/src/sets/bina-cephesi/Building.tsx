@@ -238,13 +238,29 @@ export const Building: React.FC<{c: Ctx}> = ({c}) => {
           <stop offset="0" stopColor="#FFFFFF" stopOpacity={c.sunny ? 0.12 : 0} />
           <stop offset="1" stopColor={c.shadow} stopOpacity={0.08} />
         </linearGradient>
-        <linearGradient id={id('keyWarm')} x1={BX1} y1="0" x2={BX0} y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#FFE9C2" stopOpacity={0.22} />
-          <stop offset="0.55" stopColor="#FFE9C2" stopOpacity={0} />
+        {/* anahtar ışık (güneş sağ üst): sağ kenar sıcak-açık → sol kenar serin-koyu */}
+        <linearGradient id={id('keyWarm')} x1={BX1} y1={PARAPET_TOP} x2={BX0} y2={PAVE_Y} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFE6B8" stopOpacity={0.3} />
+          <stop offset="0.6" stopColor="#FFE6B8" stopOpacity={0} />
         </linearGradient>
         <linearGradient id={id('keyCool')} x1={BX0} y1="0" x2={BX1} y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#6C7FA8" stopOpacity={0.16} />
-          <stop offset="0.6" stopColor="#6C7FA8" stopOpacity={0} />
+          <stop offset="0" stopColor="#6B5A7A" stopOpacity={0.3} />
+          <stop offset="0.45" stopColor="#6B5A7A" stopOpacity={0.1} />
+          <stop offset="1" stopColor="#6B5A7A" stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id={id('keyLow')} x1="0" y1={PARAPET_TOP} x2="0" y2={PAVE_Y} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#6B5A7A" stopOpacity={0} />
+          <stop offset="0.6" stopColor="#6B5A7A" stopOpacity={0.06} />
+          <stop offset="1" stopColor="#6B5A7A" stopOpacity={0.2} />
+        </linearGradient>
+        <linearGradient id={id('soffit')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFC27A" stopOpacity={0.5} />
+          <stop offset="1" stopColor="#FFC27A" stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id={id('sign')} x1="0" y1={SHOP.fasciaTop} x2="0" y2={SHOP.fasciaBottom} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={c.g('#4C7365')} />
+          <stop offset="0.25" stopColor={c.g('#2F5A4C')} />
+          <stop offset="1" stopColor={c.g('#22413A')} />
         </linearGradient>
         <linearGradient id={id('skyFill')} x1="0" y1={PARAPET_TOP} x2="0" y2={SLAB[1]} gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#7A6AA8" stopOpacity={0.2} />
@@ -647,7 +663,11 @@ export const Building: React.FC<{c: Ctx}> = ({c}) => {
         <g>
           <rect x={BX0 - 10} y={PARAPET_TOP - 6} width={BX1 - BX0 + 20} height={PAVE_Y - PARAPET_TOP + 6} fill={`url(#${id('keyWarm')})`} style={{mixBlendMode: 'screen'}} />
           <rect x={BX0 - 10} y={PARAPET_TOP - 6} width={BX1 - BX0 + 20} height={PAVE_Y - PARAPET_TOP + 6} fill={`url(#${id('keyCool')})`} style={{mixBlendMode: 'multiply'}} />
+          <rect x={BX0 - 10} y={PARAPET_TOP - 6} width={BX1 - BX0 + 20} height={PAVE_Y - PARAPET_TOP + 6} fill={`url(#${id('keyLow')})`} style={{mixBlendMode: 'multiply'}} />
         </g>
+      )}
+      {c.lit && (
+        <rect x={BX0 - 10} y={PARAPET_TOP - 6} width={BX1 - BX0 + 20} height={PAVE_Y - PARAPET_TOP + 6} fill={`url(#${id('keyCool')})`} style={{mixBlendMode: 'multiply'}} opacity={0.6} />
       )}
       {/* sağ pilastır + parapet kenarında ışık şeridi */}
       <rect x={BX1 - 10} y={PARAPET_TOP - 6} width={10} height={SLAB[1] + BEAM_D - PARAPET_TOP + 6} fill={c.lit ? LIGHT.window : '#FFF1D6'} opacity={c.lit ? 0.12 : 0.35} />
@@ -670,7 +690,14 @@ export const Building: React.FC<{c: Ctx}> = ({c}) => {
                   if (isLitOpening(c, n)) pts.push(COL_X[b] + 118);
                 }
                 if (dress === 'glazed') pts.push(COL_X[b] + BAY_W / 2);
-                return pts.map((x, k) => <ellipse key={`${n}-${k}`} cx={x} cy={floorY - (kind === 'balcony' ? 30 : 40)} rx={90} ry={60} fill={`url(#${id('winGlow')})`} />);
+                const ceil = fl === 5 ? ROOF : SLAB[fl + 1];
+                return pts.map((x, k) => (
+                  <g key={`${n}-${k}`}>
+                    <ellipse cx={x} cy={floorY - (kind === 'balcony' ? 30 : 40)} rx={90} ry={60} fill={`url(#${id('winGlow')})`} />
+                    {/* üstteki döşeme altına sıcak yıkama */}
+                    <rect x={x - 56} y={ceil + 12} width={112} height={18} fill={`url(#${id('soffit')})`} />
+                  </g>
+                ));
               });
             })}
             {/* dükkân vitrininin üstündeki tente/soffit ve alın bandı sıcak */}
