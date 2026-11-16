@@ -1,0 +1,360 @@
+{
+ "S2B01-Az-Hasarli-Riskli-Mi": [
+  {
+   "by": "hasan",
+   "text": "Hasar tespiti sonucu geldi: az hasarlı!",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/01-hasan-57ba5ee2.mp3",
+   "sec": 2.821
+  },
+  {
+   "by": "nermin",
+   "text": "Yani binamız riskli değil, öyle mi?",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/02-nermin-64377a28.mp3",
+   "sec": 2.351
+  },
+  {
+   "by": "hasan",
+   "text": "Bilemedim… Elif Hanım’a soralım.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/03-hasan-5c4bbfb6.mp3",
+   "sec": 2.325
+  },
+  {
+   "by": "elif",
+   "text": "Burada iki ayrı soru var.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/04-elif-45d9e851.mp3",
+   "sec": 1.567
+  },
+  {
+   "by": "elif",
+   "text": "Hasar tespiti, depremin binada bıraktığı hasara bakar.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/05-elif-63897acc.mp3",
+   "sec": 3.657
+  },
+  {
+   "by": "elif",
+   "text": "Riskli yapı tespiti ise olası bir depremdeki riski değerlendirir.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/06-elif-a383c996.mp3",
+   "sec": 3.944
+  },
+  {
+   "by": "nermin",
+   "text": "Yani hasar tespiti riski ölçmüyor.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/07-nermin-76739a81.mp3",
+   "sec": 2.351
+  },
+  {
+   "by": "hasan",
+   "text": "Peki riskini nasıl öğreniriz?",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/08-hasan-969baa41.mp3",
+   "sec": 2.038
+  },
+  {
+   "by": "elif",
+   "text": "Riskli yapı tespitiyle. Az hasarlı bir binada da yaptırılabilir.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/09-elif-a449eaab.mp3",
+   "sec": 4.206
+  },
+  {
+   "by": "hasan",
+   "text": "Demek “az hasarlı”, “riskli değil” demek değil.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/10-hasan-fed22f5f.mp3",
+   "sec": 3.527
+  },
+  {
+   "by": "elif",
+   "text": "Riskli demek de değil. Bunu riskli yapı tespiti gösterir.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/11-elif-238a7c90.mp3",
+   "sec": 3.422
+  },
+  {
+   "by": "elif",
+   "text": "Binanızın durumunu birlikte netleştirelim.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/12-elif-a30f9398.mp3",
+   "sec": 2.456
+  }
+ ],
+ "S2B02-eDevlet-Kayit-Yoksa": [
+  {
+   "by": "nermin",
+   "text": "Binamızı e-Devlet'te sorguladım. Kayıt çıkmadı!",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/01-nermin-323d6983.mp3",
+   "sec": 2.586
+  },
+  {
+   "by": "elif",
+   "text": "Bu sorgu, bina riskli bulunduysa bunu gösterir.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/02-elif-70995ff0.mp3",
+   "sec": 3.291
+  },
+  {
+   "by": "nermin",
+   "text": "Demek ki binamız sağlam, değil mi?",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/03-nermin-3cd07fbc.mp3",
+   "sec": 2.273
+  },
+  {
+   "by": "elif",
+   "text": "Tespit yapılmadıysa, kayıt da olmaz.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/04-elif-f6808a0d.mp3",
+   "sec": 2.638
+  },
+  {
+   "by": "elif",
+   "text": "Kayıt yok demek, bina sağlam demek değil.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/05-elif-76b05c3f.mp3",
+   "sec": 2.691
+  },
+  {
+   "by": "nermin",
+   "text": "Peki, riskli mi değil mi, nasıl anlarız?",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/06-nermin-1156ba1c.mp3",
+   "sec": 2.273
+  },
+  {
+   "by": "elif",
+   "text": "Riskli yapı tespitini öncelikle malikler yaptırır.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/07-elif-27b4395e.mp3",
+   "sec": 3.161
+  },
+  {
+   "by": "elif",
+   "text": "Lisanslı bir kuruluş binayı yerinde inceler.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/08-elif-b73ffc90.mp3",
+   "sec": 2.638
+  },
+  {
+   "by": "elif",
+   "text": "Tespit yapılmamışsa sorguda kayıt da çıkmaz.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/09-elif-68a7a247.mp3",
+   "sec": 2.769
+  },
+  {
+   "by": "elif",
+   "text": "Yani kayıt olmaması, bir sağlamlık raporu değildir.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/10-elif-5e1229a9.mp3",
+   "sec": 3.579
+  },
+  {
+   "by": "elif",
+   "text": "Binanızın durumunu birlikte netleştirelim.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/11-elif-a30f9398.mp3",
+   "sec": 2.456
+  }
+ ],
+ "S2B03-Donati-Korozyonu": [
+  {
+   "by": "hasan",
+   "text": "Kolondaki pası sıvayla kapatsak olur mu?",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/01-hasan-9e28dc3c.mp3",
+   "sec": 2.325
+  },
+  {
+   "by": "elif",
+   "text": "Bir bakalım. Bu leke, donatının paslandığını gösterebilir.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/02-elif-adbce39e.mp3",
+   "sec": 3.474
+  },
+  {
+   "by": "elif",
+   "text": "Pas, demirden fazla yer kaplar ve betonu içeriden iter.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/03-elif-d2e0a1be.mp3",
+   "sec": 3.762
+  },
+  {
+   "by": "elif",
+   "text": "Pas ilerlerse çatlak açılır, beton kabuk atar.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/04-elif-5a559655.mp3",
+   "sec": 3.056
+  },
+  {
+   "by": "elif",
+   "text": "Donatının kesiti de incelir.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/05-elif-3d3904fc.mp3",
+   "sec": 1.75
+  },
+  {
+   "by": "hasan",
+   "text": "Yani sıva bunu çözmez, gizler.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/06-hasan-495fd853.mp3",
+   "sec": 2.168
+  },
+  {
+   "by": "elif",
+   "text": "Evet. Önce nedenini yerinde inceleyelim.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/07-elif-b3ed53d4.mp3",
+   "sec": 2.743
+  },
+  {
+   "by": "elif",
+   "text": "Yüzeydeki leke, içerideki pasın işareti olabilir.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/08-elif-e0909ca9.mp3",
+   "sec": 3.187
+  },
+  {
+   "by": "elif",
+   "text": "Sıvayla kapatmak nemi de pası da gidermez.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/09-elif-e74740cf.mp3",
+   "sec": 2.508
+  },
+  {
+   "by": "elif",
+   "text": "Mevcut bina incelemesinde korozyon hesaba katılır.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/10-elif-38ae8c79.mp3",
+   "sec": 3.422
+  },
+  {
+   "by": "elif",
+   "text": "Belirtisini görürseniz, yerinde mühendis incelemesi isteyin.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/11-elif-f8b4a821.mp3",
+   "sec": 3.657
+  },
+  {
+   "by": "elif",
+   "text": "Gördüğünüz belirtiyi bize danışın.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/12-elif-23828fc9.mp3",
+   "sec": 2.09
+  }
+ ],
+ "S2B04-Duvarda-Catlak": [
+  {
+   "by": "nermin",
+   "text": "Elif Hanım, bakın, çatlak var. Binamız riskli mi?",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/01-nermin-8b9e6c59.mp3",
+   "sec": 2.926
+  },
+  {
+   "by": "elif",
+   "text": "Her çatlak aynı anlama gelmez. Önce yerine bakalım.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/02-elif-bb191e0f.mp3",
+   "sec": 3.422
+  },
+  {
+   "by": "elif",
+   "text": "Bu çizgi, duvarın kolonla birleştiği yerde.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/03-elif-8f343ad9.mp3",
+   "sec": 2.873
+  },
+  {
+   "by": "elif",
+   "text": "Sıvanın altına bir bakalım.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/04-elif-c6d67610.mp3",
+   "sec": 1.672
+  },
+  {
+   "by": "elif",
+   "text": "Bu bir tuğla dolgu duvar; kolonla kirişin arasını doldurur.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/05-elif-31cfe66d.mp3",
+   "sec": 3.709
+  },
+  {
+   "by": "elif",
+   "text": "Betonarme binayı ise kolon, kiriş, perde gibi elemanlar taşır.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/06-elif-baeb2cd3.mp3",
+   "sec": 4.362
+  },
+  {
+   "by": "nermin",
+   "text": "Peki çatlak köşeden çapraz inseydi?",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/07-nermin-1e72aa3f.mp3",
+   "sec": 2.586
+  },
+  {
+   "by": "elif",
+   "text": "O zaman kolonu ve kirişi de yerinde inceleriz.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/08-elif-7dd93cd7.mp3",
+   "sec": 2.586
+  },
+  {
+   "by": "elif",
+   "text": "Sıvada mı kaldı, betona mı ulaştı, bakarız.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/09-elif-04b97665.mp3",
+   "sec": 2.534
+  },
+  {
+   "by": "nermin",
+   "text": "Demek önemli olan yeri.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/10-nermin-264f157d.mp3",
+   "sec": 1.567
+  },
+  {
+   "by": "elif",
+   "text": "Binanın riskli olup olmadığını ise riskli yapı tespiti belirler.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/11-elif-c5672534.mp3",
+   "sec": 3.892
+  },
+  {
+   "by": "elif",
+   "text": "Çatlağı birlikte değerlendirelim.",
+   "file": "audio/s2/S2B04-Duvarda-Catlak/12-elif-883a269d.mp3",
+   "sec": 2.038
+  }
+ ],
+ "S2B05-Kisa-Kolon": [
+  {
+   "by": "hasan",
+   "text": "Elif Hanım, şu bodrum pencereleri kolonu etkiler mi?",
+   "file": "audio/s2/S2B05-Kisa-Kolon/01-hasan-d705e22c.mp3",
+   "sec": 3.37
+  },
+  {
+   "by": "elif",
+   "text": "Etkileyebilir. Bunlara bant pencere denir. İçeriden bakalım.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/02-elif-c018650f.mp3",
+   "sec": 3.605
+  },
+  {
+   "by": "elif",
+   "text": "Duvar kolonu yandan tutar; kolon yalnız pencere hizasında serbest kalır.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/03-elif-e0c7d210.mp3",
+   "sec": 4.676
+  },
+  {
+   "by": "elif",
+   "text": "Serbest boyu böyle kısalan kolona kısa kolon denir.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/04-elif-853bf137.mp3",
+   "sec": 3.004
+  },
+  {
+   "by": "hasan",
+   "text": "Kısa olunca daha sağlam olmaz mı?",
+   "file": "audio/s2/S2B05-Kisa-Kolon/05-hasan-366151f7.mp3",
+   "sec": 2.534
+  },
+  {
+   "by": "elif",
+   "text": "Bant pencere, kolonun serbest boyunu kısaltır.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/06-elif-d1bc1955.mp3",
+   "sec": 3.344
+  },
+  {
+   "by": "elif",
+   "text": "Kısalan kolon daha rijit olur; depremde daha büyük kesme kuvveti alır.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/07-elif-c26f2336.mp3",
+   "sec": 4.545
+  },
+  {
+   "by": "elif",
+   "text": "Bu yüzden yönetmelik kısa kolona ayrı koşullar koyar.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/08-elif-87c3652b.mp3",
+   "sec": 3.239
+  },
+  {
+   "by": "elif",
+   "text": "Mevcut bina incelemesinde de kısa kolonlar plana işlenir.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/09-elif-30185e59.mp3",
+   "sec": 3.474
+  },
+  {
+   "by": "hasan",
+   "text": "Demek kısa, sağlam demek değil.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/10-hasan-69ba75fd.mp3",
+   "sec": 2.456
+  },
+  {
+   "by": "elif",
+   "text": "Binanızda böyle bir durum var mı? Birlikte bakalım.",
+   "file": "audio/s2/S2B05-Kisa-Kolon/11-elif-cd3d264b.mp3",
+   "sec": 2.952
+  }
+ ]
+}
