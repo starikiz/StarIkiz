@@ -104,9 +104,13 @@ export const s2b03: Episode2 = {
         hasan: {
           spot: 'hasan',
           expr: 'neutral',
-          arms: 'point',
+          // QA 16.11.2026: 'point' kolu ikili kadrajda yatay uzanıp Elif'i gösteriyordu (kolon kadrajın solunda/dışında).
+          // Yerine: "Kolondaki pası…" derken kolona bakar, sonra Elif'e dönüp avuçlar yukarı sorar.
+          arms: 'rest',
           seed: 4,
           keys: [
+            {at: 0, look: COLUMN_LOOK},
+            {at: 'L1+1.1', look: 'elif', arms: 'explain'},
             {at: 'L1.end+0.1', arms: 'rest'},
             {at: 'L2+0.6', look: COLUMN_LOOK, expr: 'thinking', exprDur: 14},
             {at: 'L3+1.2', headTilt: 5, dur: 0.6},
@@ -127,9 +131,9 @@ export const s2b03: Episode2 = {
         {at: 'L6-0.15', frame: 'twoShot', move: 'cut'},
       ],
       setKeys: [
-        {at: 'L2+0.3', inspect: 1, dur: 0.6},
-        {at: 'L3+0.5', damage: 0.55, dur: 2.6}, // çatlaklar
-        {at: 'L4+0.2', damage: 0.84, dur: 2.6}, // kabuk atma
+        {at: 'L2-0.15', inspect: 1, dur: 0.6}, // fener, Elif'in 'point' koluyla birlikte gelir
+        {at: 'L3+0.5', damage: 0.47, dur: 2.6}, // yalnız çatlaklar (kabuk atma set eşiği 0.50 → L3'te görünmez)
+        {at: 'L4+0.2', damage: 0.71, dur: 2.6}, // kabuk atma; donatı henüz sağlam (kesit kaybı eşiği 0.75)
         {at: 'L5', damage: 1, dur: 2.0}, // kesit kaybı (açıkta incelen donatı)
         {at: 'L6-0.15', inspect: 0, dur: 0.01},
       ],
