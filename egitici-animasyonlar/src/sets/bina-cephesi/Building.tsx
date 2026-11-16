@@ -5,6 +5,7 @@ import {
   ROOF_ITEMS, SHOP, SLAB, STARI_BALCONY, type BalconyDress,
 } from './geometry';
 import {BASE, LIGHT, mix} from './palette';
+import {shade, tint} from '../../characters/shared';
 import {hash01, wob, type Ctx} from './ctx';
 
 // ------------------------------------------------------------------ pencere / kapı
@@ -145,10 +146,57 @@ export const BalconyFront: React.FC<{x0: number; x1: number; floorY: number; c: 
       )}
       {dress === 'chairs' && (
         <g>
-          <path d={`M${x0 + 40} ${top} L${x0 + 40} ${top - 26} Q${x0 + 56} ${top - 32} ${x0 + 72} ${top - 26} L${x0 + 72} ${top}`} fill={c.g('#EDEDE8')} />
-          <path d={`M${x0 + 96} ${top} L${x0 + 96} ${top - 26} Q${x0 + 112} ${top - 32} ${x0 + 128} ${top - 26} L${x0 + 128} ${top}`} fill={c.g('#D9DAD4')} />
-          <rect x={x0 + 140} y={top - 30} width={8} height={30} fill={c.g('#6E8C4A')} />
-          <ellipse cx={x0 + 144} cy={top - 34} rx={14} ry={10} fill={c.g(BASE.leaf)} />
+          {/* çamaşır makinesi (kapaklı ön yükleme, lombozu parapet üstünden görünür) */}
+          {(() => {
+            const wm = c.t('#F1F0EB', 0.14, 0.08);
+            const mx = x0 + 18;
+            const my = top - 30;
+            return (
+              <g>
+                <rect x={mx} y={my} width={42} height={34} rx={3} fill={wm.b} />
+                <rect x={mx} y={my} width={8} height={34} fill={wm.s} />
+                <rect x={mx + 37} y={my} width={5} height={34} fill={wm.l} />
+                <rect x={mx} y={my} width={42} height={7} rx={2} fill={wm.l} />
+                <rect x={mx + 26} y={my + 2} width={10} height={3} rx={1} fill={c.g('#8C949C')} />
+                <circle cx={mx + 22} cy={my + 22} r={11} fill={c.g('#A9B3BC')} />
+                <circle cx={mx + 22} cy={my + 22} r={8} fill={c.g('#3E4A58')} />
+                <path d={`M${mx + 17} ${my + 18} q4 -4 9 -1`} stroke="#FFFFFF" strokeWidth={1.6} fill="none" opacity={0.6} />
+              </g>
+            );
+          })()}
+          {/* plastik sandalye (sırtlığı görünür) */}
+          {(() => {
+            const pc = c.t('#ECEBE5', 0.16, 0.08);
+            const cx = x0 + 92;
+            return (
+              <g>
+                <path d={`M${cx - 16} ${top + 2} L${cx - 18} ${top - 24} Q${cx} ${top - 32} ${cx + 18} ${top - 24} L${cx + 16} ${top + 2} Z`} fill={pc.b} />
+                <path d={`M${cx - 16} ${top + 2} L${cx - 18} ${top - 24} Q${cx - 12} ${top - 28} ${cx - 8} ${top - 29} L${cx - 9} ${top + 2} Z`} fill={pc.s} />
+                <path d={`M${cx + 12} ${top - 26} Q${cx + 16} ${top - 25} ${cx + 18} ${top - 24} L${cx + 16} ${top + 2} L${cx + 12} ${top + 2} Z`} fill={pc.l} />
+                {[0, 1].map((k) => (
+                  <rect key={k} x={cx - 10} y={top - 20 + k * 8} width={20} height={3} rx={1.5} fill={pc.d} opacity={0.55} />
+                ))}
+              </g>
+            );
+          })()}
+          {/* saksı + 3 tonlu yaprak kümesi */}
+          {(() => {
+            const px = x1 - 30;
+            const sway = wob(f, n + 3, 0.6) * 1.4;
+            const lf = c.t(BASE.leaf, 0.22, 0.18);
+            return (
+              <g>
+                <circle cx={px - 8 + sway} cy={top - 22} r={14} fill={lf.s} />
+                <circle cx={px + 8 + sway} cy={top - 26} r={13} fill={lf.s} />
+                <circle cx={px + sway} cy={top - 34} r={13} fill={lf.b} />
+                <circle cx={px - 6 + sway} cy={top - 24} r={9} fill={lf.b} />
+                <circle cx={px + 6 + sway} cy={top - 38} r={6} fill={lf.l} />
+                <circle cx={px + 11 + sway} cy={top - 28} r={5} fill={lf.l} />
+                <path d={`M${px - 12} ${top - 10} L${px + 12} ${top - 10} L${px + 9} ${top + 4} L${px - 9} ${top + 4} Z`} fill={c.g('#B8643E')} />
+                <rect x={px - 13} y={top - 12} width={26} height={4} rx={1.5} fill={c.g('#CF7A50')} />
+              </g>
+            );
+          })()}
         </g>
       )}
       {dress === 'laundry' && (
@@ -472,17 +520,51 @@ export const Building: React.FC<{c: Ctx}> = ({c}) => {
       {[0, 1, 2, 3, 4, 5].map((k) => (
         <rect key={k} x={COL_X[3] - 4} y={SLAB[1] + BEAM_D + 22 + k * 22} width={BX1 - COL_X[3] + 4} height={1.6} fill={c.g('#B3A892')} />
       ))}
-      {/* tabela bandı (yazısız) */}
-      <rect x={SHOP.x0 - 6} y={SHOP.fasciaTop} width={SHOP.x1 - SHOP.x0 + 12} height={SHOP.fasciaBottom - SHOP.fasciaTop} fill={c.g('#2F4F45')} />
-      <rect x={SHOP.x0 - 6} y={SHOP.fasciaTop} width={SHOP.x1 - SHOP.x0 + 12} height={4} fill={c.g('#4C7365')} />
-      <rect x={SHOP.x0 + 30} y={SHOP.fasciaTop + 10} width={SHOP.x1 - SHOP.x0 - 60} height={6} rx={3} fill={c.lit ? LIGHT.shop : c.g('#E6D9B8')} opacity={c.lit ? 0.9 * c.glow : 0.85} />
-      {/* çıkma tabela (yuvarlak, simge) */}
-      <g>
-        <rect x={SHOP.x0 + 2} y={SHOP.fasciaTop + 6} width={18} height={4} fill={c.g(BASE.metal)} />
-        <circle cx={SHOP.x0 + 26} cy={SHOP.fasciaTop + 22} r={15} fill={c.g('#F0E6CC')} />
-        <circle cx={SHOP.x0 + 26} cy={SHOP.fasciaTop + 22} r={11} fill={c.g('#3E7D68')} />
-        <path d={`M${SHOP.x0 + 19} ${SHOP.fasciaTop + 26} q7 -12 14 0 Z`} fill={c.g('#F0E6CC')} />
-      </g>
+      {/* tabela panosu (yazısız, 3 ton: üst ışık · ana · alt gölge) + ortada genel ekmek piktogramı + iki tabela lambası */}
+      {(() => {
+        const x0 = SHOP.x0 - 6;
+        const x1 = SHOP.x1 + 6;
+        const y0 = SHOP.fasciaTop;
+        const y1 = SHOP.fasciaBottom;
+        const cx = (SHOP.x0 + SHOP.x1) / 2;
+        const cy = (y0 + y1) / 2 + 1;
+        const cream = c.lit ? '#FFE9C0' : c.g('#EFE3C4');
+        return (
+          <g>
+            <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill={`url(#${id('sign')})`} />
+            <rect x={x0} y={y0} width={x1 - x0} height={3} fill={c.g('#6E9A88')} />
+            <rect x={x0} y={y1 - 4} width={x1 - x0} height={4} fill={c.g('#18302A')} />
+            <rect x={x1 - 5} y={y0} width={5} height={y1 - y0} fill={c.g('#5E8A78')} opacity={0.8} />
+            {/* ince çerçeve çizgisi */}
+            <rect x={x0 + 10} y={y0 + 6} width={x1 - x0 - 20} height={y1 - y0 - 12} fill="none" stroke={cream} strokeWidth={1.2} opacity={0.45} />
+            {/* ortalanmış rozet + somun ekmek piktogramı (harfsiz) */}
+            <ellipse cx={cx} cy={cy} rx={34} ry={11} fill={cream} />
+            <path d={`M${cx - 22} ${cy + 4} Q${cx - 24} ${cy - 7} ${cx} ${cy - 7} Q${cx + 24} ${cy - 7} ${cx + 22} ${cy + 4} Z`} fill={c.g('#C98A45')} />
+            <path d={`M${cx - 22} ${cy + 4} Q${cx} ${cy + 7} ${cx + 22} ${cy + 4} L${cx + 20} ${cy + 1} Q${cx} ${cy + 4} ${cx - 20} ${cy + 1} Z`} fill={c.g('#9A6230')} />
+            {[-10, 0, 10].map((dx) => (
+              <path key={dx} d={`M${cx + dx - 4} ${cy + 1} L${cx + dx + 4} ${cy - 5}`} stroke={c.g('#F3D9A8')} strokeWidth={2} strokeLinecap="round" />
+            ))}
+            {/* buğday başakları (iki yanda, simge) */}
+            {[-1, 1].map((sd) => (
+              <g key={sd} stroke={cream} strokeWidth={1.6} strokeLinecap="round" fill="none" opacity={0.85}>
+                <path d={`M${cx + sd * 50} ${cy + 6} Q${cx + sd * 58} ${cy - 2} ${cx + sd * 70} ${cy - 6}`} />
+                {[0, 1, 2].map((k) => (
+                  <path key={k} d={`M${cx + sd * (54 + k * 5)} ${cy + 2 - k * 2.4} l${sd * 3} -5`} />
+                ))}
+              </g>
+            ))}
+            {/* tabela lambaları (kuğu boyunlu) */}
+            {[SHOP.x0 + 90, SHOP.x1 - 90].map((lx, k) => (
+              <g key={k}>
+                <path d={`M${lx} ${y0} Q${lx} ${y0 - 14} ${lx + 12} ${y0 - 16}`} stroke={c.g('#2E343C')} strokeWidth={2.6} fill="none" />
+                <path d={`M${lx + 6} ${y0 - 21} L${lx + 22} ${y0 - 19} L${lx + 18} ${y0 - 12} L${lx + 8} ${y0 - 13} Z`} fill={c.g('#3A4048')} />
+                <rect x={lx + 9} y={y0 - 14} width={10} height={2.4} rx={1} fill={c.lit ? LIGHT.lampCore : c.g('#D9DCDE')} />
+                {c.lit && <path d={`M${lx + 9} ${y0 - 12} L${lx + 19} ${y0 - 12} L${lx + 40} ${y1 - 2} L${lx - 14} ${y1 - 2} Z`} fill={LIGHT.lamp} opacity={0.22 * c.glow} />}
+              </g>
+            ))}
+          </g>
+        );
+      })()}
       {/* vitrin camları */}
       {[0, 1, 2].map((b) => {
         const gx0 = COL_X[b] + 14;
@@ -522,13 +604,13 @@ export const Building: React.FC<{c: Ctx}> = ({c}) => {
       {/* kepenk kutusu */}
       <rect x={SHOP.x0} y={SHOP.fasciaBottom} width={SHOP.x1 - SHOP.x0} height={10} fill={c.g('#AEB3B8')} />
       <rect x={SHOP.x0} y={SHOP.fasciaBottom + 8} width={SHOP.x1 - SHOP.x0} height={2} fill={c.g('#7E848B')} />
-      {/* tente (bay 0-1), çizgili, dalgalı kenar — hafif salınır */}
+      {/* tente: dükkânın üç açıklığı boyunca, çizgili, dalgalı kenar, iki uçta yan yanak — hafif salınır */}
       {(() => {
-        const x0 = COL_X[0] + 8;
-        const x1 = COL_X[2] - 8;
+        const x0 = SHOP.x0 - 4;
+        const x1 = SHOP.x1 + 4;
         const y0 = SHOP.fasciaBottom + 6;
         const y1 = y0 + 30 + wob(f, 3 + c.seed, 1.2) * 1.2;
-        const stripes = 14;
+        const stripes = 22;
         const sw = (x1 - x0) / stripes;
         return (
           <g>
@@ -538,6 +620,10 @@ export const Building: React.FC<{c: Ctx}> = ({c}) => {
             ))}
             <rect x={x0} y={y0} width={x1 - x0} height={8} fill={c.g('#FFFFFF')} opacity={0.18} />
             <rect x={x0} y={y1 - 8} width={x1 - x0} height={8} fill={c.shadow} opacity={0.15} />
+            {/* yan yanaklar: sol gölgede, sağ ışıkta */}
+            <path d={`M${x0} ${y0 - 2} L${x0} ${y1 + 4} L${x0 - 7} ${y1 + 1} L${x0 - 7} ${y0 + 2} Z`} fill={c.g(shade(BASE.awningA, 0.3))} />
+            <path d={`M${x1} ${y0 - 2} L${x1} ${y1 + 4} L${x1 + 7} ${y1 + 1} L${x1 + 7} ${y0 + 2} Z`} fill={c.g(tint(BASE.awningA, 0.2))} />
+            <rect x={x0 - 7} y={y0 - 4} width={x1 - x0 + 14} height={4} rx={2} fill={c.g('#4A5058')} />
           </g>
         );
       })()}

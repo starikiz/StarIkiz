@@ -34,7 +34,7 @@ export const KarotBoard: React.FC = () => {
       </text>
       <rect x={40} y={92} width={92} height={7} rx={3.5} fill={ACCENT} />
       {/* bina kesiti */}
-      <g transform="translate(44 128) scale(0.86)">
+      <g transform="translate(44 128) scale(0.8)">
         <rect x={0} y={300} width={250} height={10} rx={3} fill="#8A97A6" />
         {[0, 1, 2].map((r) => (
           <g key={r}>
@@ -49,7 +49,7 @@ export const KarotBoard: React.FC = () => {
         <path d="M228 208 L242 218 L228 228" fill="none" stroke={ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
       </g>
       {/* karot */}
-      <g transform="translate(300 300)">
+      <g transform="translate(270 290)">
         <rect x={-18} y={0} width={36} height={90} rx={4} fill="#ABA79F" />
         <rect x={-18} y={0} width={12} height={90} fill="#8F8B84" />
         <ellipse cx={0} cy={0} rx={18} ry={5} fill="#C9C3B8" />
@@ -57,18 +57,23 @@ export const KarotBoard: React.FC = () => {
         <ellipse cx={7} cy={52} rx={6} ry={4} fill="#8C877E" />
         <ellipse cx={-2} cy={74} rx={5} ry={3} fill="#B79E82" />
       </g>
-      {/* adımlar */}
-      {steps.map((s, i) => (
-        <g key={i} transform={`translate(380 ${190 + i * 92})`}>
-          <circle cx={20} cy={-9} r={20} fill={i === 0 ? ACCENT : '#23858B'} />
-          <text x={20} y={0} fontSize={24} fontWeight={800} fill="#FFFFFF" textAnchor="middle">
-            {i + 1}
-          </text>
-          <text x={52} y={0} fontSize={25} fontWeight={600} fill={ink}>
-            {s}
-          </text>
-        </g>
-      ))}
+      {/* adımlar: satır merkezleri y 210 / 320 / 440. 3. adım vurgulu; Elif'in parmak ucu (OFFICE.board.pointAt) hapın sağ ucuna düşer */}
+      <rect x={312} y={412} width={352} height={56} rx={28} fill={ACCENT} opacity={0.16 + 0.06 * pulse} />
+      <rect x={312} y={412} width={352} height={56} rx={28} fill="none" stroke={ACCENT} strokeWidth={3} opacity={0.55} />
+      {steps.map((s, i) => {
+        const hi = i === 2;
+        return (
+          <g key={i} transform={`translate(316 ${[210, 320, 440][i]})`}>
+            <circle cx={22} cy={0} r={20} fill={hi ? ACCENT : '#23858B'} />
+            <text x={22} y={9} fontSize={24} fontWeight={800} fill="#FFFFFF" textAnchor="middle">
+              {i + 1}
+            </text>
+            <text x={52} y={8.5} fontSize={23} fontWeight={hi ? 800 : 600} fill={ink}>
+              {s}
+            </text>
+          </g>
+        );
+      })}
     </g>
   );
 };

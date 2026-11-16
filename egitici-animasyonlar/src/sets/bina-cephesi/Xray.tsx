@@ -290,7 +290,7 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
           ),
         )}
         <rect x={SHOP.x0} y={SHOP.fasciaTop} width={SHOP.x1 - SHOP.x0} height={SHOP.fasciaBottom - SHOP.fasciaTop} />
-        <path d={`M${SHOP.x0} ${SHOP.fasciaBottom + 6} L${COL_X[2]} ${SHOP.fasciaBottom + 6} L${COL_X[2] + 10} ${SHOP.fasciaBottom + 30} L${SHOP.x0 - 10} ${SHOP.fasciaBottom + 30} Z`} strokeDasharray="6 5" />
+        <path d={`M${SHOP.x0} ${SHOP.fasciaBottom + 6} L${SHOP.x1} ${SHOP.fasciaBottom + 6} L${SHOP.x1 + 4} ${SHOP.fasciaBottom + 36} L${SHOP.x0 - 4} ${SHOP.fasciaBottom + 36} Z`} strokeDasharray="6 5" />
         <rect x={ENTRANCE.x - ENTRANCE.doorW / 2 - 12} y={ENTRANCE.doorTop - 12} width={ENTRANCE.doorW + 24} height={8} />
         <rect x={STARI_BALCONY.x0 - 9} y={STARI_BALCONY.railTop - 5} width={STARI_BALCONY.x1 - STARI_BALCONY.x0 + 18} height={7} />
       </g>

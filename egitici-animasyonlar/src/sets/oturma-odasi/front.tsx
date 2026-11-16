@@ -64,9 +64,18 @@ export const WallLight: React.FC<{u: string; time: TimeOfDay; glow: number; fram
           <stop offset="1" stopColor="#FFB45A" stopOpacity={0} />
         </radialGradient>
         {/* avize kapları AŞAĞI bakar → ışık aşağıya, yumuşak bir çan (y+60 … y+400) */}
-        <radialGradient id={`${u}down`} gradientUnits="userSpaceOnUse" cx={CEILING_LAMP.x} cy={cy0} r={420} fx={CEILING_LAMP.x} fy={cy0}>
+        <radialGradient
+          id={`${u}down`}
+          gradientUnits="userSpaceOnUse"
+          cx={CEILING_LAMP.x}
+          cy={cy0 + 140}
+          r={400}
+          fx={CEILING_LAMP.x}
+          fy={cy0 + 10}
+          gradientTransform={`translate(${CEILING_LAMP.x} ${cy0}) scale(1.35 1) translate(${-CEILING_LAMP.x} ${-cy0})`}
+        >
           <stop offset="0" stopColor="#FFE1A8" stopOpacity={0.6} />
-          <stop offset="0.5" stopColor="#FFD08A" stopOpacity={0.22} />
+          <stop offset="0.45" stopColor="#FFD08A" stopOpacity={0.2} />
           <stop offset="1" stopColor="#FFD08A" stopOpacity={0} />
         </radialGradient>
         <radialGradient id={`${u}ceilW`} cx="0.5" cy="0.5" r="0.5">
@@ -79,8 +88,8 @@ export const WallLight: React.FC<{u: string; time: TimeOfDay; glow: number; fram
         <ellipse cx={LAMP.x} cy={LAMP.shadeTop - 90} rx={300} ry={460} fill={`url(#${u}lampW)`} opacity={0.9 * g} />
         <ellipse cx={LAMP.x - 60} cy={LAMP.shadeBot + 200} rx={560} ry={420} fill={`url(#${u}lampW)`} opacity={0.7 * g} />
         {/* avize: aşağı doğru yumuşak çan + kapların yansıdığı hafif tavan ışığı */}
-        <ellipse cx={CEILING_LAMP.x} cy={cy0 + 170} rx={560} ry={340} fill={`url(#${u}down)`} opacity={0.9 * g} />
-        <ellipse cx={CEILING_LAMP.x} cy={300} rx={520} ry={220} fill={`url(#${u}ceilW)`} opacity={0.28 * g} />
+        <rect x={CEILING_LAMP.x - 700} y={cy0 - 300} width={1400} height={900} fill={`url(#${u}down)`} opacity={0.9 * g} />
+        <ellipse cx={CEILING_LAMP.x} cy={300} rx={420} ry={180} fill={`url(#${u}ceilW)`} opacity={0.14 * g} />
       </g>
     </g>
   );
@@ -210,11 +219,13 @@ const FgArmchair: React.FC<{u: string; pal: Pal}> = ({u, pal}) => {
       <ellipse cx={2052} cy={1866} rx={38} ry={44} fill={so.s} />
       <ellipse cx={2056} cy={1862} rx={24} ry={28} fill={so.b} />
       {/* kol örtüsü (dantel): fistolu kenar, sıcak krem; alt bantta gölge */}
+      <g opacity={0.78}>
       <path d={`M 2120 1800 Q 2200 1790 2290 1796 Q 2330 1806 2334 1840 L 2334 1866 ${Array.from({length: 5}, (_, i) => `Q ${2318 - i * 44} 1906 ${2296 - i * 44} 1874`).join(' ')} L 2120 1874 Q 2104 1830 2120 1800 Z`} fill={shade(lace, 0.14)} />
       <path d="M 2120 1800 Q 2200 1790 2290 1796 Q 2330 1806 2334 1840 L 2330 1848 Q 2220 1830 2116 1846 Q 2108 1822 2120 1800 Z" fill={lace} />
       {[2160, 2216, 2272].map((x) => (
         <ellipse key={x} cx={x} cy={1876} rx={11} ry={8} fill={so.s} opacity={0.5} />
       ))}
+      </g>
     </g>
   );
 };
@@ -318,8 +329,8 @@ export const Atmosphere: React.FC<{u: string; time: TimeOfDay; frame: number; se
         </linearGradient>
         <radialGradient id={`${u}vig`} gradientUnits="userSpaceOnUse" cx={LAMP.x - 300} cy={1500} r={1500}>
           <stop offset="0" stopColor="#24150D" stopOpacity={0} />
-          <stop offset="0.4" stopColor="#24150D" stopOpacity={0.05} />
-          <stop offset="0.95" stopColor="#24150D" stopOpacity={0.5} />
+          <stop offset="0.35" stopColor="#24150D" stopOpacity={0.06} />
+          <stop offset="0.95" stopColor="#24150D" stopOpacity={0.6} />
         </radialGradient>
         <radialGradient id={`${u}halo`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#FFE3A8" stopOpacity={0.55} />

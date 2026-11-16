@@ -50,9 +50,9 @@ export const Shell: React.FC<{u: string; pal: Pal; time: TimeOfDay}> = ({u, pal,
           <stop offset="1" stopColor={pal.ceiling} />
         </linearGradient>
         <linearGradient id={`${u}wallv`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={shade(pal.wall, 0.07)} />
+          <stop offset="0" stopColor={mix(pal.wall, '#000', 0.06)} />
           <stop offset="0.35" stopColor={pal.wall} />
-          <stop offset="1" stopColor={shade(pal.wall, 0.05)} />
+          <stop offset="1" stopColor={mix(pal.wall, '#000', 0.04)} />
         </linearGradient>
         <linearGradient id={`${u}floorv`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={shade(pal.floor, 0.28)} />
@@ -104,8 +104,8 @@ export const Shell: React.FC<{u: string; pal: Pal; time: TimeOfDay}> = ({u, pal,
       {!eve && <rect x={400} y={CEIL} width={1800} height={BASE - CEIL} fill={`url(#${u}bounce)`} style={{mixBlendMode: 'screen'}} />}
       {/* ---- kolon (pilaster): ışık sağdan → yüzü bir ton açık, sol dönüş yüzü gölgede, duvara düşen yumuşak gölge */}
       <linearGradient id={`${u}colsh`} x1="1" y1="0" x2="0" y2="0">
-        <stop offset="0" stopColor={wall.d} stopOpacity={0.32} />
-        <stop offset="1" stopColor={wall.d} stopOpacity={0} />
+        <stop offset="0" stopColor={wallDk} stopOpacity={0.5} />
+        <stop offset="1" stopColor={wallDk} stopOpacity={0} />
       </linearGradient>
       <rect x={col.x0 - 34} y={L.beamBottom + 4} width={26} height={BASE - L.beamBottom - 4} fill={`url(#${u}colsh)`} />
       <rect x={col.x0} y={L.beamBottom} width={col.x1 - col.x0} height={BASE - L.beamBottom} fill={tint(pal.wall, 0.03)} />

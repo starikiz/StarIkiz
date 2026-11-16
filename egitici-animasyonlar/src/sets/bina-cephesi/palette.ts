@@ -30,8 +30,9 @@ export const makeGrade = (time: TimeOfDay): Grade => {
   const fn = (hex: string): string => {
     switch (time) {
       case 'evening':
-        // sıcak kahve-bej alacakaranlık: çarp + koyu mor-kahveye çek
-        return mix(multiply(hex, '#C9A98E'), '#3A2C3F', 0.22);
+        // sıcak kahve-bej alacakaranlık (cephe ≈ #B9946E): çarp [0.86, 0.74, 0.62] + koyu kahveye hafif çek.
+        // Mor yalnız gökyüzü üstünde ve gölge tonlarında kalır.
+        return mix(multiply(hex, '#DBBD9E'), '#3A2A26', 0.12);
       case 'night':
         return mix(multiply(hex, '#5D6A94'), '#141A2E', 0.38);
       case 'morning':
@@ -89,9 +90,9 @@ export const SKY: Record<TimeOfDay, SkyPalette> = {
     hillFar: '#A7AFC2', hillNear: '#94A08E', cityFar: '#C9C3C8', haze: '#F2DCC0', starOpacity: 0,
   },
   evening: {
-    top: '#283158', mid: '#6E5579', horizon: '#E99A5E', sun: '#FFC27A', sunX: 2460, sunY: 1420, sunR: 1250,
-    cloud: '#C98C8A', cloudShade: '#5E4A6A', cloudLight: '#FFC08A',
-    hillFar: '#6A5A78', hillNear: '#4F4A5C', cityFar: '#7E6A84', haze: '#C88A72', starOpacity: 0.55,
+    top: '#2C3560', mid: '#9A6E76', horizon: '#EFA060', sun: '#FFC27A', sunX: 2460, sunY: 1420, sunR: 1250,
+    cloud: '#D69A88', cloudShade: '#6E5266', cloudLight: '#FFC890',
+    hillFar: '#7A6474', hillNear: '#5A4E50', cityFar: '#8E7480', haze: '#D29872', starOpacity: 0.5,
   },
   night: {
     top: '#141A2E', mid: '#1D2440', horizon: '#323B5E', sun: '#9CB2E8', sunX: 2200, sunY: 200, sunR: 700,
