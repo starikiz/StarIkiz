@@ -85,44 +85,47 @@ Dosyalar: `out/S2B03-Donati-Korozyonu-dikey.mp4` (9:16) · `out/S2B03-Donati-Kor
 
 ---
 
-## Bölüm 4: Duvarımda çatlak var: binam riskli mi? (44.9 sn) — durum: **taslak**
+## Bölüm 4: Duvarımda çatlak var: binam riskli mi? (45.0 sn) — durum: **taslak**
 
 Dosyalar: `out/S2B04-Duvarda-Catlak-dikey.mp4` (9:16) · `out/S2B04-Duvarda-Catlak-yatay.mp4` (16:9)
 
 | # | Tip | Süre | Ekran | Konuşan: metin |
 |---|---|---|---|---|
-| 1 | set-dialog | 9.4 sn | Oturma odası (day) — Nermin Teyze, Elif | **Nermin Teyze:** Elif Hanım, bakın: duvarda çatlak var. Binamız riskli mi?<br>**Elif:** Her çatlak aynı anlama gelmez. Önce nerede olduğuna bakalım. |
-| 2 | set-dialog | 15.4 sn | Oturma odası (day) — Nermin Teyze, Elif · etiket: “duvar–kolon birleşimi” · etiket: “kolon” · etiket: “kiriş” · etiket: “tuğla dolgu” | **Elif:** Bu ince çizgi, duvarın kolonla birleştiği yerde.<br>**Elif:** Sıvanın altına bir bakalım.<br>**Elif:** Bu tuğla duvar dolgu duvar; kolonla kirişin arasını doldurur.<br>**Elif:** Binayı taşıyanlar ise kolon, kiriş ve perdedir. |
-| 3 | set-dialog | 12.8 sn | Oturma odası (day) — Nermin Teyze, Elif · etiket: “köşeden çapraz” | **Nermin Teyze:** Peki köşeden çapraz inen bir çatlak olsaydı?<br>**Elif:** O zaman kolonu ve kirişi de yerinde inceleriz.<br>**Elif:** Sıvada mı kaldı, betona mı ulaştı? Bunu yerinde inceleme gösterir. |
-| 4 | set-dialog | 3.9 sn | Oturma odası (day) — Nermin Teyze, Elif | **Nermin Teyze:** Demek önce nerede olduğuna bakmak lazım. |
+| 1 | set-dialog | 8.3 sn | Oturma odası (day) — Nermin Teyze, Elif | **Nermin Teyze:** Elif Hanım, bakın, çatlak var. Binamız riskli mi?<br>**Elif:** Her çatlak aynı anlama gelmez. Önce yerine bakalım. |
+| 2 | set-dialog | 15.4 sn | Oturma odası (day) — Nermin Teyze, Elif · etiket: “duvar–kolon birleşimi” · etiket: “kolon” · etiket: “kiriş” · etiket: “tuğla dolgu” | **Elif:** Bu çizgi, duvarın kolonla birleştiği yerde.<br>**Elif:** Sıvanın altına bir bakalım.<br>**Elif:** Bu bir tuğla dolgu duvar; kolonla kirişin arasını doldurur.<br>**Elif:** Betonarme binayı ise kolon, kiriş, perde gibi elemanlar taşır. |
+| 3 | set-dialog | 10.5 sn | Oturma odası (day) — Nermin Teyze, Elif · etiket: “köşeden çapraz” | **Nermin Teyze:** Peki çatlak köşeden çapraz inseydi?<br>**Elif:** O zaman kolonu ve kirişi de yerinde inceleriz.<br>**Elif:** Sıvada mı kaldı, betona mı ulaştı, bakarız. |
+| 4 | set-dialog | 7.4 sn | Oturma odası (day) — Nermin Teyze, Elif | **Nermin Teyze:** Demek önemli olan yeri.<br>**Elif:** Binanın riskli olup olmadığını ise riskli yapı tespiti belirler. |
 | 5 | cta | 3.7 sn | Kapanış kartı: Çatlağı birlikte değerlendirelim. | **Elif:** Çatlağı birlikte değerlendirelim. |
 
-**Açıklama:** Duvarınızda bir çatlak mı fark ettiniz? Her çatlak aynı anlama gelmez: önemli olan, çatlağın nerede olduğu. Sıvada ya da dolgu duvarda mı, yoksa kolon, kiriş, perde gibi taşıyıcı bir elemanda mı? Bu ayrımı bir inşaat mühendisi yerinde, gerekirse sıvanın altına bakarak yapar. Görseller temsilîdir.
+**Açıklama:** Duvarınızda bir çatlak mı fark ettiniz? Her çatlak aynı anlama gelmez: önemli olan, çatlağın nerede olduğu. Betonarme bir binada çatlak sıvada ya da dolgu duvarda mı, yoksa kolon, kiriş, perde gibi taşıyıcı bir elemanda mı? Yığma binalarda ise duvarların kendisi taşıyıcı olabilir. Bu ayrımı bir inşaat mühendisi yerinde, gerekirse sıvanın altına bakarak yapar; sıvayı kendiniz kazımayın. Binanın riskli olup olmadığını ise tek bir çatlak değil, riskli yapı tespiti belirler. Görseller temsilîdir.
 
 **Etiketler:** #Balıkesir #YapıGüvenliği #Çatlak #KentselDönüşüm
 
 **Kaynaklar (her olgusal iddia):**
 
-- ⏳ “Her çatlak aynı anlama gelmez; önce çatlağın nerede (duvarda mı, kolon/kiriş/perde gibi taşıyıcı elemanda mı) olduğuna bakılır.” — H. M. Arslan, "Deprem Sonrası Hasar Tespit Yöntemlerinin İrdelenmesi", Ç.Ü. Müh. Fak. Dergisi 40(2):403–414, 2025, DOI 10.21605/cukurovaumfd.1638473, s. 404 (taşıyıcı elemandaki çatlak "taşıyıcı eleman hasarı" sınıfı) ve s. 407 (inceleme önce elemanın duvar mı betonarme mi olduğunu belirler). https://cukurovaumfd.cu.edu.tr/storage/40-2/13.pdf (doğrulanmalı)
+- ⏳ “Her çatlak aynı anlama gelmez; önce çatlağın nerede (duvarda mı, kolon/kiriş/perde gibi taşıyıcı elemanda mı) olduğuna bakılır.” — H. M. Arslan, "Deprem Sonrası Hasar Tespit Yöntemlerinin İrdelenmesi", Ç.Ü. Müh. Fak. Dergisi 40(2):403–414, 2025, DOI 10.21605/cukurovaumfd.1638473, s. 404 (taşıyıcı elemandaki çatlak "taşıyıcı eleman hasarı" sınıfı) ve s. 406 (inceleme önce elemanın duvar mı betonarme mi olduğunu belirler). https://cukurovaumfd.cu.edu.tr/storage/40-2/13.pdf (doğrulanmalı)
 - ⏳ “Tuğla dolgu duvar, kolonla kirişin arasını doldurur (alanı bölümlere ayırır); analizde genellikle taşıyıcı eleman olarak dikkate alınmaz.” — O. F. Bayrak, M. M. Erdem, M. Bikçe, E. Emsen, "Dolgu Duvarların Düzlem İçi ve Düzlem Dışı Davranışına Esnek Derzli Bağlantı Elemanının Etkisi", OKÜ Fen Bil. Enst. Dergisi 3(1):24–28, 2020, s. 24 (Giriş). https://dergipark.org.tr/en/download/article-file/1152096 — Not: aynı kaynak dolgu duvarın çerçeve davranışını etkilediğini de belirtir; bölüm dolgu duvarı "önemsiz" diye sunmaz. (doğrulanmalı)
-- ⏳ “Binayı taşıyanlar kolon, kiriş ve perdedir (taşıyıcı sistemin elemanları arasında; döşeme, merdiven ve temel de taşıyıcıdır).” — Arslan 2025 (yukarıdaki künye), s. 404: "Betonarme bir binada taşıyıcı sistem elemanları; döşeme, kiriş, merdiven, kolon, perde ve temelden oluşmaktadır." (doğrulanmalı)
-- ⏳ “Çatlağın sıvada mı kaldığını, betona mı ulaştığını yerinde inceleme gösterir.” — Arslan 2025 (yukarıdaki künye), s. 407: uzman kolondaki çatlağı ince sıva → kalın sıva → beton yüzeyi sırasıyla, sıvayı dikkatle kırarak yerinde kontrol eder; s. 406: AFAD Hasar Tespit Genelgesi (14.04.2014, 7663 sayılı yazı) — hasar tespiti gözlemsel değerlendirmedir. (doğrulanmalı)
+- ⏳ “Betonarme binayı kolon, kiriş, perde gibi elemanlar taşır ("gibi": döşeme, merdiven ve temel de taşıyıcı sistemdedir).” — Arslan 2025 (yukarıdaki künye), s. 404: "Betonarme bir binada taşıyıcı sistem elemanları; döşeme, kiriş, merdiven, kolon, perde ve temelden oluşmaktadır." (doğrulanmalı)
+- ⏳ “Açıklama: Yığma binalarda duvarların kendisi taşıyıcı olabilir (bu yüzden "betonarme" nitelemesi kullanıldı).” — TBDY-2018, RG 18/3/2018-30364 (Mükerrer) eki, §11.1.2 (a)–(c): donatısız, donatılı ve kuşatılmış yığma binalarda "taşıyıcı duvarlar" kargir birim ve harç kullanılarak oluşturulur; §11.2.2: yığma taşıyıcı duvarlar tuğla kargir birim (TS EN 771-1) vb. ile yapılır. (doğrulanmalı)
+- ⏳ “Binanın riskli olup olmadığını (tek bir çatlak değil) riskli yapı tespiti belirler.” — 6306 sayılı Kanun md. 2/1-(d) (mevzuat.gov.tr konsolide metin, 16.11.2026): "Riskli yapı: Riskli alan içinde veya dışında olup ekonomik ömrünü tamamlamış olan ya da yıkılma veya ağır hasar görme riski taşıdığı ilmî ve teknik verilere dayanılarak tespit edilen yapıyı". Uygulama Yönetmeliği md. 3/1-(g) aynı tanım; md. 7: tespit Ek-2 esaslarına göre ve (RG 21/5/2024 değişikliği) Başkanlık yazılımıyla — yönetmelik metni ikincil kopyadan (alomaliye.com), resmî metinden teyit edilecek. (doğrulanmalı)
+- ⏳ “Açıklama: "Sıvayı kendiniz kazımayın." (firma tavsiyesi)” — Firma uygulama tutumu (Gürkan Bey onayı gerekir). Dayanak: Arslan 2025, s. 406 — sıva uzman tarafından "çok dikkatli bir şekilde" kırılarak çatlağın kalın sıvaya, betona ulaşıp ulaşmadığı kontrol edilir. SEZON2-ONERILER.md S2-B03 madde listesindeki öneri. (doğrulanmalı)
+- ⏳ “Çatlağın sıvada mı kaldığına, betona mı ulaştığına yerinde bakılır ("Sıvada mı kaldı, betona mı ulaştı, bakarız.").” — Arslan 2025 (yukarıdaki künye), s. 406: uzman kolondaki çatlağı ince sıva → kalın sıva → beton yüzeyi sırasıyla, sıvayı dikkatle kırarak yerinde kontrol eder; s. 405–406: AFAD Hasar Tespit Genelgesi (14.04.2014, 7663 sayılı yazı) — hasar tespiti gözlemsel değerlendirmedir. (doğrulanmalı)
 - ⏳ “Köşeden çapraz inen bir çatlakta kolonu ve kirişi de yerinde inceleriz.” — Firma uygulama tutumu (Gürkan Bey onayı gerekir). Çapraz çatlağın anlamına dair hüküm bilerek verilmedi; SEZON2-ONERILER.md S2-B03 jüri notu J2 ("deprem sonrası çapraz çatlaklar da incelenmeli") üzerine eklendi. (doğrulanmalı)
 - ⏳ “Kapanış: "Çatlağı birlikte değerlendirelim." (firma beyanı)” — Firma beyanı — SEZON2-ONERILER.md S2-B03 önerisindeki CTA; firmaca teyit edilmeli. (doğrulanmalı)
 
 ---
 
-## Bölüm 5: Kısa kolon nedir? (46.9 sn) — durum: **taslak**
+## Bölüm 5: Kısa kolon nedir? (47.9 sn) — durum: **taslak**
 
 Dosyalar: `out/S2B05-Kisa-Kolon-dikey.mp4` (9:16) · `out/S2B05-Kisa-Kolon-yatay.mp4` (16:9)
 
 | # | Tip | Süre | Ekran | Konuşan: metin |
 |---|---|---|---|---|
-| 1 | set-dialog | 21.7 sn | Bina cephesi / sokak (day) — Elif, Hasan Bey · etiket: “bant pencere” · etiket: “kısa kolon” | **Hasan Bey:** Elif Hanım, şu bodrum pencereleri kolonu etkiler mi?<br>**Elif:** Etkileyebilir. Bunlara bant pencere denir. İçeriden bakalım.<br>**Elif:** Duvar kolonu yandan tutar; kolon yalnız pencere hizasında serbest kalır.<br>**Elif:** Boyu böyle kısalan kolona kısa kolon denir.<br>**Hasan Bey:** Kısa olunca daha sağlam olmaz mı? |
-| 2 | board | 20.6 sn | Tahta: **Kolon kısalınca** 1) Serbest boy kısalır 2) Kesme kuvveti artar 3) Yönetmelikte ayrı koşul 4) İncelemede plana işlenir · diyagram: short-column | **Elif:** Bant pencere, kolonun serbest boyunu kısaltır.<br>**Elif:** Kısalan kolon daha rijit olur ve daha büyük kesme kuvveti alır.<br>**Elif:** Bu yüzden yönetmelik kısa kolona ayrı koşullar koyar.<br>**Elif:** Mevcut bina incelemesinde de kısa kolonlar plana işlenir.<br>**Hasan Bey:** Demek kısa, sağlam demek değil. |
+| 1 | set-dialog | 22.2 sn | Bina cephesi / sokak (day) — Elif, Hasan Bey · etiket: “bant pencere” · etiket: “kısa kolon” | **Hasan Bey:** Elif Hanım, şu bodrum pencereleri kolonu etkiler mi?<br>**Elif:** Etkileyebilir. Bunlara bant pencere denir. İçeriden bakalım.<br>**Elif:** Duvar kolonu yandan tutar; kolon yalnız pencere hizasında serbest kalır.<br>**Elif:** Serbest boyu böyle kısalan kolona kısa kolon denir.<br>**Hasan Bey:** Kısa olunca daha sağlam olmaz mı? |
+| 2 | board | 21.1 sn | Tahta: **Kolon kısalınca** 1) Serbest boy kısalır 2) Kesme kuvveti artar 3) Yönetmelikte ayrı koşul 4) İncelemede plana işlenir · diyagram: short-column | **Elif:** Bant pencere, kolonun serbest boyunu kısaltır.<br>**Elif:** Kısalan kolon daha rijit olur; depremde daha büyük kesme kuvveti alır.<br>**Elif:** Bu yüzden yönetmelik kısa kolona ayrı koşullar koyar.<br>**Elif:** Mevcut bina incelemesinde de kısa kolonlar plana işlenir.<br>**Hasan Bey:** Demek kısa, sağlam demek değil. |
 | 3 | cta | 4.9 sn | Kapanış kartı: Binanızda böyle bir durum var mı? Birlikte bakalım. | **Elif:** Binanızda böyle bir durum var mı? Birlikte bakalım. |
 
-**Açıklama:** Bodrumdaki bant pencereler ya da kolona bitişik yarım duvarlar kolonun serbest boyunu kısaltabilir. Buna kısa kolon denir; kısalan kolon daha büyük kesme kuvveti alır. Bu yüzden deprem yönetmeliğinde kısa kolon için ayrı koşullar vardır ve mevcut bina incelemesinde kısa kolonlar plana işlenir. Binanızdaki durumu yerinde inceleme gösterir.
+**Açıklama:** Bodrumdaki bant pencereler ya da kolona bitişik yarım duvarlar kolonun serbest boyunu kısaltabilir. Serbest boyu böyle kısalan kolona kısa kolon denir; kısa kolon daha rijittir ve depremde daha büyük kesme kuvveti alır. Bu yüzden deprem yönetmeliğinde kısa kolon için ayrı koşullar vardır ve mevcut bina incelemesinde kısa kolonlar plana işlenir. Binanızdaki durumu yerinde inceleme gösterir.
 
 **Etiketler:** #Balıkesir #YapıGüvenliği #KısaKolon #Betonarme #DepremYönetmeliği #KentselDönüşüm
 
@@ -132,9 +135,9 @@ Dosyalar: `out/S2B05-Kisa-Kolon-dikey.mp4` (9:16) · `out/S2B05-Kisa-Kolon-yatay
 - ⏳ “Bant pencere (dolgu duvarda kolonlar arasında bırakılan boşluk) kolonu etkileyebilir: kısa kolon oluşabilir.” — TBDY-2018 eki §7.3.8 ve Şekil 7.6 (RG 18/3/2018-30364 Mük.; resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf, birincil, okundu 16.11.2026). (doğrulanmalı)
 - ⏳ “Duvar kolonu yandan destekler; kolon yalnız duvar desteği almayan (pencere hizasındaki) boyunca serbest çalışır, yani serbest boyu kısalır.” — Koç (2016) s.9 ("sadece bölme duvarı desteği almayan uzunluğu boyunca serbest çalışacaktır"); TBDY-2018 §7.3.8 (ℓn = kısa kolonun serbest boyu). (doğrulanmalı)
 - ⏳ “Serbest boyu bu şekilde kısalan kolona kısa kolon denir.” — TBDY-2018 §7.3.8 + Şekil 7.6; Koç (2016) s.9 ve §4. (doğrulanmalı)
-- ⏳ “Kısalan kolon daha rijit olur ve daha büyük kesme kuvveti alır (kısa bölümde kesme kuvveti artar).” — TBDY-2018 §7.3.7.1 Denk.(7.5) Ve = (Ma+Mü)/ℓn, §7.3.8 (ℓn = serbest boy) — aynı uç momentlerinde ℓn kısaldıkça Ve büyür (formülden çıkarım); Koç (2016) s.9 (kolon rijitleşir, deprem kuvvetini üstüne çeker) ve s.15 ("kesme kuvveti kısa kolonun yüksekliği ile ters orantılıdır"). (doğrulanmalı)
+- ⏳ “Kısalan kolon daha rijit olur; depremde daha büyük kesme kuvveti alır (kısa bölümde kesme kuvveti artar).” — TBDY-2018 §7.3.7.1 Denk.(7.5) Ve = (Ma+Mü)/ℓn, §7.3.8 (ℓn = serbest boy) — aynı uç momentlerinde ℓn kısaldıkça Ve büyür (formülden çıkarım); Koç (2016) s.9 ("Özellikle deprem yatay kuvvetleri altında, yatay rijitliği büyük elemanlar daha çok deprem kuvvetini üstüne çek[er]") ve s.15 ("kesme kuvveti kısa kolonun yüksekliği ile ters orantılıdır"). (doğrulanmalı)
 - ⏳ “Deprem yönetmeliği kısa kolon için ayrı koşullar koyar.” — TBDY-2018 §7.3.8 "Kısa Kolonlara İlişkin Koşullar" (kesme hesabı, tüm boyda sarılma donatısı, bitişik duvarda tüm kat yüksekliğince enine donatı); §7.7.6. (doğrulanmalı)
-- ⏳ “Mevcut bina incelemesinde kısa kolonlar kat planına ve kesitlere işlenir (ve modelde gerçek serbest boyuyla tanımlanır).” — TBDY-2018 §15.2.4.1, §15.2.5.1 (§15.2.6.1 gönderme), §15.4.8. RYTEİE-2019 (6306 riskli yapı tespiti) metnine erişilemedi (csb.gov.tr TLS/503): 6306 tespiti için aynı ifadenin geçerliliğini Gürkan Bey teyit etmeli. (doğrulanmalı)
+- ⏳ “Mevcut bina incelemesinde kısa kolonlar kat planına ve kesitlere işlenir (ve modelde gerçek serbest boyuyla tanımlanır).” — TBDY-2018 §15.2.4.1, §15.2.5.1 (§15.2.6.1 gönderme), §15.4.8 (RG PDF, birincil). 6306 tespiti için ayrıca RYTEİE-2019 (Uygulama Yön. Ek-2) §4.1.2 ("Rölöve alınan katlardaki kısa kolonlar ve çıkmalar rölöveye işlenecektir.") ve §5.1.1 — ÇŞB ek 2 docx yerel kopyası (15.11.2026); Ek-2'nin yürürlükteki metin olduğunu Gürkan Bey teyit etmeli. (doğrulanmalı)
 - ⏳ “Kısa olması, kolonun daha sağlam olduğu anlamına gelmez (Hasan Bey'in çıkarımı).” — Koç (2016) s.9 (rijitleşen kolon hesaptakinden fazla yüke maruz kalır, kesme kırılması eğilimi) — sade ifade, Gürkan Bey onayı gerekli. (doğrulanmalı)
 - ⏳ “Kapanış daveti: "Binanızda böyle bir durum var mı? Birlikte bakalım."” — Firma beyanı — SEZON2-ONERILER.md B07 CTA önerisi; firmaca teyit edilmeli. (doğrulanmalı)
 
@@ -143,6 +146,6 @@ Dosyalar: `out/S2B05-Kisa-Kolon-dikey.mp4` (9:16) · `out/S2B05-Kisa-Kolon-yatay
 ## Denetim uyarıları
 
 - S2B01-Az-Hasarli-Riskli-Mi: süre 45.5 sn (> 45 sn)
-- S2B05-Kisa-Kolon: süre 46.9 sn (> 45 sn)
+- S2B05-Kisa-Kolon: süre 47.9 sn (> 45 sn)
 
 _Okuma hızı varsayımı: 15 karakter/sn (rehber 14–16)._

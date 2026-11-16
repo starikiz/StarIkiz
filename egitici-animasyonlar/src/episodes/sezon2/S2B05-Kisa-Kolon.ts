@@ -24,12 +24,20 @@
 //          (hakemli derleme, okundu): duvar desteği alan kolon yalnız desteksiz boyunca serbest çalışır, çalışma boyu
 //          kısalır, kolon rijitleşir; rijit eleman deprem kuvvetini üstüne çeker; "Kısa kolonda oluşan kesme kuvveti kısa
 //          kolonun yüksekliği ile ters orantılıdır"; bant pencerelerin oluşturduğu kısa kolon örnekleri (bodrum ve zemin kat).
-//  [RYTEİE] Riskli Yapıların Tespit Edilmesine İlişkin Esaslar (2019) metnine bu oturumda ERİŞİLEMEDİ (csb.gov.tr: TLS
-//          zinciri hatası / 503). Bu yüzden bölüm "6306 riskli yapı tespitinde kısa kolon ayrıca incelenir" DEMİYOR; yalnız
-//          TBDY-2018 Bölüm 15'e (mevcut bina değerlendirmesi) dayanan "mevcut bina incelemesinde plana işlenir" diyor.
-//          RYTEİE-2019 ile tutarlılığı Gürkan Bey teyit etmeli.
+//  [RYTEİE] 6306 Uygulama Yönetmeliği Ek-2 "Riskli Yapıların Tespit Edilmesine İlişkin Esaslar" ((Değişik: RG 16/2/2019-30688);
+//          Yön. md. 7/1 (Değişik: RG 21/5/2024-32552) tespiti Ek-2'ye göre yaptırır). Canlı csb.gov.tr bağlantısı bu oturumda da
+//          açılmadı; ÇŞB "ek 2" docx'inin 15.11.2026'da indirilmiş yerel kopyası okundu (S2B02/S2B03 ile aynı kopya):
+//          · §4.1.2 (az katlı betonarme): "Rölöve alınan katlardaki kısa kolonlar ve çıkmalar rölöveye işlenecektir."
+//          · §5.1.1 (orta katlı betonarme): "...kısa kolonlar, konsollar ve çıkmalar rölövede işlenecektir."
+//          · Ek-A (bölgesel ön değerlendirme): "Kısa kolon etkisi" ayrı parametre.
+//          Madde numaraları docx'te otomatik; iç atıflardan (§5.1.2 "4.1.3 ve 4.1.4", §5.1.4 "4.1.6") çıkarıldı.
+//          Ekrandaki cümle yine TBDY dayanaklı "mevcut bina incelemesinde plana işlenir" olarak bırakıldı (Ek-2'nin yürürlükteki
+//          metin olduğu teyit edilene kadar; bkz. signoff-5 soru 2).
 //
-// TON: korku dili yok. "Ani hasar", "göçme", "çökme" gibi sözcükler ve X çatlak kullanılmadı; diyagram sakin.
+// TON: korku dili yok. "Ani hasar", "göçme", "çökme" gibi sözcükler kullanılmadı. DİKKAT: ortak short-column diyagramı
+// (src/components/s2/board.tsx, ShortColumn) kısa bölümde ince turuncu bir X (kesme) çatlağı çizer; bu dosyadan kapatılamaz.
+// Fiziksel olarak doğru (kısa kolon kesme hasarı çapraz çatlakla görülür, [KOC] Şekil 1, 8–14); zamanlaması "depremde daha
+// büyük kesme kuvveti alır" satırına denk getirildi. Kalıp kalmayacağı Gürkan Bey'e soruldu.
 import type {Episode2} from '../../types';
 
 export const s2b05: Episode2 = {
@@ -45,7 +53,8 @@ export const s2b05: Episode2 = {
     //    ("dolgu duvarlarında kolonlar arasında bırakılan boşluklar nedeni ile oluşabilirler").
     // L3 "Duvar kolonu yandan tutar; kolon yalnız pencere hizasında serbest kalır." → [KOC] s.9 (duvar desteği alan kolon
     //    "sadece bölme duvarı desteği almayan uzunluğu boyunca serbest çalışacaktır").
-    // L4 "Boyu böyle kısalan kolona kısa kolon denir." → [TBDY] §7.3.8 + Şekil 7.6; [KOC] s.9.
+    // L4 "Serbest boyu böyle kısalan kolona kısa kolon denir." → [TBDY] §7.3.8 + Şekil 7.6 (ℓn = kısa kolonun serbest boyu);
+    //    [KOC] s.9. ("Serbest" eklendi: kolonun fiziksel boyu değişmez, çalışan/serbest boyu kısalır; 2. sahnedeki terimi de hazırlar.)
     // Etiketler yalnız çizimde görüneni adlandırır: "bant pencere", "kısa kolon" (setin B2 vurgusu + serbest boy ölçüsü).
     // L5 Hasan'ın sorusu yanılgıdır (iddia değil); cevabı 2. sahnede.
     {
@@ -61,6 +70,8 @@ export const s2b05: Episode2 = {
             {at: 'L1+1.2', expr: 'thinking', look: {x: 1036, y: 1530}},
             {at: 'L2', expr: 'happy', look: 'auto'},
             {at: 'L2+1.4', arms: 'point', look: {x: 960, y: 1530}},
+            // kısa kolon yakın planına kesmeden önce kol iner: yakın planda kadraj kenarından "havada el" girmesin
+            {at: 'L3-0.7', arms: 'rest'},
             {at: 'L5', arms: 'rest', expr: 'neutral'},
             {at: 'L5.end+0.1', expr: 'happy', exprDur: 14},
           ],
@@ -71,7 +82,8 @@ export const s2b05: Episode2 = {
           arms: 'rest',
           keys: [
             {at: 'L1.end+0.2', arms: 'rest'},
-            {at: 'L4+0.6', expr: 'surprised', exprDur: 12},
+            // tepki, Hasan yakın planına kesmeden (L4+1.2) sonra: görünür
+            {at: 'L4+1.5', expr: 'surprised', exprDur: 12},
             {at: 'L5', expr: 'thinking', arms: 'explain'},
           ],
         },
@@ -83,23 +95,24 @@ export const s2b05: Episode2 = {
         {at: 'L2+1.2', frame: {v: 'ikili', h: 'genis'}, move: 'slow', dur: 2.4},
         // satır başında kısa kolona kesme (yumuşak geçişte karakterler kadraj kenarında büyüyüp alt yazıya biniyordu)
         {at: 'L3-0.1', frame: 'kisaKolon', move: 'cut'},
-        // Hasan'ın tepkisi: kesme (kesit açık kalır, arka planda vurgulu kısa kolon görünür). Dikeyde ikili kadrajda
+        // Hasan'ın tepkisi: L4 içinde ("kısa kolon" etiketi göründükten sonra) kesme; kesit açık kalır, vurgulu kısa kolon
+        // ve etiketi bu kadrajda da görünür, Hasan'ın şaşkınlığı (L4+1.5) ve sorusu (L5) ekranda. Dikeyde ikili kadrajda
         // karakterler küçük kaldığı için Hasan + B2'yi birlikte alan serbest yakın kadraj.
-        {at: 'L5-0.15', frame: {v: {x: 1180, y: 1640, zoom: 1.6}, h: 'orta'}, move: 'cut'},
+        {at: 'L4+1.2', frame: {v: {x: 1180, y: 1640, zoom: 1.6}, h: 'orta'}, move: 'cut'},
       ],
       setKeys: [
         {at: 'L2+2.0', xray: 1, dur: 1.6},
         {at: 'L3+1.6', highlightColumn: 'B2'},
       ],
       callouts: [
-        {at: 'L2+0.6', until: 'L2+2.2', anchor: 'bandWindow2', text: 'bant pencere', pos: 'below'},
+        {at: 'L2+0.6', until: 'L2+2.2', anchor: 'bandWindow2', text: 'bant pencere', pos: 'above'},
         {at: 'L4+0.3', until: 'L5-0.15', anchor: 'shortColumn', text: 'kısa kolon', side: 'right', pos: 'below'},
       ],
       lines: [
         {by: 'hasan', text: 'Elif Hanım, şu bodrum pencereleri kolonu etkiler mi?', arms: 'point', to: 'elif'},
         {by: 'elif', text: 'Etkileyebilir. Bunlara bant pencere denir. İçeriden bakalım.', arms: 'explain'},
         {by: 'elif', text: 'Duvar kolonu yandan tutar; kolon yalnız pencere hizasında serbest kalır.', pause: 0.5},
-        {by: 'elif', text: 'Boyu böyle kısalan kolona kısa kolon denir.'},
+        {by: 'elif', text: 'Serbest boyu böyle kısalan kolona kısa kolon denir.'},
         {by: 'hasan', text: 'Kısa olunca daha sağlam olmaz mı?', bubble: 'Daha sağlam?'},
       ],
       tail: 0.8,
@@ -109,8 +122,9 @@ export const s2b05: Episode2 = {
     // Diyagram short-column: yarım duvar + bant pencere yükselir, serbest boy ölçüsü kısalır (etiketsiz).
     // L1 / madde 1 "Serbest boy kısalır" → [TBDY] §7.3.8 (ℓn = kısa kolonun serbest boyu); [KOC] s.9.
     // L2 / madde 2 "Kesme kuvveti artar" + "daha rijit olur" → [TBDY] §7.3.7.1 Denk.(7.5) Ve=(Ma+Mü)/ℓn ile
-    //    §7.3.8; [KOC] s.9 (kolon rijitleşir, kuvveti üstüne çeker) ve s.15 ("kesme kuvveti kısa kolonun yüksekliği ile ters
-    //    orantılıdır").
+    //    §7.3.8; [KOC] s.9 ("Özellikle deprem yatay kuvvetleri altında, yatay rijitliği büyük elemanlar daha çok deprem kuvvetini
+    //    üstüne çek[er]") ve s.15 ("kesme kuvveti kısa kolonun yüksekliği ile ters orantılıdır"). "Depremde" eklendi: artış yatay
+    //    (deprem) yükü altında anlamlıdır; niteleme olmadan günlük kullanımda da risk varmış gibi okunabiliyordu.
     // L3 / madde 3 "Yönetmelikte ayrı koşul" → [TBDY] §7.3.8 başlığı ve hükmü (tasarım, süneklik düzeyi yüksek
     //    kolonlar; §7.7.6 sınırlı süneklik için de gönderme yapar).
     // L4 / madde 4 "İncelemede plana işlenir" → [TBDY] §15.2.4.1 / §15.2.5.1 (mevcut binalar). RYTEİE-2019 teyidi bekliyor.
@@ -122,10 +136,14 @@ export const s2b05: Episode2 = {
       board: {
         title: 'Kolon kısalınca',
         layout: 'bullets',
-        diagram: {name: 'short-column', at: 'L1'}, // ölçü etiketi yok: 2. maddeyle çakışıyordu; 1. madde zaten "serbest boy" der
+        // ölçü etiketi yok: 2. maddeyle çakışıyordu; 1. madde zaten "serbest boy" der.
+        // at L1+0.8 (2,5 sn'lik çizim): duvar L1+0.8–1.8, ölçü kısalması L1+1.9–2.7 ("serbest boyunu kısaltır" ile), ince X
+        // çatlak L1+2.9–3.3 → L1 biterken, L2 ("depremde daha büyük kesme kuvveti") başlamadan ≈0,3 sn önce tamamlanır. (L1+1.2
+        // denendi: çatlak tam L2'ye oturuyordu ama tahta dip geçişinden sonra 1,7 sn boş kalıyordu.)
+        diagram: {name: 'short-column', at: 'L1+0.8'},
         items: [
           // Tek satırlık kısa maddeler: iki satırlık maddelerle tahtaya (diyagramla) yalnız 3 madde sığıyor.
-          {text: 'Serbest boy kısalır', at: 'L1+0.4'},
+          {text: 'Serbest boy kısalır', at: 'L1+1.9'}, // diyagramda ölçü kısalırken
           {text: 'Kesme kuvveti artar', at: 'L2+0.4'},
           {text: 'Yönetmelikte ayrı koşul', at: 'L3+0.3'},
           {text: 'İncelemede plana işlenir', at: 'L4+0.3'},
@@ -136,13 +154,13 @@ export const s2b05: Episode2 = {
         expr: 'thinking',
         keys: [
           {at: 'L2+1.2', expr: 'surprised', exprDur: 12},
-          {at: 'L3+0.8', expr: 'thinking'},
+          {at: 'L2+2.2', expr: 'thinking'}, // ağız açık "O" uzun kalmasın (Elif konuşurken)
           {at: 'L5', expr: 'happy', exprDur: 14},
         ],
       },
       lines: [
         {by: 'elif', text: 'Bant pencere, kolonun serbest boyunu kısaltır.'},
-        {by: 'elif', text: 'Kısalan kolon daha rijit olur ve daha büyük kesme kuvveti alır.'},
+        {by: 'elif', text: 'Kısalan kolon daha rijit olur; depremde daha büyük kesme kuvveti alır.'},
         {by: 'elif', text: 'Bu yüzden yönetmelik kısa kolona ayrı koşullar koyar.'},
         {by: 'elif', text: 'Mevcut bina incelemesinde de kısa kolonlar plana işlenir.'},
         {by: 'hasan', text: 'Demek kısa, sağlam demek değil.', to: 'elif'},
@@ -159,8 +177,8 @@ export const s2b05: Episode2 = {
     },
   ],
   caption:
-    'Bodrumdaki bant pencereler ya da kolona bitişik yarım duvarlar kolonun serbest boyunu kısaltabilir. Buna kısa kolon denir; ' +
-    'kısalan kolon daha büyük kesme kuvveti alır. Bu yüzden deprem yönetmeliğinde kısa kolon için ayrı koşullar vardır ve mevcut ' +
+    'Bodrumdaki bant pencereler ya da kolona bitişik yarım duvarlar kolonun serbest boyunu kısaltabilir. Serbest boyu böyle ' +
+    'kısalan kolona kısa kolon denir; kısa kolon daha rijittir ve depremde daha büyük kesme kuvveti alır. Bu yüzden deprem yönetmeliğinde kısa kolon için ayrı koşullar vardır ve mevcut ' +
     'bina incelemesinde kısa kolonlar plana işlenir. Binanızdaki durumu yerinde inceleme gösterir.',
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#KısaKolon', '#Betonarme', '#DepremYönetmeliği', '#KentselDönüşüm'],
   sources: [
@@ -185,10 +203,10 @@ export const s2b05: Episode2 = {
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Kısalan kolon daha rijit olur ve daha büyük kesme kuvveti alır (kısa bölümde kesme kuvveti artar).',
+      claim: 'Kısalan kolon daha rijit olur; depremde daha büyük kesme kuvveti alır (kısa bölümde kesme kuvveti artar).',
       source:
         'TBDY-2018 §7.3.7.1 Denk.(7.5) Ve = (Ma+Mü)/ℓn, §7.3.8 (ℓn = serbest boy) — aynı uç momentlerinde ℓn kısaldıkça Ve büyür (formülden çıkarım); ' +
-        'Koç (2016) s.9 (kolon rijitleşir, deprem kuvvetini üstüne çeker) ve s.15 ("kesme kuvveti kısa kolonun yüksekliği ile ters orantılıdır").',
+        'Koç (2016) s.9 ("Özellikle deprem yatay kuvvetleri altında, yatay rijitliği büyük elemanlar daha çok deprem kuvvetini üstüne çek[er]") ve s.15 ("kesme kuvveti kısa kolonun yüksekliği ile ters orantılıdır").',
       status: 'doğrulanmalı',
     },
     {
@@ -199,8 +217,9 @@ export const s2b05: Episode2 = {
     {
       claim: 'Mevcut bina incelemesinde kısa kolonlar kat planına ve kesitlere işlenir (ve modelde gerçek serbest boyuyla tanımlanır).',
       source:
-        'TBDY-2018 §15.2.4.1, §15.2.5.1 (§15.2.6.1 gönderme), §15.4.8. RYTEİE-2019 (6306 riskli yapı tespiti) metnine erişilemedi (csb.gov.tr TLS/503): ' +
-        '6306 tespiti için aynı ifadenin geçerliliğini Gürkan Bey teyit etmeli.',
+        'TBDY-2018 §15.2.4.1, §15.2.5.1 (§15.2.6.1 gönderme), §15.4.8 (RG PDF, birincil). 6306 tespiti için ayrıca RYTEİE-2019 (Uygulama Yön. Ek-2) ' +
+        '§4.1.2 ("Rölöve alınan katlardaki kısa kolonlar ve çıkmalar rölöveye işlenecektir.") ve §5.1.1 — ÇŞB ek 2 docx yerel kopyası (15.11.2026); ' +
+        'Ek-2\'nin yürürlükteki metin olduğunu Gürkan Bey teyit etmeli.',
       status: 'doğrulanmalı',
     },
     {
