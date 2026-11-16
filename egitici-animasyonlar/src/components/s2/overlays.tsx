@@ -202,7 +202,7 @@ export const Chrome2: React.FC<{series: string; number: number; topic: string}> 
           <div style={{background: theme.accent, color: theme.bg, fontWeight: 800, fontSize: fs, padding: v ? '10px 18px' : '7px 14px', borderRadius: 12}}>S2·{String(number).padStart(2, '0')}</div>
           <div style={{color: theme.ink, fontSize: fs, fontWeight: 600, lineHeight: 1.15, textShadow: '0 2px 8px rgba(0,0,0,0.35)'}}>
             {series}
-            <div style={{color: 'rgba(244,241,234,0.8)', fontWeight: 500}}>{topic}</div>
+            <div style={{color: 'rgba(244,241,234,0.8)', fontWeight: 500, maxWidth: v ? 600 : 1100, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{topic}</div>
           </div>
         </div>
         <div style={{color: 'rgba(244,241,234,0.85)', fontSize: fs + 2, fontWeight: 700, letterSpacing: 2, textShadow: '0 2px 8px rgba(0,0,0,0.35)'}}>{brand.name.toLocaleUpperCase('tr-TR')}</div>
