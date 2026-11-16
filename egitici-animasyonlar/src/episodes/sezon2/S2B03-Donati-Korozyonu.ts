@@ -47,8 +47,10 @@ import type {Episode2} from '../../types';
 // y 1124–1984; kabuk atma merkezi (640, 1492). Bakış/etiket noktaları buna göre.
 const COLUMN_LOOK = {x: 640, y: 1450};
 // Yatay yakın plan: setin `closeUp` kadrajı (640, 1450 ×3.0) sağ kenarda Elif'in yüzünü yarım keser → biraz daha
-// yakın serbest kadraj (yalnız feneri tutan eli kadraja girer). Dikeyde setin `closeUp`'ı temiz.
-const CLOSE = {v: 'closeUp', h: {x: 615, y: 1460, zoom: 3.3}};
+// yakın serbest kadraj (yalnız feneri tutan eli kadraja girer).
+// Dikey (QA 16.11.2026): setin `closeUp`'ı (640,1450 ×3.0) Elif'i L3–L5 boyunca (~9 sn) kadraj dışında bırakıyordu →
+// biraz daha geniş, sağa kaymış serbest kadraj: kabuk atma solda, Elif'in başı/feneri sağ kenarda kalır.
+const CLOSE = {v: {x: 790, y: 1440, zoom: 2.35}, h: {x: 615, y: 1460, zoom: 3.3}};
 
 export const s2b03: Episode2 = {
   id: 'S2B03-Donati-Korozyonu',
@@ -139,7 +141,7 @@ export const s2b03: Episode2 = {
       ],
       callouts: [
         {at: 'L2+1.3', until: 'L3+1.6', anchor: {x: 655, y: 1640}, text: 'pas izi', side: 'right'},
-        {at: 'L3+2.0', until: 'L4+1.6', anchor: {x: 610, y: 1300}, text: 'çatlak', side: 'left'},
+        {at: 'L3+2.0', until: 'L4+1.6', anchor: {x: 657, y: 1330}, text: 'çatlak', side: 'left'}, // köşe donatısı hattındaki ana düşey çatlak (kabuk atmanın üstü)
         {at: 'L4+1.8', until: 'L5+0.4', anchor: 'damage', text: 'kabuk atma', side: 'left'},
         // L5 kısaldı (2,2 sn) → "donatı" etiketi 0,4 sn erkene alındı (≈1,7 sn okunur); kabuk atma etiketiyle aynı yerde
         // olduğu için önceki etiket 0,2 sn önce söner.
