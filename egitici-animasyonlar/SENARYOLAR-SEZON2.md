@@ -85,7 +85,7 @@ Dosyalar: `out/S2B03-Donati-Korozyonu-dikey.mp4` (9:16) · `out/S2B03-Donati-Kor
 
 ---
 
-## Bölüm 4: Duvarımda çatlak var: binam riskli mi? (45.0 sn) — durum: **taslak**
+## Bölüm 4: Duvarımda çatlak var: binam riskli mi? (44.7 sn) — durum: **taslak**
 
 Dosyalar: `out/S2B04-Duvarda-Catlak-dikey.mp4` (9:16) · `out/S2B04-Duvarda-Catlak-yatay.mp4` (16:9)
 

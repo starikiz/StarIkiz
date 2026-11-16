@@ -13,7 +13,7 @@ import {Camera, cameraAt, clampCam, orientationOf, project, resolveCues} from '.
 import type {CamProjection} from './Camera';
 import type {ResolvedCue} from './Camera';
 import {InsertView} from './inserts';
-import {Bubble, CalloutView, RepresentativeTag, Subtitles2, calloutLayout, defaultCalloutSide, hudRect, subtitleAt, subtitleRect} from './overlays';
+import {Bubble, CalloutView, RepresentativeTag, Subtitles2, calloutLayout, defaultCalloutSide, hudRects, subtitleAt, subtitleRect} from './overlays';
 import type {CalloutPos, CalloutSide} from './overlays';
 import {planEpisode} from './plan';
 import type {Orientation, ScenePlan} from './plan';
@@ -161,8 +161,9 @@ const anchorAt = (g: SceneGeom, states: ActorState[], drawFor: DrawFor, a: strin
 export type CalloutPlacement = {side: CalloutSide; pos: CalloutPos; penalty: number; requestedPenalty: number; moved: boolean};
 /** Etiket yeri: istenen konum/taraf (yoksa varsayılan) oyuncuların kutusuna (kollar, tablet, klasör dahil) ya da alt yazıya binerse
  *  sırayla diğer taraf → diğer konum → ikisi denenir. Etiketin ömrü boyunca örneklenir; seçim sahne boyunca sabittir (kare kare zıplamaz). */
-export const placeCallouts = (g: SceneGeom, callouts: NonNullable<SetDialogScene['callouts']>, names: boolean): CalloutPlacement[] =>
-  callouts.map((c) => {
+export const placeCallouts = (g: SceneGeom, callouts: NonNullable<SetDialogScene['callouts']>, names: boolean): CalloutPlacement[] => {
+  const done: (CalloutPlacement & {start: number; end: number})[] = [];
+  return callouts.map((c, ci) => {
     const start = g.plan.t(c.at);
     const end = g.plan.t(c.until, g.plan.frames);
     const n = Math.max(1, Math.min(10, Math.round((end - start) / 6)));
@@ -171,14 +172,23 @@ export const placeCallouts = (g: SceneGeom, callouts: NonNullable<SetDialogScene
       const G = geomAt(g, t);
       const p = anchorAt(g, G.states, G.drawFor, c.anchor, t);
       const sub = subtitleAt(g.plan.lines, g.plan.frames, t, safe2[g.o].maxChunk);
+      // önceki etiketler (aynı anda ekranda olanlar) de engeldir
+      const labels: Box[] = [];
+      done.forEach((d, di) => {
+        if (t < d.start || t > d.end) return;
+        const q = anchorAt(g, G.states, G.drawFor, callouts[di].anchor, t);
+        if (q) labels.push(calloutLayout(G.cam.toScreen(q), callouts[di].text, g.o, d.side, d.pos).box);
+      });
       return {
         p: p ? G.cam.toScreen(p) : undefined,
         bodies: G.visible.filter((s) => s.id !== c.anchor).map((s) => toScreenBox(bodyBox(s, true), G.cam)),
+        labels,
         sub: sub ? subtitleRect(sub.chunks[sub.idx], g.o, names) : undefined,
       };
     });
     const p0 = geo.find((x) => x.p)?.p;
-    if (!p0) return {side: c.side ?? 'right', pos: c.pos ?? 'above', penalty: 0, requestedPenalty: 0, moved: false};
+    const keep = (r: CalloutPlacement) => (done.push({...r, start, end}), r);
+    if (!p0) return keep({side: c.side ?? 'right', pos: c.pos ?? 'above', penalty: 0, requestedPenalty: 0, moved: false});
     const rs = c.side ?? defaultCalloutSide(p0, g.o);
     const rp = c.pos ?? 'above';
     const os: CalloutSide = rs === 'left' ? 'right' : 'left';
@@ -203,6 +213,7 @@ export const placeCallouts = (g: SceneGeom, callouts: NonNullable<SetDialogScene
           }
         }
         if (x.sub) pen += boxArea(L.box, x.sub);
+        for (const b of x.labels) pen += boxArea(L.box, {x0: b.x0 - 28, y0: b.y0 - 28, x1: b.x1 + 28, y1: b.y1 + 28}) * 2;
       }
       return pen / geo.length;
     };
@@ -210,15 +221,20 @@ export const placeCallouts = (g: SceneGeom, callouts: NonNullable<SetDialogScene
     let best = 0;
     // istenen yer temizse o; değilse en az çakışan (sıradaki adaylar %10 cezalı: eşitlikte istenene yakın olan)
     if (costs[0] > 0) costs.forEach((v, i) => (v * (1 + 0.1 * i) < costs[best] * (1 + 0.1 * best) ? (best = i) : 0));
-    return {pos: cands[best][0], side: cands[best][1], penalty: costs[best], requestedPenalty: costs[0], moved: best !== 0};
+    return keep({pos: cands[best][0], side: cands[best][1], penalty: costs[best], requestedPenalty: costs[0], moved: best !== 0});
   });
+};
 
 /** Yerleşim denetimi (yüz–alt yazı bandı, set objesi–üst bant, etiket yeri). Kare aralıklarını sahne karesi cinsinden döner. */
 export const layoutIssues = (g: SceneGeom, scene: SetDialogScene, offset = 0): string[] => {
   const names = (scene.display ?? 'lower-third') === 'lower-third';
   const runs = new Map<string, number[]>();
-  const add = (k: string, f: number) => (runs.get(k) ?? runs.set(k, []).get(k)!).push(f);
-  const hud = hudRect(g.o);
+  const peak = new Map<string, number>();
+  const add = (k: string, f: number, v = 0) => {
+    (runs.get(k) ?? runs.set(k, []).get(k)!).push(f);
+    peak.set(k, Math.max(peak.get(k) ?? 0, v));
+  };
+  const huds = hudRects(g.o);
   for (let f = 0; f < g.plan.frames - (g.plan.overlapOut ?? 0); f += 2) {
     const G = geomAt(g, f);
     const sub = subtitleAt(g.plan.lines, g.plan.frames, f, safe2[g.o].maxChunk);
@@ -228,12 +244,18 @@ export const layoutIssues = (g: SceneGeom, scene: SetDialogScene, offset = 0): s
         if (s.opacity < 0.5) continue;
         const fb = toScreenBox(faceBox(headAnchor(s, f, G.drawFor(s)), s.scale), G.cam);
         const a = boxArea(fb, band) / Math.max(1, (fb.x1 - fb.x0) * (fb.y1 - fb.y0));
-        if (a > 0.12) add(`${s.id} yüzü alt yazı plakasının altında kalıyor (%${Math.round(a * 100)}'e kadar)`, f);
+        if (a > 0.12) add(`${s.id} yüzü alt yazı plakasının altında kalıyor`, f, a);
+        else {
+          // bilgi: yüz açık ama gövdenin büyük kısmı plakanın altında (küçük karakterli geniş kadrajlar)
+          const bb = toScreenBox(bodyBox(s), G.cam);
+          const ba = boxArea(bb, band) / Math.max(1, (bb.x1 - bb.x0) * (bb.y1 - bb.y0));
+          if (ba > 0.35) add(`(bilgi) ${s.id} gövdesi alt yazı plakasının altında, yüz açık`, f, ba);
+        }
       }
     }
     for (const c of g.S.hudClutter ?? []) {
       const b = toScreenBox(c, G.cam);
-      if (boxArea(b, hud) > 0) add(`set objesi '${c.name}' üst bandın (rozet · konu · marka) üstüne giriyor`, f);
+      if (huds.some((h) => boxArea(b, h) > 0)) add(`set objesi '${c.name}' üst bandın (rozet · konu · marka) üstüne giriyor`, f);
     }
   }
   const out: string[] = [];
@@ -250,7 +272,8 @@ export const layoutIssues = (g: SceneGeom, scene: SetDialogScene, offset = 0): s
         a = b = x;
       }
     }
-    out.push(`${msg}: kare ${parts.join(', ')}`);
+    const pk = peak.get(msg) ?? 0;
+    out.push(`${msg}${pk > 0 ? ` (en çok %${Math.round(pk * 100)})` : ''}: kare ${parts.join(', ')}`);
   });
   const pl = placeCallouts(g, scene.callouts ?? [], names);
   pl.forEach((p, i) => {

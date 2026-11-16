@@ -175,7 +175,8 @@ const OFFICE_S2_SIT: Record<string, boolean> = {elifBoardV: false, visitorBoardV
 /** 9:16 'board' kadrajı (Sezon 2): tahta tam + Elif'in başı ve gövdesi (elifBoardV) + ziyaretçinin yüzü alt yazının üstünde.
  *  Görünen alan x ≈ 737–1863, y ≈ 200–2180: tahta ekranda y ≈ 415–945, duvar saati (OFFICE.clock) ekranda y ≈ 305–440 →
  *  üst bandın (y 220–294) ALTINDA kalır; 'medium'dan bu kadraja push-in boyunca da şeride girmez. (Önceki y = 1297'de saat
- *  y ≈ 205–330'a, 'STAR İKİZ' yazısının sağ ucuna biniyordu.) Tavan armatürü ve askı çubukları kadraj dışında.
+ *  y ≈ 205–330'a, 'STAR İKİZ' yazısının sağ ucuna biniyordu.) Tavan armatürünün alt ucu üst 220 px platform bandında görünür
+ *  (üst bandın üstünde, gradyanın altında; içerik değil).
  *  Setin kendi 'board' kadrajı (1200, 905, 1.12) Elif'i dışarıda bırakıyordu: yalnız işaret eden eli sağ kenarda görünüyordu. */
 const OFFICE_BOARD_V: CameraFrame = {x: 1300, y: 1190, zoom: 0.97};
 const office: SetAdapter = {

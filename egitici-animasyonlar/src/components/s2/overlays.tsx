@@ -83,9 +83,15 @@ export const subtitleRect = (text: string, o: Orientation, names = true): Rect =
   return {x0: (W - w) / 2, x1: (W + w) / 2, y0: H - S.subtitleBottom - h, y1: H - S.subtitleBottom};
 };
 
-/** Üst bandın (seri rozeti · konu · marka) ekrandaki dikdörtgeni; set objeleri bu şeride girmemeli */
-export const hudRect = (o: Orientation): Rect =>
-  o === 'vertical' ? {x0: safe2.vertical.side, x1: 1080 - safe2.vertical.side, y0: safe2.vertical.top, y1: safe2.vertical.top + 8 + 66} : {x0: 56, x1: 1920 - 56, y0: 28, y1: 96};
+/** Üst bandın (seri rozeti · konu · marka) ekrandaki dikdörtgenleri (Chrome2 ile aynı yerleşim); belirgin set objeleri bu şeride girmemeli.
+ *  9:16: tek koyu şerit; 16:9: solda rozet + seri/konu (en çok ~1270 px), sağda marka yazısı. */
+export const hudRects = (o: Orientation): Rect[] =>
+  o === 'vertical'
+    ? [{x0: safe2.vertical.side, x1: 1080 - safe2.vertical.side, y0: safe2.vertical.top, y1: safe2.vertical.top + 8 + 66}]
+    : [
+        {x0: 56, x1: 1270, y0: 28, y1: 96},
+        {x0: 1920 - 56 - 200, x1: 1920 - 56, y0: 28, y1: 76},
+      ];
 
 /** Her zaman açık alt yazı bandı: o an konuşulan satır (+ isteğe bağlı konuşan adı). */
 export const Subtitles2: React.FC<{lines: PlannedLine[]; frames: number; names?: boolean}> = ({lines, frames, names = true}) => {
