@@ -82,7 +82,7 @@ export const KarotBoard: React.FC = () => {
 /** Kadroya göre yerleşim:
  *  full   = Hasan (visitorStandBeside), Nermin (visitorChair), Stari (raf), Elif (tahta) — ikili ziyaretçi düzeni
  *  hero   = Nermin (sandalye) + Elif (tahta) — 16:9 kahraman
- *  vert   = Nermin (visitorChairV, kameraya yakın) + Elif (tahta) + Stari (raf) — 9:16 düzeni
+ *  vert   = Nermin (visitorChairV, kameraya yakın) + Elif (tahta) + Stari (tahtanın üstünde) — 9:16 düzeni
  *  desk   = Elif masa önünde (elifDesk) + Stari pencerede (stariSill)
  *  atDesk = Elif masanın arkasında (deskInFront + elifAtDesk) + Stari pencerede
  *  stari  = yalnız Stari rafta (obje insert'leri) */
@@ -113,12 +113,13 @@ const Scene: React.FC<{time?: TimeOfDay; cast?: Cast; layers?: 'both' | 'back' |
           {cast === 'vert' && (
             <Nermin x={S.visitorChairV.x} y={S.visitorChairV.y} scale={S.visitorChairV.scale} pose="sit" expr="surprised" lookX={0.55} lookY={-0.7} headTurn={0.8} seed={7} rim={rim} />
           )}
-          {(cast === 'full' || cast === 'vert' || cast === 'stari') && <Stari x={S.stariShelf.x} y={S.stariShelf.y} scale={S.stariShelf.scale} pose="sit" feel="merak" flip seed={3} rim={rim} />}
+          {cast === 'vert' && <Stari x={S.stariBoardTop.x} y={S.stariBoardTop.y} scale={S.stariBoardTop.scale} pose="sit" feel="merak" lookX={-0.5} lookY={0.8} seed={3} rim={rim} />}
+          {(cast === 'full' || cast === 'stari') && <Stari x={S.stariShelf.x} y={S.stariShelf.y} scale={S.stariShelf.scale} pose="sit" feel="merak" flip seed={3} rim={rim} />}
           {(cast === 'desk' || cast === 'atDesk') && <Stari x={S.stariSill.x} y={S.stariSill.y} scale={S.stariSill.scale} pose="sit" feel="merak" seed={3} rim={rim} />}
           {(cast === 'full' || cast === 'hero' || cast === 'vert') && (
             <Elif x={S.elifBoard.x} y={S.elifBoard.y} scale={S.elifBoard.scale} pose="stand" arms="point" expr="happy" mouth={cast === 'full' ? undefined : 'C'} flip seed={10} rim={rim} pxScale={px} />
           )}
-          {cast === 'desk' && <Elif x={S.elifDesk.x} y={S.elifDesk.y} scale={S.elifDesk.scale} pose="stand" arms="hip" expr="happy" lookX={0.6} seed={10} rim={rim} pxScale={px} />}
+          {cast === 'desk' && <Elif x={S.elifDesk.x} y={S.elifDesk.y} scale={S.elifDesk.scale} pose="stand" arms="rest" expr="happy" lookX={0.6} lookY={-0.2} seed={10} rim={rim} pxScale={px} />}
           {cast === 'atDesk' && <Elif x={S.elifAtDesk.x} y={S.elifAtDesk.y} scale={S.elifAtDesk.scale} pose="stand" arms="rest" expr="thinking" flip lookX={-0.3} lookY={0.6} seed={10} rim={rim} pxScale={px} />}
         </g>
       )}
@@ -183,7 +184,7 @@ const SpotMark: React.FC<{x: number; y: number; label: string}> = ({x, y, label}
 
 const TR: Record<string, string> = {wide: 'geniş', medium: 'orta', board: 'tahta', elif: 'Elif', visitor: 'ziyaretçi', shelf: 'raf', desk: 'masa'};
 const V_CAST: Record<string, Cast> = {wide: 'vert', medium: 'vert', board: 'vert', elif: 'vert', visitor: 'full', shelf: 'stari', desk: 'desk'};
-const H_CAST: Record<string, Cast> = {wide: 'hero', medium: 'full', board: 'hero', visitor: 'full', shelf: 'stari', desk: 'desk'};
+const H_CAST: Record<string, Cast> = {wide: 'hero', medium: 'hero', board: 'hero', visitor: 'full', shelf: 'stari', desk: 'desk'};
 const CAST_TR: Record<Cast, string> = {full: 'tam kadro', hero: 'Nermin + Elif', vert: '9:16 düzeni', desk: 'Elif masada + Stari pencerede', atDesk: 'masanın arkası', stari: 'yalnız obje + Stari', none: 'boş'};
 
 export const OfficeSheet: React.FC = () => {
@@ -258,6 +259,7 @@ export const OfficeSheet: React.FC = () => {
           <SpotMark x={S.elifAtDesk.x} y={S.elifAtDesk.y} label="elifAtDesk" />
           <SpotMark x={S.visitorChairV.x} y={S.visitorChairV.y} label="visitorChairV (9:16)" />
           <SpotMark x={S.stariSill.x} y={S.stariSill.y} label="stariSill" />
+          <SpotMark x={S.stariBoardTop.x} y={S.stariBoardTop.y} label="stariBoardTop (9:16)" />
         </Tile>
 
         {/* B: zamanlar */}

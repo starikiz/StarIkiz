@@ -73,7 +73,8 @@ export type OfficeSpotName =
   | 'visitorStand'
   | 'visitorStandBeside'
   | 'stariShelf'
-  | 'stariSill';
+  | 'stariSill'
+  | 'stariBoardTop';
 
 export type OfficeProps = SetProps & {
   /** Tahtanın içine (kırpılarak) çizilen içerik; koordinatlar tahtaya göre yerel: (0,0) sol üst, OFFICE.board.w × h. */
@@ -129,6 +130,8 @@ export const OFFICE = {
     stariShelf: {x: 650, y: SHELF_B_FRONT_Y + 3, scale: 0.3, facing: 'left'},
     /** Stari pencere denizliğinde, laptopun solunda (şehir arkada). Elif elifDesk'te sağa bakarken yüz yüze gelirler. */
     stariSill: {x: 2030, y: 1206, scale: 0.3, facing: 'left'},
+    /** Stari tahtanın üst çerçevesinin sağ ucunda oturur (pose="sit"); 9:16 orta/geniş kadrajın boş üst duvarını doldurur, tahtaya aşağı bakar. */
+    stariBoardTop: {x: 1525, y: BOARD.y - BEZEL + 2, scale: 0.3, facing: 'left'},
   },
   /** Kritik objeler (taban çapası x,y; dikdörtgenler sol-üst + w/h) */
   board: OFFICE_BOARD,
@@ -142,7 +145,7 @@ export const OFFICE = {
   lamp: {x: LAMP_AT[0], y: LAMP_AT[1]},
   blueprintsDesk: {x: ROLLS_AT[0], y: ROLLS_AT[1]},
   blueprintBasket: {x: 810, y: 1520},
-  plant: {x: 84, y: 1530},
+  plant: {x: 60, y: 1530},
   clock: {x: 1782, y: 580, r: 60},
   pinboard: {x: 1672, y: 700, w: 220, h: 196},
   /** Sol yan duvarın köşesi (arka duvar x ≥ cornerX) */
@@ -784,7 +787,7 @@ const Back: React.FC<LayerProps> = (p) => {
       {/* ---------------- dolu noktalara pencere ışığı yönünde ek temas gölgesi */}
       {(p.occupied ?? []).map((n) => {
         const sp = OFFICE.spots[n];
-        if (n === 'stariShelf' || n === 'stariSill' || (n === 'elifAtDesk' && !deskFront)) return null;
+        if (n === 'stariShelf' || n === 'stariSill' || n === 'stariBoardTop' || (n === 'elifAtDesk' && !deskFront)) return null;
         const sc = sp.scale ?? OFFICE.characterScale;
         const sit = n === 'visitorChair' || n === 'visitorChairV';
         return <ellipse key={n} cx={sp.x - 40 * sc} cy={sp.y + 4} rx={(sit ? 150 : 110) * sc} ry={16 * sc} fill="#2C2638" opacity={0.12} filter={`url(#${id}spotSh)`} />;
@@ -1059,8 +1062,11 @@ const Front: React.FC<LayerProps> = (p) => {
     <g>
       <defs>
         <linearGradient id={id + 'beam'} x1="0.8" y1="0" x2="0.2" y2="1">
-          <stop offset="0" stopColor={mix(L.sunColor, '#FFCF86', 0.55)} stopOpacity={0.85} />
-          <stop offset="0.55" stopColor={mix(L.sunColor, '#FFCF86', 0.55)} stopOpacity={0.36} />
+          {/* camın önünde zayıf (şehir okunur), denizlik altında en yoğun, zemine doğru söner */}
+          <stop offset="0" stopColor={mix(L.sunColor, '#FFCF86', 0.55)} stopOpacity={0.1} />
+          <stop offset="0.36" stopColor={mix(L.sunColor, '#FFCF86', 0.55)} stopOpacity={0.3} />
+          <stop offset="0.48" stopColor={mix(L.sunColor, '#FFCF86', 0.55)} stopOpacity={0.85} />
+          <stop offset="0.72" stopColor={mix(L.sunColor, '#FFCF86', 0.55)} stopOpacity={0.4} />
           <stop offset="1" stopColor={L.sunColor} stopOpacity={0} />
         </linearGradient>
         <filter id={id + 'fg'} x="-20%" y="-20%" width="140%" height="140%">
@@ -1127,10 +1133,10 @@ const Front: React.FC<LayerProps> = (p) => {
         <g style={{mixBlendMode: 'screen'}}>
           <g filter={`url(#${id}beamBlur)`}>
             {beams.map((b, i) => (
-              <polygon key={i} points={b.map(pt).join(' ')} fill={`url(#${id}beam)`} opacity={Math.min(1, 0.95 * sun)} />
+              <polygon key={i} points={b.map(pt).join(' ')} fill={`url(#${id}beam)`} opacity={Math.min(1, 0.72 * sun)} />
             ))}
             {cores.map((b, i) => (
-              <polygon key={'c' + i} points={b.map(pt).join(' ')} fill={`url(#${id}beam)`} opacity={Math.min(1, 0.45 * sun) * (0.9 + 0.1 * seeded(frame, seed + 20 + i, 0.25))} />
+              <polygon key={'c' + i} points={b.map(pt).join(' ')} fill={`url(#${id}beam)`} opacity={Math.min(1, 0.34 * sun) * (0.9 + 0.1 * seeded(frame, seed + 20 + i, 0.25))} />
             ))}
           </g>
           <g filter={`url(#${id}mote)`}>
@@ -1203,11 +1209,11 @@ const Front: React.FC<LayerProps> = (p) => {
           </g>
         )}
         {/* pencereden odaya yayılan sıcak ışık (karakterleri de sarar) */}
-        <ellipse cx={WIN.x + 120} cy={WIN.y + 420} rx={1100} ry={900} fill={`url(#${id}bloom)`} opacity={0.2 * sun} />
+        <ellipse cx={WIN.x - 60} cy={WIN.y + 560} rx={1100} ry={900} fill={`url(#${id}bloom)`} opacity={0.15 * sun} />
         <circle cx={LAMP_AT[0] + LAMP_HEAD.dx * LAMP_S} cy={LAMP_AT[1] + LAMP_HEAD.dy * LAMP_S + 20} r={130} fill={`url(#${id}bloom)`} opacity={0.5 * lampOn} />
         {L.pendant > 0.5 && <ellipse cx={1200} cy={PENDANT_Y + 40} rx={420} ry={90} fill={`url(#${id}bloom)`} opacity={0.4 * L.pendant * glow} />}
         {(g.time === 'night' || g.time === 'evening') && (
-          <ellipse cx={BOARD.x + BOARD.w / 2} cy={BOARD.y + BOARD.h / 2} rx={BOARD.w * 0.75} ry={BOARD.h * 0.85} fill={`url(#${id}boardGlow)`} opacity={(g.time === 'night' ? 0.5 : 0.25) * glow} />
+          <ellipse cx={BOARD.x + BOARD.w / 2} cy={BOARD.y + BOARD.h / 2} rx={BOARD.w * 0.75} ry={BOARD.h * 0.85} fill={`url(#${id}boardGlow)`} opacity={(g.time === 'night' ? 0.28 : 0.16) * glow} />
         )}
       </g>
     </g>
