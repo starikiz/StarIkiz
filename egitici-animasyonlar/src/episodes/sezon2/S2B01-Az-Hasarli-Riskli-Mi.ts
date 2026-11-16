@@ -13,7 +13,14 @@
 //  · Afetler Sonrası Bina Hasar Tespiti Yapılmasına İlişkin Genel Kurallar Hakkında Yönetmelik (AFAD, RG 22/6/2025-32934):
 //    AYNA alomaliye.com (RG metni) + lexpera.com.tr (konsolide). Yönetmelik RG 17/12/2025-33110 md. 3 ile
 //    22/12/2026'da YÜRÜRLÜĞE GİRECEK; bugün henüz yürürlükte değil. Burada hasar tespitinin niteliğini anlatan resmî
-//    metin olarak kullanıldı, ekranda adı ya da madde numarası geçmiyor.
+//    metin olarak kullanıldı, ekranda adı ya da madde numarası geçmiyor. Sonraki değişiklik RG 12/11/2026-33428 (md. 15, 21, 36
+//    ve ekler) md. 6 ve 19'a dokunmuyor (lexpera konsolide metni, 16.11.2026 kontrol).
+//  · Yürürlükteki dönem için ek dayanak: ÇŞB Yapı İşleri Genel Müdürlüğü bilgi notu (26/2/2023, webdosya.csb.gov.tr
+//    yigm_20230226033525.pdf): hasar tespiti binanın depreme dayanıklılığının tespiti değildir. csb.gov.tr 503 verdi;
+//    içerik arama özetinden → Gürkan Bey PDF'i açıp teyit etmeli.
+//  · 6306 md. 6/A-2 (7410 ile ek cümle): "binadaki hasar ve tahribat bakımından acilen boşaltılması ve yıktırılması gerektiği
+//    belirlenen binalar riskli yapı olarak kabul edilir". Bu yüzden eski "Biri diğerinin yerini tutmaz" (iki yönlü, mutlak)
+//    ifadesi ağır hasarlı/acil yıkılacak binalar için doğru değildi → bağımsız denetimde "Hasar tespiti riski ölçmez" yapıldı.
 //  · csb.gov.tr (RYTEİE Ek-2, eğitim sunumları) 503 verdi; bu bölümde RYTEİE'ye dayanan bir iddia kullanılmadı.
 // Bütün iddialar `sources` listesinde; Gürkan Bey onaylayana kadar status 'doğrulanmalı'.
 import type {Episode2} from '../../types';
@@ -71,7 +78,7 @@ export const s2b01: Episode2 = {
         {at: 'L3', noticeHighlight: 0, dur: 0.8},
       ],
       lines: [
-        {by: 'hasan', text: 'Hasar tespiti sonucu geldi: binamız az hasarlı!', to: 'nermin'},
+        {by: 'hasan', text: 'Hasar tespiti sonucu geldi: az hasarlı!', to: 'nermin'},
         {by: 'nermin', text: 'Yani binamız riskli değil, öyle mi?', arms: 'explain'},
         {by: 'hasan', text: 'Bilemedim… Elif Hanım’a soralım.', pause: 0.15},
       ],
@@ -88,10 +95,10 @@ export const s2b01: Episode2 = {
     //     6306 s. Kanun md. 2/1-d (riskli yapı: "yıkılma veya ağır hasar görme riski taşıdığı ilmî ve teknik verilere
     //     dayanılarak tespit edilen yapı"), md. 3/1 (mevzuat.gov.tr). "deprem" sözcüğü bölüm bağlamı içindir; Kanun "afet
     //     riski" der (md. 1) — Gürkan Bey teyit etmeli.
-    //  L4 / madde 3 "Biri diğerinin yerini tutmaz." → AFAD Hasar Tespiti Yön. md. 6/2 ("Hasar tespit çalışması binaların
-    //     muhtemel afetler karşısındaki davranışını, performansını ve riskini ortaya koyar nitelikte ve kapsamda değildir")
-    //     ve md. 19/1 ("risk analizi … ölçer nitelikte bir çalışma değildir"); iki tespit ayrı kanunlara dayanır
-    //     (7269 md. 13 / 6306 md. 3).
+    //  L4 / madde 3 "Hasar tespiti riski ölçmez." → AFAD Hasar Tespiti Yön. md. 19/1 (konsolide: "… o binanın risk analizi ya da
+    //     sonrasında meydana gelecek bir afete karşı dayanıklılığını ölçer nitelikte bir çalışma değildir") ve md. 6/2;
+    //     yürürlükteki dönem için ÇŞB YİGM bilgi notu (26/2/2023). Eski metin "Biri diğerinin yerini tutmaz" idi: 6306 md. 6/A-2
+    //     (acilen boşaltılıp yıktırılması gereken hasarlı binalar riskli yapı kabul edilir) karşısında mutlak kalıyordu.
     //  Diyagram etiketleri "yaşanan / olası": yukarıdaki iki tanımın özeti.
     {
       type: 'board',
@@ -103,7 +110,7 @@ export const s2b01: Episode2 = {
         items: [
           {text: 'Hasar tespiti → yaşanan', at: 'L2+0.3'},
           {text: 'Riskli yapı tespiti → olası', at: 'L3+0.3'},
-          {text: 'Biri diğerinin yerini tutmaz', at: 'L4+0.2'},
+          {text: 'Hasar tespiti riski ölçmez', at: 'L4+0.2'},
         ],
       },
       visitor: {
@@ -124,7 +131,7 @@ export const s2b01: Episode2 = {
         {by: 'elif', text: 'Burada iki ayrı soru var.', to: 'nermin'},
         {by: 'elif', text: 'Hasar tespiti, depremin binada bıraktığı hasara bakar.', to: 'camera'},
         {by: 'elif', text: 'Riskli yapı tespiti ise olası bir depremdeki riski değerlendirir.', to: 'camera'},
-        {by: 'nermin', text: 'Yani biri diğerinin yerini tutmaz.', to: 'elif'},
+        {by: 'nermin', text: 'Yani hasar tespiti riski ölçmüyor.', to: 'elif'},
       ],
       tail: 0.6,
     },
@@ -135,7 +142,8 @@ export const s2b01: Episode2 = {
     //     malikleri veya kanuni temsilcileri tarafından, Başkanlıkça lisanslandırılan kurum ve kuruluşlara yaptırılır";
     //     Başkanlık/İdare resen de yapabilir) ve md. 2/1-d (riskli yapı "riskli alan içinde veya dışında" her yapı olabilir;
     //     Kanunda hasar derecesine bağlı bir ön koşul yok). Yorum niteliğinde → Gürkan Bey teyit etmeli.
-    //  L3–L4 "'az hasarlı', 'riskli değil' demek değil" / "Riskli demek de değil. Bunu tespit gösterir." →
+    //  L3–L4 "'az hasarlı', 'riskli değil' demek değil" / "Riskli demek de değil. Bunu riskli yapı tespiti gösterir." →
+    //     ("Bunu tespit gösterir" iki tespitin ayrıldığı bir bölümde belirsizdi → "riskli yapı tespiti" açıkça söylendi.)
     //     AFAD Hasar Tespiti Yön. md. 6/2, 19/1 (hasar tespiti riski ortaya koymaz); 6306 md. 2/1-d (riskliliği ilmî ve
     //     teknik verilere dayanan tespit belirler). "Az hasarlı" tanımı (md. 6/5-b): "onarıma ihtiyaç duymayacak veya
     //     kolaylıkla onarılabilecek boyutta hasarlar" — riskle ilgili bir hüküm içermez.
@@ -183,9 +191,9 @@ export const s2b01: Episode2 = {
         {by: 'hasan', text: 'Peki riskini nasıl öğreniriz?'},
         {by: 'elif', text: 'Riskli yapı tespitiyle. Az hasarlı bir binada da yaptırılabilir.'},
         {by: 'hasan', text: 'Demek “az hasarlı”, “riskli değil” demek değil.'},
-        {by: 'elif', text: 'Riskli demek de değil. Bunu tespit gösterir.'},
+        {by: 'elif', text: 'Riskli demek de değil. Bunu riskli yapı tespiti gösterir.'},
       ],
-      tail: 1.2,
+      tail: 0.85, // kamera L4.end+0.8'de yerleşir; Hasan Bey'in gülümsemesi L4.end civarında tamamlanır
     },
 
     // ── 4) KAPANIŞ ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -209,9 +217,9 @@ export const s2b01: Episode2 = {
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Hasar tespiti binanın olası bir depremdeki riskini ortaya koymaz; riskli yapı tespitinin yerini tutmaz.',
+      claim: 'Hasar tespiti binanın riskini ölçmez / olası bir depremdeki riskini ortaya koymaz (ekranda: "Hasar tespiti riski ölçmez").',
       source:
-        'AFAD Hasar Tespiti Yönetmeliği md. 6/2 ("muhtemel afetler karşısındaki davranışını, performansını ve riskini ortaya koyar nitelikte ve kapsamda değildir") ve md. 19/1 ("risk analizi … ölçer nitelikte bir çalışma değildir") — ayna: alomaliye.com. Yürürlük öncesi dönem için hukuki ifade Gürkan Bey tarafından teyit edilmeli.',
+        'AFAD Hasar Tespiti Yönetmeliği md. 19/1 ("… o binanın risk analizi ya da sonrasında meydana gelecek bir afete karşı dayanıklılığını ölçer nitelikte bir çalışma değildir") ve md. 6/2 — lexpera konsolide + alomaliye.com; yürürlük 22/12/2026. Yürürlükteki dönem için: ÇŞB Yapı İşleri Genel Müdürlüğü bilgi notu, 26/2/2023 (webdosya.csb.gov.tr/db/adana/haberler/yigm_20230226033525.pdf; erişim 503, arama özeti). Not: 6306 md. 6/A-2 ağır hasarlı/acil yıkılacak binaları riskli yapı "kabul" eder; bu yüzden "biri diğerinin yerini tutmaz" denmedi. Gürkan Bey teyidi gerekli.',
       status: 'doğrulanmalı',
     },
     {
@@ -222,11 +230,11 @@ export const s2b01: Episode2 = {
     {
       claim: 'Az hasarlı bir bina için de riskli yapı tespiti yaptırılabilir.',
       source:
-        '6306 sayılı Kanun md. 3/1 (tespit malik ya da kanuni temsilcilerince Başkanlıkça lisanslı kuruluşlara yaptırılır; Başkanlık/İdare resen de yapabilir) ve md. 2/1-d ("riskli alan içinde veya dışında"); Kanunda hasar derecesine bağlı ön koşul bulunmadı. Yorum → Gürkan Bey teyidi gerekli.',
+        '6306 sayılı Kanun md. 3/1 (tespit malik ya da kanuni temsilcilerince Başkanlıkça lisanslı kuruluşlara yaptırılır; Başkanlık/İdare resen de yapabilir) ve md. 2/1-d ("riskli alan içinde veya dışında"); Kanunda hasar derecesine bağlı ön koşul bulunmadı. 6306 Uygulama Yönetmeliği md. 7/1 (Değişik: RG 21/5/2024-32552; lexpera konsolide) yalnız inşaat hâlinde olup ikamet edilmeyen yapıları ve metruk vb. statik bütünlüğü bozulmuş yapıları tespit dışı tutar; az hasarlı bina bu istisnalara girmez. Md. 7/3: bir bina için kural olarak tek rapor düzenlenir (istisnalar sayılı). Yorum → Gürkan Bey teyidi gerekli.',
       status: 'doğrulanmalı',
     },
     {
-      claim: '"Az hasarlı", "riskli" olduğu anlamına da gelmez; riskliliği tespit gösterir.',
+      claim: '"Az hasarlı", "riskli" olduğu anlamına da gelmez; riskliliği riskli yapı tespiti gösterir.',
       source: 'AFAD Hasar Tespiti Yönetmeliği md. 6/2, 6/5-b (tanım riskle ilgili hüküm içermez); 6306 sayılı Kanun md. 2/1-d. Gürkan Bey onayı gerekli.',
       status: 'doğrulanmalı',
     },

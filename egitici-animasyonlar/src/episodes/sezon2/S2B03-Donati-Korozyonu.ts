@@ -6,7 +6,7 @@
 //
 // Hikâye: Bodrumda Hasan Bey kolondaki pası gösterip "sıvayla kapatsak olur mu?" diye sorar → Elif feneriyle kolona
 // bakar; kolonun üstünde korozyonun aşamaları sakin bir dille, sırayla belirir (pas izi → çatlak → kabuk atma →
-// incelen donatı) → Hasan Bey kendisi sonuca varır: "Sıva bunu sadece gizler." → ofiste Elif tahtada özetler,
+// incelen donatı) → Hasan Bey kendisi sonuca varır: "Sıva bunu çözmez, gizler." → ofiste Elif tahtada özetler,
 // Elif kameraya özetler → kapanış.
 // Bodrumdaki hasar ilerlemesi bir anlatım görselidir (Elif "nasıl ilerleyebileceğini" anlatırken); belirli bir binanın
 // durumu ya da süresi iddia edilmez. Sayı, oran, süre, hacim oranı kullanılmadı (öneri dosyasının uyarısına uygun).
@@ -16,9 +16,18 @@
 //    Tasarımı İçin Esaslar": BİRİNCİL — resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf indirildi ve okundu.
 //    §15.2.4.3 ve §15.2.5.3 (Bölüm 15 — mevcut bina sistemlerinin değerlendirilmesi): "donatısında korozyon gözlenen
 //    elemanlar planda işaretlenecek ve bu durum eleman kapasite hesaplarında dikkate alınacaktır."
-//  · RYTEİE-2019 (6306 Uyg. Yön. Ek-2) ve ÇŞB eğitim sunumları: csb.gov.tr 503 / TLS hatası verdi; metne
-//    ulaşılamadı → bu bölümde RYTEİE'ye dayanan bir iddia KULLANILMADI. Ekrandaki "incelemede hesaba katılır"
-//    ifadesi yalnız TBDY-2018 Bölüm 15'e dayanır (Gürkan Bey RYTEİE ile tutarlılığı ayrıca teyit etmeli).
+//  · RYTEİE-2019 (6306 Uyg. Yön. Ek-2, RG 16/2/2019-30688; RG 21/6/2019-30808 ile değişik): canlı csb.gov.tr bağlantısı
+//    16.11.2026'da yine TLS hatası verdi; ÇŞB'nin "ek 2" dosyasının bu oturumda (15.11.2026) indirilen konsolide docx
+//    kopyası okundu (S2B02 ile aynı kopya). §4.1.6 (az katlı betonarme; numara iç atıftan doğrulandı: §5.1.4 "Donatı akma
+//    gerilmesi ve korozyon miktarı 4.1.6'ya göre tüm elemanlarda tespit edilecektir"): "Sıyırma işlemi neticesinde
+//    donatısında korozyon gözlenen elemanlar ve korozyon sebebi ile meydana gelen donatı çapındaki azalma miktarı
+//    belirlenecektir… Bu azaltma miktarları… tüm elemanların kapasite hesaplarında dikkate alınacaktır." → hem "tespitte
+//    hesaba katılır" hem "donatının kesiti incelir" için mevzuat dayanağı. Yürürlükteki metin olduğu (2024–2026 arası
+//    değişiklik yok) Gürkan Bey'ce teyit edilmeli. Önceki sürüm RYTEİE-2013 (6306 Uyg. Yön. değişikliği,
+//    RG 2/7/2013-28695, Ek-2 md. 3.2.2) okundu — ayna: faolex.fao.org/docs/pdf/tur151376.pdf (RG PDF kopyası):
+//    "Donatısında korozyon gözlenen elemanlar planda işaretlenecek ve bu durum eleman kapasite hesaplarında dikkate
+//    alınacaktır." → 6306 tespitinde ilke 2013'ten beri var; 2019 sürümü çap azalmasının ölçülmesini ayrıca ister.
+//    Ekrandaki "incelemede hesaba katılır" ifadesi birincil olarak TBDY-2018 Bölüm 15'e dayanır; yönetmelik adı geçmez.
 //  · Korozyon mekanizması için hakemli Türkçe dergi makaleleri (dergipark.org.tr, tam metin indirildi ve okundu):
 //    [K1] Koç, V. (2016) "Deprem öncesi ve sonrası gözlenen beton ve donatı korozyonları ile kısa kolon hasarlarının
 //         incelenmesi", Avrupa Bilim ve Teknoloji Dergisi 4(7):8-20 (dergipark article-file/714605).
@@ -56,13 +65,18 @@ export const s2b03: Episode2 = {
     // L3 "Pas, demirden fazla yer kaplar ve betonu içeriden iter." → [K1] ("Donatı korozyonunda oluşan demir oksit büyük
     //    hacim genleşmesi meydana getiren… bir maddedir… betonun çatlamasının ve parça atmasının önemli nedenlerinden
     //    biridir"), [K3] ("korozyon ürünleri… beton bölgesinde hacimsel genişlemeye neden olmaktadır"). Oran verilmedi.
-    // L4 "Önce çatlak açılır, sonra beton kabuk atar." → [K3] (hacimsel artış birincil çatlakları oluşturur), [K1]
-    //    (çatlama ve parça atma), [K4] (kabuk tabakasını patlatır).
-    // L5 "Sonunda donatının kesiti incelir." → [K2] ("Kesitte donatı çapının azalması… korozyonun başlıca sonuçlarıdır"),
-    //    [K1] (bodrum kat kolon donatısının "paslanmak suretiyle" kesit çapının zayıflaması; Şekil 4b), [K3].
-    // L6 (Hasan) "Yani sıva bunu sadece gizler." → çıkarım: sıva yüzeyi örter; pası temizlemez, nemi kesmez.
-    //    Dayanak: [K4]/[K1] (korozyon nem + oksijenle sürer), [K1] onarım önerisi (pas temizlenir, koruyucu tabaka +
-    //    tamir harcı; bodrumda yalıtım/drenaj/havalandırma ile rutubet giderilir) → yalnız sıvamak bunların hiçbiri değil.
+    // L4 "Pas ilerlerse çatlak açılır, beton kabuk atar." → [K3] (hacimsel artış birincil çatlakları oluşturur), [K1]
+    //    (çatlama ve parça atma), [K4] (kabuk tabakasını patlatır). Denetim 16.11.2026: eski "Önce… sonra…" kesin bir
+    //    takvim gibi okunuyordu; koşul ("ilerlerse") eklendi, sıra görselde korunuyor.
+    // L5 "Donatının kesiti de incelir." → RYTEİE-2019 §4.1.6 ("korozyon sebebi ile meydana gelen donatı çapındaki
+    //    azalma"), [K2] ("Kesitte donatı çapının azalması… korozyonun başlıca sonuçlarıdır"), [K1] Şekil 4b, [K3].
+    //    Denetim 16.11.2026: eski "Sonunda…" kesit kaybının yalnız en sonda olduğunu ima ediyordu; oysa paslanma sürdükçe
+    //    kesit azalır (klorürlü oyuklanmada görünür çatlak az olsa da kesit kaybı olabilir, [K2]). "de" eşzamanlılığı verir.
+    // L6 (Hasan) "Yani sıva bunu çözmez, gizler." → "bunu" = MEVCUT paslanma. Sıva yüzeyi örter; pası temizlemez,
+    //    nemin kaynağını kesmez. Dayanak: [K4]/[K1] (korozyon nem + oksijenle sürer), [K1] onarım önerisi (pas temizlenir,
+    //    koruyucu tabaka + tamir harcı; bodrumda yalıtım/drenaj/havalandırma). NOT: [K1] sağlam yüzeylerin sıvasız
+    //    bırakılmamasını KORUYUCU önlem olarak önerir → eski "sadece gizler" sıvanın hiçbir işe yaramadığı gibi okunabildi;
+    //    "sadece" çıkarıldı.
     // L7 "Önce nedenini yerinde inceleyelim." → EN 1504-9 md. 4.3 (onarımdan önce kusurların ve NEDENLERİNİN
     //    değerlendirilmesi), [K1] (korozyonun nedeni olan rutubetin giderilmesi).
     // Etiketler yalnız çizimde görünen şeyi adlandırır (pas izi, çatlak, kabuk atma, donatı); hüküm yok.
@@ -122,16 +136,18 @@ export const s2b03: Episode2 = {
       callouts: [
         {at: 'L2+1.3', until: 'L3+1.6', anchor: {x: 655, y: 1640}, text: 'pas izi', side: 'right'},
         {at: 'L3+2.0', until: 'L4+1.6', anchor: {x: 610, y: 1300}, text: 'çatlak', side: 'left'},
-        {at: 'L4+1.8', until: 'L5+0.6', anchor: 'damage', text: 'kabuk atma', side: 'left'},
-        {at: 'L5+1.0', until: 'L6-0.15', anchor: {x: 655, y: 1490}, text: 'donatı', side: 'left'},
+        {at: 'L4+1.8', until: 'L5+0.4', anchor: 'damage', text: 'kabuk atma', side: 'left'},
+        // L5 kısaldı (2,2 sn) → "donatı" etiketi 0,4 sn erkene alındı (≈1,7 sn okunur); kabuk atma etiketiyle aynı yerde
+        // olduğu için önceki etiket 0,2 sn önce söner.
+        {at: 'L5+0.6', until: 'L6-0.15', anchor: {x: 655, y: 1490}, text: 'donatı', side: 'left'},
       ],
       lines: [
         {by: 'hasan', text: 'Kolondaki pası sıvayla kapatsak olur mu?', to: 'elif'},
         {by: 'elif', text: 'Bir bakalım. Bu leke, donatının paslandığını gösterebilir.'},
         {by: 'elif', text: 'Pas, demirden fazla yer kaplar ve betonu içeriden iter.'},
-        {by: 'elif', text: 'Önce çatlak açılır, sonra beton kabuk atar.'},
-        {by: 'elif', text: 'Sonunda donatının kesiti incelir.'},
-        {by: 'hasan', text: 'Yani sıva bunu sadece gizler.', bubble: 'Sadece gizler…'},
+        {by: 'elif', text: 'Pas ilerlerse çatlak açılır, beton kabuk atar.'},
+        {by: 'elif', text: 'Donatının kesiti de incelir.'},
+        {by: 'hasan', text: 'Yani sıva bunu çözmez, gizler.', bubble: 'Çözmez, gizler…'},
         {by: 'elif', text: 'Evet. Önce nedenini yerinde inceleyelim.', to: 'hasan'},
       ],
       tail: 0.6,
@@ -145,8 +161,10 @@ export const s2b03: Episode2 = {
     //    koruyucu tabaka + tamir harcı). Sıva bu işlemlerden hiçbiri değildir.
     // L3/madde 3 "Mevcut bina incelemesinde korozyon hesaba katılır." → TBDY-2018 §15.2.4.3 ve §15.2.5.3 (birincil):
     //    "donatısında korozyon gözlenen elemanlar planda işaretlenecek ve bu durum eleman kapasite hesaplarında dikkate
-    //    alınacaktır." Yönetmelik adı ekranda/seste geçmez.
-    // L4/madde 4 "Gördüğünüzde, yerinde mühendis incelemesi isteyin." → EN 1504-9 md. 4.3 (onarımdan önce kusur ve
+    //    alınacaktır." Ayrıca RYTEİE-2019 §4.1.6 (6306 tespiti: korozyon ve çap azalması belirlenir, kapasite hesabında
+    //    dikkate alınır). Yönetmelik adı ekranda/seste geçmez; "riskli yapı tespitinde" demek için RYTEİE-2019'un yürürlük
+    //    teyidi beklenir (signoff-3 soru 3).
+    // L4/madde 4 "Belirtisini görürseniz, yerinde mühendis incelemesi isteyin." → EN 1504-9 md. 4.3 (onarımdan önce kusur ve
     //    nedenlerinin değerlendirilmesi); TBDY-2018 §15.2.4–15.2.5 (korozyon yerinde, sıyrılan yüzeylerde incelenir).
     {
       type: 'board',
@@ -171,17 +189,17 @@ export const s2b03: Episode2 = {
         {by: 'elif', text: 'Yüzeydeki leke, içerideki pasın işareti olabilir.'},
         {by: 'elif', text: 'Sıvayla kapatmak nemi de pası da gidermez.'},
         {by: 'elif', text: 'Mevcut bina incelemesinde korozyon hesaba katılır.'},
-        {by: 'elif', text: 'Gördüğünüzde, yerinde mühendis incelemesi isteyin.', to: 'camera'},
+        {by: 'elif', text: 'Belirtisini görürseniz, yerinde mühendis incelemesi isteyin.', to: 'camera'},
       ],
-      tail: 0.9,
+      tail: 0.7, // 0,9 → 0,7: son satır uzadı, bölüm 45 sn sınırının altında kalsın
     },
     // ── 3) KAPANIŞ ─────────────────────────────────────────────────────────────────────────────────────────────────
     // Davet cümlesi; olgusal iddia yok. Firma beyanı içermez (yalnız danışma daveti).
     {type: 'cta', title: 'Gördüğünüz belirtiyi bize danışın.', lines: [{by: 'elif', text: 'Gördüğünüz belirtiyi bize danışın.'}]},
   ],
   caption:
-    'Bodrumda ya da otoparkta kolonda pas lekesi, çatlak ya da kabuk atma mı gördünüz? Bu, betonun içindeki donatının paslandığının işareti olabilir. ' +
-    'Pas, demirden fazla yer kaplar; betonu çatlatabilir, kabuk attırabilir ve donatının kesitini inceltebilir. Üstünü sıvamak pası da nemi de gidermez. ' +
+    'Bodrumda ya da otoparkta kolonda pas lekesi, çatlak ya da kabuk atma mı gördünüz? Bunlar, betonun içindeki donatının paslandığının işareti olabilir. ' +
+    'Pas, demirden fazla yer kaplar; betonu çatlatabilir ve kabuk attırabilir. Paslanma sürdükçe donatının kesiti de incelir. Üstünü sıvamak pası da nemi de gidermez. ' +
     'Önce nedenin yerinde, bir mühendis tarafından incelenmesi gerekir. Sorularınız için bize yazın.',
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#Korozyon', '#Betonarme', '#KentselDönüşüm'],
   sources: [
@@ -198,19 +216,19 @@ export const s2b03: Episode2 = {
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Korozyon ilerledikçe önce çatlak açılır, sonra beton kabuk atar (paspayı dökülür).',
+      claim: 'Pas ilerlerse çatlak açılır, beton kabuk atar (paspayı dökülür); kabuk atma çatlamadan sonra gelir.',
       source: 'Ertuç vd. (2018) — hacimsel artış birincil çatlakları oluşturur; Koç (2016) — çatlama ve parça atma; Çil (2006) — pas "beton kabuk tabakasını patlatır".',
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Korozyon sonunda donatının kesiti incelir (kesit/çap kaybı).',
-      source: 'Coşkan, S., Yüksel, İ. (2013), SDU Int. Technologic Science 5(3):77-88 (dergipark 254761) — "Kesitte donatı çapının azalması, aderans kaybı, beton çatlakları… korozyonun başlıca sonuçlarıdır"; Koç (2016) Şekil 4b.',
+      claim: 'Paslanma sürdükçe donatının kesiti de incelir (kesit/çap kaybı).',
+      source: 'RYTEİE-2019 (6306 Uyg. Yön. Ek-2, RG 16/2/2019-30688) §4.1.6 — "korozyon sebebi ile meydana gelen donatı çapındaki azalma miktarı belirlenecektir" (ÇŞB ek-2 docx kopyası, 15.11.2026; canlı csb.gov.tr TLS hatası); Coşkan, S., Yüksel, İ. (2013), SDU Int. Technologic Science 5(3):77-88 (dergipark 254761) — "Kesitte donatı çapının azalması, aderans kaybı, beton çatlakları… korozyonun başlıca sonuçlarıdır"; Koç (2016) Şekil 4b.',
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Sıvayla kapatmak nemi de pası da gidermez; sıva yalnız yüzeyi örter (Hasan Bey: "sıva bunu sadece gizler").',
+      claim: 'Sıvayla kapatmak nemi de pası da gidermez; mevcut paslanmayı çözmez, üstünü örter (Hasan Bey: "sıva bunu çözmez, gizler").',
       source:
-        'Çil (2006) — korozyon oksijen ve nemle sürer; Koç (2016) — önlem rutubetin giderilmesi (yalıtım, drenaj, havalandırma), onarımda pas temizlenir + koruyucu tabaka + tamir harcı. Doğrudan "sıva durdurmaz" cümlesi kaynakta yok; mühendislik çıkarımıdır → Gürkan Bey teyidi şart.',
+        'Çil (2006) — korozyon oksijen ve nemle sürer; Koç (2016) — önlem rutubetin giderilmesi (yalıtım, drenaj, havalandırma), onarımda pas temizlenir + koruyucu tabaka + tamir harcı. Doğrudan "sıva durdurmaz" cümlesi kaynakta yok; mühendislik çıkarımıdır. Koç (2016) sağlam yüzeylerde sıvayı koruyucu önlem olarak önerir; iddia yalnız MEVCUT paslanmanın üstünü sıvamakla ilgilidir → Gürkan Bey teyidi şart.',
       status: 'doğrulanmalı',
     },
     {
@@ -221,7 +239,7 @@ export const s2b03: Episode2 = {
     {
       claim: 'Mevcut bina incelemesinde korozyon hesaba katılır (korozyon gözlenen elemanlar işaretlenir, kapasite hesabında dikkate alınır).',
       source:
-        'Türkiye Bina Deprem Yönetmeliği (RG 18/3/2018-30364 Mük.) eki, §15.2.4.3 ve §15.2.5.3 — resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf (birincil, okundu). RYTEİE-2019 metnine (csb.gov.tr) erişilemedi; 6306 tespitiyle tutarlılığı Gürkan Bey teyit etmeli.',
+        'Türkiye Bina Deprem Yönetmeliği (RG 18/3/2018-30364 Mük.) eki, §15.2.4.3 ve §15.2.5.3 — resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf (birincil, okundu). Ayrıca RYTEİE-2013 (6306 Uyg. Yön. Ek-2, RG 2/7/2013-28695) md. 3.2.2 aynı cümleyi içerir (ayna: faolex.fao.org/docs/pdf/tur151376.pdf, okundu). RYTEİE-2019 §4.1.6 (6306 tespiti): korozyon gözlenen elemanlar ve korozyona bağlı donatı çapı azalması belirlenir, kapasite hesaplarında dikkate alınır (ÇŞB ek-2 docx kopyası; yürürlük teyidi Gürkan Bey).',
       status: 'doğrulanmalı',
     },
     {

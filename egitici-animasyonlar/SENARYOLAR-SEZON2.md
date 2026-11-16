@@ -30,29 +30,30 @@ Dosyalar: `out/S2B01-Az-Hasarli-Riskli-Mi-dikey.mp4` (9:16) · `out/S2B01-Az-Has
 
 ---
 
-## Bölüm 2: e-Devlet'te kayıt yoksa binam sağlam mı? (43.7 sn) — durum: **taslak**
+## Bölüm 2: e-Devlet'te kayıt yoksa binam sağlam mı? (44.4 sn) — durum: **taslak**
 
 Dosyalar: `out/S2B02-eDevlet-Kayit-Yoksa-dikey.mp4` (9:16) · `out/S2B02-eDevlet-Kayit-Yoksa-yatay.mp4` (16:9)
 
 | # | Tip | Süre | Ekran | Konuşan: metin |
 |---|---|---|---|---|
 | 1 | set-dialog | 4.7 sn | Oturma odası (day) — Nermin Teyze | **Nermin Teyze:** Binamızı e-Devlet'te sorguladım. Kayıt çıkmadı! |
-| 2 | insert | 7.2 sn | Insert (temsilî ekran): “Bina sorgulama” · arama: Örnek Mah., Örnek Sk. · sonuç: Kayıt bulunamadı · etiket: “Kayıt yok ≠ inceleme yapıldı” | **Elif:** Bu sorgu, yapılmış bir tespit varsa onu gösterir. |
-| 3 | set-dialog | 12.2 sn | Oturma odası (day) — Nermin Teyze, Elif | **Nermin Teyze:** Demek ki binamız sağlam, değil mi?<br>**Elif:** Tespit yapılmadıysa, kayıt da olmaz.<br>**Elif:** Kayıt yok demek, bina sağlam demek değil.<br>**Nermin Teyze:** Peki, bunu nasıl öğreniriz? |
-| 4 | board | 15.9 sn | Tahta: **Kayıt neden yok?** 1) Tespiti öncelikle malik yaptırır. 2) Lisanslı kuruluş yerinde inceler. 3) Tespit yoksa kayıt da yok. 4) Kayıt yok ≠ sağlamlık raporu | **Elif:** Riskli yapı tespitini öncelikle malikler yaptırır.<br>**Elif:** Lisanslı bir kuruluş binayı yerinde inceler.<br>**Elif:** Tespit yapılmamışsa sorguda kayıt da çıkmaz.<br>**Elif:** Yani kayıt olmaması, bir sağlamlık raporu değildir. |
+| 2 | insert | 7.0 sn | Insert (temsilî ekran): “Bina sorgulama” · arama: Örnek Mah., Örnek Sk. · sonuç: Kayıt bulunamadı · etiket: “Kayıt yok ≠ inceleme yapıldı” | **Elif:** Bu sorgu, bina riskli bulunduysa bunu gösterir. |
+| 3 | set-dialog | 13.1 sn | Oturma odası (day) — Nermin Teyze, Elif | **Nermin Teyze:** Demek ki binamız sağlam, değil mi?<br>**Elif:** Tespit yapılmadıysa, kayıt da olmaz.<br>**Elif:** Kayıt yok demek, bina sağlam demek değil.<br>**Nermin Teyze:** Peki, riskli mi değil mi, nasıl anlarız? |
+| 4 | board | 15.9 sn | Tahta: **Nasıl anlaşılır?** 1) Tespiti öncelikle malik yaptırır. 2) Lisanslı kuruluş yerinde inceler. 3) Tespit yoksa kayıt da yok. 4) Kayıt yok ≠ sağlamlık raporu | **Elif:** Riskli yapı tespitini öncelikle malikler yaptırır.<br>**Elif:** Lisanslı bir kuruluş binayı yerinde inceler.<br>**Elif:** Tespit yapılmamışsa sorguda kayıt da çıkmaz.<br>**Elif:** Yani kayıt olmaması, bir sağlamlık raporu değildir. |
 | 5 | cta | 4.3 sn | Kapanış kartı: Binanızın durumunu birlikte netleştirelim. | **Elif:** Binanızın durumunu birlikte netleştirelim. |
 
-**Açıklama:** e-Devlet'te binanız için riskli yapı kaydı çıkmadı mı? Bu, binanın incelendiği ya da sağlam olduğu anlamına gelmez. 6306 sayılı Kanun'a göre riskli yapı tespitini öncelikle malikler, lisanslı bir kuruluşa yaptırır; tespit yapılmamışsa kayıt da olmaz. Binanızın gerçek durumunu yerinde inceleme ve analiz gösterir. Aklınıza takılanları bize sorun.
+**Açıklama:** e-Devlet'te binanız için riskli yapı kaydı çıkmadı mı? Bu, binanın incelendiği ya da sağlam olduğu anlamına gelmez. 6306 sayılı Kanun'a göre riskli yapı tespitini öncelikle malikler, lisanslı bir kuruluşa yaptırır; tespit yapılmamışsa kayıt da olmaz. Riskli bulunan bir yapı, rapor incelendikten sonra tapuya ve e-Devlet üzerinden maliklere bildirilir. Binanın riskli olup olmadığını, yerinde inceleme ve analize dayanan tespit gösterir. Aklınıza takılanları bize sorun.
 
 **Etiketler:** #Balıkesir #YapıGüvenliği #RiskliYapı #KentselDönüşüm #6306
 
 **Kaynaklar (her olgusal iddia):**
 
 - ✅ “e-Devlet'te Çevre, Şehircilik ve İklim Değişikliği Bakanlığı'nın "Riskli Yapı Tespiti" adlı bir hizmeti vardır (sorgulama yapılabilir).” — turkiye.gov.tr/csb-riskli-yapi-tespiti-4609 ve turkiye.gov.tr/cevre-ve-sehircilik-bakanligi (16.11.2026 okundu) (doğrulandı)
-- ⏳ “Bu sorgu, bina için yapılmış bir riskli yapı tespiti varsa onu gösterir.” — 6306 s. Kanun md. 3/2 (riskli yapı tespiti maliklere e-Devlet Kapısı üzerinden bildirilir; mevzuat.gov.tr/MevzuatMetin/1.5.6306.pdf). Hizmet sayfası içeriği açıklamıyor; içerik yalnız ikincil kaynaklarda (haber/rehber siteleri). Gürkan Bey e-Devlet'te bizzat bakıp ekran ifadesini teyit etmeli. (doğrulanmalı)
+- ⏳ “Bu sorgu, bina riskli bulunduysa bunu gösterir. (Ekran: "Örnek ekran — gerçek hizmetin arayüzü değildir.")” — 6306 s. Kanun md. 3/2 ve Uygulama Yönetmeliği md. 7/4 (RG 21/5/2024-32552): riskli bulunan yapıların tutanağı maliklere e-Devlet Kapısı üzerinden bildirilir (mevzuat.gov.tr/MevzuatMetin/1.5.6306.pdf). Hizmet sayfası (turkiye.gov.tr/csb-riskli-yapi-tespiti-4609) içeriği açıklamıyor; içerik yalnız ikincil kaynaklarda. Gürkan Bey e-Devlet'te bizzat bakıp hizmetin neyi, kime (malik/adres) gösterdiğini teyit etmeli. (doğrulanmalı)
 - ✅ “Riskli yapı tespitini öncelikle yapı malikleri (veya kanuni temsilcileri) yaptırır; Başkanlık/İdare de resen yapabilir ya da isteyebilir.” — 6306 s. Kanun md. 3/1 (7471 s. Kanun md. 7 ile değişik, 7/11/2023) — mevzuat.gov.tr/MevzuatMetin/1.5.6306.pdf (16.11.2026 okundu) (doğrulandı)
-- ⏳ “Tespiti Başkanlıkça lisanslandırılan bir kuruluş yapar; binayı yerinde (saha çalışmasıyla) inceler.” — 6306 s. Kanun md. 3/1 (lisanslı kuruluş); 6306 Uygulama Yönetmeliği md. 7 (RG 21/5/2024-32552; ayna alomaliye.com — ICERIK-ONAY.md, S1-B01 "Saha incelemesi" ile aynı kaynak) (doğrulanmalı)
-- ⏳ “Tespit yapılmamışsa sorguda kayıt da çıkmaz.” — 6306 s. Kanun md. 3/1–3/2 (kayıt, yapılmış bir tespitten doğar) + hizmet içeriği ikincil kaynak; Gürkan Bey onayı (doğrulanmalı)
+- ⏳ “Tespiti Başkanlıkça lisanslandırılan bir kuruluş yapar; binayı yerinde (saha çalışmasıyla) inceler.” — 6306 s. Kanun md. 3/1 (lisanslı kuruluş); 6306 Uygulama Yönetmeliği md. 7/1 → Ek-2 RYTEİE-2019 §4.1 "Rölöve ve Bilgi Toplama" (rölöve, yerinde kontrol, donatı tespiti; webdosya.csb.gov.tr "ek 2"; Yönetmelik aynası alomaliye.com — ICERIK-ONAY.md ile aynı kaynak) (doğrulanmalı)
+- ⏳ “Tespit yapılmamışsa sorguda kayıt da çıkmaz.” — 6306 s. Kanun md. 3/1–3/2; Uygulama Yönetmeliği md. 7/4 (kayıt, yapılmış ve incelenmiş bir tespitten doğar) + hizmet içeriği ikincil kaynak; Gürkan Bey onayı (doğrulanmalı)
+- ✅ “Riskli bulunan bir yapı, rapor incelendikten sonra tapuya ve e-Devlet üzerinden maliklere bildirilir. (yalnız açıklamada)” — 6306 Uygulama Yönetmeliği md. 7/4 (RG 21/5/2024-32552): raporlar Müdürlükçe/İdarece "incelenir"; eksik yoksa riskli yapılar en geç on işgünü içinde tapu müdürlüğüne bildirilir, tutanak maliklere e-Devlet Kapısı üzerinden bildirilir; 6306 s. Kanun md. 3/2 (doğrulandı)
 - ⏳ “Kayıt olmaması bir sağlamlık raporu değildir; bina hiç incelenmemiş olabilir. ("Kayıt yok ≠ inceleme yapıldı")” — 6306 s. Kanun md. 3/1’den çıkarım; SEZON2-ONERILER.md S2-B02 "doğrulanmalı" listesi — ifade Gürkan Bey onayı bekliyor (doğrulanmalı)
 
 ---
@@ -79,7 +80,7 @@ Dosyalar: `out/S2B03-Donati-Korozyonu-dikey.mp4` (9:16) · `out/S2B03-Donati-Kor
 - ⏳ “Korozyon sonunda donatının kesiti incelir (kesit/çap kaybı).” — Coşkan, S., Yüksel, İ. (2013), SDU Int. Technologic Science 5(3):77-88 (dergipark 254761) — "Kesitte donatı çapının azalması, aderans kaybı, beton çatlakları… korozyonun başlıca sonuçlarıdır"; Koç (2016) Şekil 4b. (doğrulanmalı)
 - ⏳ “Sıvayla kapatmak nemi de pası da gidermez; sıva yalnız yüzeyi örter (Hasan Bey: "sıva bunu sadece gizler").” — Çil (2006) — korozyon oksijen ve nemle sürer; Koç (2016) — önlem rutubetin giderilmesi (yalıtım, drenaj, havalandırma), onarımda pas temizlenir + koruyucu tabaka + tamir harcı. Doğrudan "sıva durdurmaz" cümlesi kaynakta yok; mühendislik çıkarımıdır → Gürkan Bey teyidi şart. (doğrulanmalı)
 - ⏳ “Onarımdan önce nedeni yerinde incelenmeli; yerinde mühendis incelemesi istenmeli.” — TS EN 1504-9 / EN 1504-9:2008 md. 4.3 "kusurların ve nedenlerinin değerlendirilmesi" (tam metne erişilmedi; katalog özeti: standards.iteh.ai, genorma.com); Koç (2016) onarım önerileri. (doğrulanmalı)
-- ⏳ “Mevcut bina incelemesinde korozyon hesaba katılır (korozyon gözlenen elemanlar işaretlenir, kapasite hesabında dikkate alınır).” — Türkiye Bina Deprem Yönetmeliği (RG 18/3/2018-30364 Mük.) eki, §15.2.4.3 ve §15.2.5.3 — resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf (birincil, okundu). RYTEİE-2019 metnine (csb.gov.tr) erişilemedi; 6306 tespitiyle tutarlılığı Gürkan Bey teyit etmeli. (doğrulanmalı)
+- ⏳ “Mevcut bina incelemesinde korozyon hesaba katılır (korozyon gözlenen elemanlar işaretlenir, kapasite hesabında dikkate alınır).” — Türkiye Bina Deprem Yönetmeliği (RG 18/3/2018-30364 Mük.) eki, §15.2.4.3 ve §15.2.5.3 — resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf (birincil, okundu). Ayrıca RYTEİE-2013 (6306 Uyg. Yön. Ek-2, RG 2/7/2013-28695) md. 3.2.2 aynı cümleyi içerir (ayna: faolex.fao.org/docs/pdf/tur151376.pdf, okundu). Yürürlükteki RYTEİE-2019 metnine (csb.gov.tr, 503) erişilemedi; Gürkan Bey teyit etmeli. (doğrulanmalı)
 - ⏳ “Korozyonun başlaması için betonun koruması zayıflamalı (karbonatlaşma ya da klorür) ve nem/oksijen donatıya ulaşmalı (tahtadaki diyagram: nem → pas → çatlak → kabuk atma).” — Coşkan & Yüksel (2013) — pasivasyonun klorür difüzyonu ya da karbonasyonla kırılması; Koç (2016) — oksijen, su ve klorürün donatıya ulaşması; Çil (2006). (doğrulanmalı)
 
 ---
