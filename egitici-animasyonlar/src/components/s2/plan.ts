@@ -16,7 +16,8 @@ export const pick = <T>(o: Orient<T>, orientation: Orientation): T =>
 export const lineSeconds = (text: string) => Math.max(1.2, Math.round((text.length / CPS + 0.3) * 10) / 10);
 
 export type PlannedLine = Line2 & {i: number; start: number; end: number; speakEnd: number};
-export type ScenePlan = {frames: number; lines: PlannedLine[]; t: (x: T2 | undefined, fallback?: number) => number; fps: number};
+/** overlapOut: sahnenin son kaç karesi bir sonraki sahnenin girişiyle (çapraz geçiş / kararma) örtüşür. planEpisode doldurur. */
+export type ScenePlan = {frames: number; lines: PlannedLine[]; t: (x: T2 | undefined, fallback?: number) => number; fps: number; overlapOut?: number};
 
 const DEFAULT_SECONDS: Record<Scene2['type'], number> = {'set-dialog': 5, board: 6, insert: 5, cta: 4};
 
@@ -70,6 +71,11 @@ export const planEpisode = (ep: Episode2, fps = FPS2) => {
     const it = {scene, plan, from, overlapIn};
     from += plan.frames;
     return it;
+  });
+  // çıkış örtüşmesi: sonraki sahne 'fade' ise son FADE_FRAMES, 'dip' ise son DIP_FRAMES kare geçişte kalır
+  items.forEach((it, i) => {
+    const nt = items[i + 1]?.scene.transition ?? (items[i + 1] ? 'fade' : undefined);
+    it.plan.overlapOut = nt === 'fade' ? FADE_FRAMES : nt === 'dip' ? DIP_FRAMES : 0;
   });
   return {items, frames: Math.max(1, from)};
 };

@@ -35,7 +35,8 @@ export const s2b01: Episode2 = {
     // ── 1) KANCA · apartman girişi (sabah) ─────────────────────────────────────────────────────────────────────
     // Kaynak: olgusal iddia yok. "Az hasarlı" hasar tespitinde kullanılan resmî derece adıdır
     //   (AFAD Hasar Tespiti Yön. md. 6/1, 6/5-b — RG 22/6/2025-32934, ayna alomaliye.com; AYM E.2023/134 K.2023/209 §6).
-    // Panodaki kâğıt setin genel "DUYURU" kâğıdıdır (Hasan Bey'in kendi duyurusu; resmî ilan gibi gösterilmez).
+    // Panodaki kâğıt setin genel "DUYURU" kâğıdıdır (Hasan Bey'in kendi duyurusu; resmî ilan gibi gösterilmez). Ne olduğunu
+    // "yönetici notu" etiketi söyler: sonucu yöneticinin kendi notu olarak gösterir (resmî rapor/belge görüntüsü yok).
     {
       type: 'set-dialog',
       set: {id: 'entrance', time: 'morning'},
@@ -44,7 +45,7 @@ export const s2b01: Episode2 = {
         hasan: {
           spot: {v: 'hasanV', h: 'hasanBoard'},
           expr: 'happy',
-          arms: 'rest', // pano yakın planında kol kadraja girmesin
+          arms: 'rest', // açılış: pano + Hasan Bey'in yüzü (kollar sakin, el panonun önüne geçmez)
           keys: [
             {at: 'L1+1.8', arms: 'explain'}, // kamera geri çekilirken
             {at: 'L2+0.6', expr: 'thinking', exprDur: 14},
@@ -55,28 +56,33 @@ export const s2b01: Episode2 = {
         },
         nermin: {
           spot: {v: 'nerminV', h: 'nerminBoard'},
-          enter: {from: 'left', at: 0.1, dur: 1.7},
+          enter: {from: 'left', at: 'L1+0.8', dur: 1.6}, // açılış kadrajında görünmez; kamera geri çekilirken soldan yürüyerek gelir
           expr: 'neutral',
           arms: 'clasp',
           keys: [
             {at: 'L1.end-0.6', look: {x: 1444, y: 1250}, expr: 'thinking'}, // ilana bakar
             {at: 'L2', look: 'auto'},
+            {at: 'L2.end', arms: 'rest'}, // Hasan Bey yakınında dirseği kadraja girmesin
             {at: 'L3.end', expr: 'happy', arms: 'clasp'},
           ],
         },
       },
       camera: [
-        {at: 0, frame: {v: {x: 1340, y: 1210, zoom: 2.6}, h: 'boardClose'}, move: 'cut'}, // dikeyde 40 px yukarı: Hasan Bey'in eli kadraja girmez
+        // dikey açılış: pano tam + konuşan Hasan Bey'in yüzü tam (x 1135–1729; Nermin Hanım henüz gelmedi)
+        {at: 0, frame: {v: {x: 1432, y: 1330, zoom: 1.82}, h: 'boardClose'}, move: 'cut'},
         {at: 0.65, shake: 0.25, dur: 0.35}, // iğne batar
         {at: 'L1+1.1', frame: 'twoShot', move: 'ease', dur: 1.6},
-        {at: 'L2.end-0.2', frame: 'hasanMedium', move: 'ease', dur: 0.9}, // Hasan Bey'in tepkisi
-        {at: 'L3.end-0.4', frame: 'twoShot', move: 'ease', dur: 1.0},
+        // Hasan Bey'in tepkisi: dikeyde pano tam (sol kenar 1157 > Nermin Hanım), yatayda setin hazır kadrajı
+        {at: 'L2.end-0.2', frame: {v: {x: 1478, y: 1440, zoom: 1.68}, h: 'hasanMedium'}, move: 'ease', dur: 0.9},
+        {at: 'L3.end-0.7', frame: 'twoShot', move: 'ease', dur: 1.0}, // sahne bitmeden yerleşir
       ],
       setKeys: [
         {at: 0.1, notice: 1, dur: 0.5},
         {at: 'L2+0.3', noticeHighlight: 1, dur: 0.35}, // soru ilana yönelir
         {at: 'L3', noticeHighlight: 0, dur: 0.8},
       ],
+      // Yeni kâğıdın ne olduğunu söyler: yöneticinin kendi notu (resmî belge değil); sonuç sözcüğü L1 ile aynı.
+      callouts: [{at: 0.7, until: 'L1+1.9', anchor: {x: 1444, y: 1330}, text: 'yönetici notu: “az hasarlı”', side: 'left', pos: 'below'}],
       lines: [
         {by: 'hasan', text: 'Hasar tespiti sonucu geldi: az hasarlı!', to: 'nermin'},
         {by: 'nermin', text: 'Yani binamız riskli değil, öyle mi?', arms: 'explain'},
@@ -119,13 +125,15 @@ export const s2b01: Episode2 = {
         keys: [
           {at: 'L2+0.5', look: 'board'},
           {at: 'L3+1.2', expr: 'surprised', exprDur: 10},
+          {at: 'L3+2.0', expr: 'thinking', exprDur: 12}, // kısa şaşkınlık; Elif konuşurken ağız açık kalmasın
           {at: 'L3.end', look: 'elif', expr: 'happy', exprDur: 12},
         ],
       },
       camera: [
         {at: 0, frame: 'medium', move: 'cut'},
-        {at: 'L2-0.4', frame: 'board', move: 'slow', dur: 2.6},
-        {at: 'L4-0.3', frame: 'medium', move: 'ease', dur: 1.0}, // Nermin Hanım'ın yorumu: ikisi birlikte
+        {at: 'L2-0.4', frame: 'board', move: 'slow', dur: 2.6}, // yalnız L2: diyagram + ilk madde
+        // L3'ten itibaren: tahta tam + Elif'in ve Nermin Hanım'ın yüzleri (Nermin'in yüzü alt yazının üstünde)
+        {at: 'L3-0.3', frame: {v: {x: 1300, y: 1150, zoom: 0.9}, h: 'medium'}, move: 'ease', dur: 1.2},
       ],
       lines: [
         {by: 'elif', text: 'Burada iki ayrı soru var.', to: 'nermin'},
@@ -179,11 +187,11 @@ export const s2b01: Episode2 = {
         },
       },
       camera: [
-        {at: 0, frame: {v: 'ikili', h: 'orta'}, move: 'cut'},
-        {at: 'L2', frame: 'genis', move: 'slow', dur: 2.8}, // geri çekilir: bütün bina + kesit
+        {at: 0, frame: {v: {x: 1098, y: 1525, zoom: 1.3}, h: 'orta'}, move: 'cut'}, // dikey ikili, yakın: yüzler büyük, alt yazı ayakların altında
+        {at: 'L2', frame: {v: {x: 1170, y: 1250, zoom: 0.8}, h: 'genis'}, move: 'slow', dur: 2.8}, // geri çekilir: bütün bina + kesit (dikeyde yüzler alt yazının üstünde)
         {at: 'L3', frame: {v: {x: 1360, y: 1600, zoom: 1.9}, h: {x: 1400, y: 1600, zoom: 1.8}}, move: 'cut'}, // Hasan Bey yakın
         {at: 'L4', frame: 'elifYakin', move: 'cut'}, // Elif karşı çekim
-        {at: 'L4.end-0.2', frame: {v: 'ikili', h: 'orta'}, move: 'ease', dur: 1.0}, // ikisi birlikte, Hasan Bey gülümser
+        {at: 'L4.end-1.0', frame: {v: {x: 1098, y: 1525, zoom: 1.3}, h: 'orta'}, move: 'ease', dur: 1.0}, // L4.end'de yerleşir; Hasan Bey L4.end-0.4'te gülümser
       ],
       setKeys: [{at: 'L2+0.7', xray: 1, dur: 1.6}],
       callouts: [{at: 'L2+2.4', until: 'L3', anchor: {x: 1020, y: 1205}, text: 'kolon ve kiriş', side: 'left'}],
@@ -193,7 +201,7 @@ export const s2b01: Episode2 = {
         {by: 'hasan', text: 'Demek “az hasarlı”, “riskli değil” demek değil.'},
         {by: 'elif', text: 'Riskli demek de değil. Bunu riskli yapı tespiti gösterir.'},
       ],
-      tail: 0.85, // kamera L4.end+0.8'de yerleşir; Hasan Bey'in gülümsemesi L4.end civarında tamamlanır
+      tail: 1.4, // kamera L4.end'de yerleşir; ikili + gülümseme kapanış geçişinden önce ~1 sn sakin görünür
     },
 
     // ── 4) KAPANIŞ ──────────────────────────────────────────────────────────────────────────────────────────────

@@ -21,8 +21,11 @@ export const resolveCues = (set: SetAdapter, cues: CamCue[], plan: ScenePlan, o:
     const fr = c.frame !== undefined ? pick(c.frame, o) : undefined;
     const move = c.move ?? 'ease';
     const durS = c.dur ?? (c.shake !== undefined && fr === undefined ? 0.5 : move === 'slow' ? 3 : 1.0);
+    // satır başına bağlı sert kesme bir kare ÖNCE düşer: yeni çekim, konuşanın alt yazısı görünmeden önce ekranda olur
+    const atLineStart = typeof c.at === 'string' && /^L\d+$/.test(c.at.replace(/\s+/g, ''));
+    const f0 = plan.t(c.at);
     return {
-      f: plan.t(c.at),
+      f: move === 'cut' && atLineStart && f0 > 0 ? f0 - 1 : f0,
       frame: fr === undefined ? undefined : typeof fr === 'string' ? frameByName(set, fr, o) : fr,
       name: typeof fr === 'string' ? fr : undefined,
       move,

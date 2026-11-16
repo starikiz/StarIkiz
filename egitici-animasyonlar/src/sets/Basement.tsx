@@ -1640,9 +1640,10 @@ const HeroColumnBody: React.FC<{d: number; ins: number; lamp: number; id: (n: st
     const y = by0 + ((by1 - by0) * i) / NB;
     let nk = 0;
     necks.forEach((ny, k) => {
-      nk = Math.max(nk, Math.exp(-(((y - ny) / 2.4) ** 2)) * (k === 1 ? 1 : 0.85));
+      nk = Math.max(nk, Math.exp(-(((y - ny) / 2.8) ** 2)) * (k === 1 ? 1 : 0.85));
     });
-    const loss = 0.45 * sLoss * nk;
+    // boğum yayın ölçeğinde okunsun: kesit kaybı en dar yerde çapın ~%65'i (eski: ~%45)
+    const loss = 0.62 * sLoss * nk;
     const bite = 0.14 * sLoss * hash(i, 21);
     const hl = barW * (1 - loss * 1.2 - bite);
     const hr = barW * (1 - loss * 0.8 - 0.6 * bite * hash(i, 22));
@@ -1798,7 +1799,10 @@ const HeroColumnBody: React.FC<{d: number; ins: number; lamp: number; id: (n: st
                 })}
                 {necks.map((ny, k) => (
                   <g key={k} opacity={sLoss}>
-                    <ellipse cx={barX - 0.3} cy={ny} rx={0.9} ry={1.6} fill="#2E1406" opacity={0.6} />
+                    {/* boğumun iki yanında koyu pas çukuru: incelen kesit aydınlık çubuğa karşı koyu okunur */}
+                    <ellipse cx={barX - barW * 0.9} cy={ny} rx={1.1} ry={2.6} fill="#1E0C03" opacity={0.85} />
+                    <ellipse cx={barX + barW * 0.85} cy={ny} rx={0.9} ry={2.3} fill="#1E0C03" opacity={0.75} />
+                    <ellipse cx={barX - 0.3} cy={ny} rx={0.9} ry={1.6} fill="#2E1406" opacity={0.75} />
                     {/* laminer pas pulları (donatının yanında kabarmış katmanlar) */}
                     <path d={jagged(barX - barW - 1.3, ny + 0.6, 1.3, 2.2, k + 30, 7, 0.35)} fill="#5E2D12" />
                     <path d={jagged(barX - barW - 1.1, ny + 0.2, 0.7, 1.2, k + 33, 6, 0.35)} fill="#8A4B25" />
@@ -1835,8 +1839,9 @@ const HeroColumnBody: React.FC<{d: number; ins: number; lamp: number; id: (n: st
           {ins > 0 ? (
             <g>
               <rect x={0} y={0} width={W} height={H} fill={url('hotDark')} opacity={0.2 * ins} />
-              <ellipse cx={DMG.x - 1} cy={DMG.y - 6} rx={20} ry={46} fill={url('hotSpot')} opacity={0.55 * ins} style={{mixBlendMode: 'screen'}} />
-              <ellipse cx={DMG.x + 1} cy={DMG.y - 12} rx={8} ry={20} fill={url('hotSpot')} opacity={0.35 * ins} style={{mixBlendMode: 'screen'}} />
+              {/* kesit kaybı aşamasında sıcak leke kısılır: krater ortasındaki donatı ve boğumlar yıkanmasın */}
+              <ellipse cx={DMG.x - 1} cy={DMG.y - 6} rx={20} ry={46} fill={url('hotSpot')} opacity={0.55 * ins * (1 - 0.45 * sLoss)} style={{mixBlendMode: 'screen'}} />
+              <ellipse cx={DMG.x + 1} cy={DMG.y - 12} rx={8} ry={20} fill={url('hotSpot')} opacity={0.35 * ins * (1 - 0.8 * sLoss)} style={{mixBlendMode: 'screen'}} />
             </g>
           ) : null}
         </g>
@@ -2125,7 +2130,11 @@ const Front: React.FC<{
       {ins > 0 ? <path d={coneOuter} fill={url('coneG')} opacity={0.35 * ins} filter={url('fblur')} style={{mixBlendMode: 'screen'}} /> : null}
       {ins > 0 ? <path d={cone} fill={url('coneG')} opacity={ins} filter={url('cblur')} style={{mixBlendMode: 'screen'}} /> : null}
       {ins > 0 && drawTorch ? (
-        <g transform={`translate(${r1(hand.x)} ${r1(hand.y)}) rotate(${r1((ang * 180) / Math.PI)}) translate(0 -3)`}>
+        // fener ilk ~8 karede elde büyüyerek belirir (inspect 0 → ~0.35): tek karede "pat" diye çıkmaz
+        <g
+          transform={`translate(${r1(hand.x)} ${r1(hand.y)}) rotate(${r1((ang * 180) / Math.PI)}) translate(0 -3) scale(${r2(0.55 + 0.45 * Math.min(1, ins / 0.35))})`}
+          opacity={r2(Math.min(1, ins / 0.25))}
+        >
           <rect x={-14} y={-8} width={50} height={16} rx={5} fill="#2B313B" />
           <rect x={-14} y={-8} width={50} height={5} rx={3} fill="#59626F" />
           <rect x={-14} y={4} width={50} height={4} rx={2} fill="#1E232B" />

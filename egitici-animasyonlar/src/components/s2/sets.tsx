@@ -159,22 +159,49 @@ const street: SetAdapter = {
 
 // ───────────────────────────── Elif'in ofisi ─────────────────────────────
 const OFFICE_SPOTS = Object.keys(OFFICE.spots) as OfficeSpotName[];
+/** Sezon 2'ye özel ofis noktaları (set dosyası değişmez):
+ *  elifBoardV — 9:16 tahta sahnesi: Elif tahtanın sağ kenarına 45 px yaklaşır; parmak ucu yerel ≈ (611, 450), el x > 595, y > 430'u örter
+ *               (BoardView 'pointing' iken içerik y ≤ 425'te biter). Böylece 9:16 'board' kadrajı tahtayı ve Elif'in baş-gövdesini birlikte alır.
+ *  visitorBoardV — 9:16 tahta sahnesi ziyaretçisi: visitorChairV'nin biraz solu, ölçek ~%8 küçük → başı tahtanın alt çerçevesinin
+ *               altında kalır, yüzü alt yazı bandının üstünde durur. */
+const OFFICE_S2_SPOTS: Record<string, Spot> = {
+  elifBoardV: {...OFFICE.spots.elifBoard, x: OFFICE.spots.elifBoard.x - 45},
+  visitorBoardV: {...OFFICE.spots.visitorChairV, x: OFFICE.spots.visitorChairV.x - 30, scale: OFFICE.spots.visitorChairV.scale * 0.92},
+};
+/** S2 noktası → setin gölge çizdiği karşılığı (temas gölgesi kayık noktaya ayrıca çizilir) */
+const OFFICE_S2_SIT: Record<string, boolean> = {elifBoardV: false, visitorBoardV: true};
+/** 9:16 'board' kadrajı (Sezon 2): tahta tam + Elif'in başı ve gövdesi (elifBoardV) + ziyaretçinin yüzü alt yazının üstünde.
+ *  Görünen alan x ≈ 737–1863, y ≈ 307–2287: tahta ekranda y ≈ 310–840 (üst bandın altında), tavan armatürü ve askı çubukları kadraj dışında.
+ *  Setin kendi 'board' kadrajı (1200, 905, 1.12) Elif'i dışarıda bırakıyordu: yalnız işaret eden eli sağ kenarda görünüyordu. */
+const OFFICE_BOARD_V: CameraFrame = {x: 1300, y: 1297, zoom: 0.97};
 const office: SetAdapter = {
   name: "Elif'in ofisi",
-  C: OFFICE,
+  C: {
+    ...OFFICE,
+    spots: {...OFFICE.spots, ...OFFICE_S2_SPOTS},
+    frames: {...OFFICE.frames, vertical: {...OFFICE.frames.vertical, board: OFFICE_BOARD_V}},
+  },
   defaultTime: 'day',
   bounds: {x0: -210, y0: -210, x1: 2610, y1: 2610},
   rim: (time) => OFFICE.rim[time] ?? OFFICE.rim.day,
   Back: ({ctx}) => (
-    <Office
-      layer="back"
-      time={ctx.time}
-      board={ctx.board}
-      boardTone={ctx.boardTone}
-      deskInFront={!!ctx.props.deskInFront}
-      focus={num(ctx.props.focus)}
-      occupied={ctx.occupants.filter((o) => !o.moving && o.spot && OFFICE_SPOTS.includes(o.spot as OfficeSpotName)).map((o) => o.spot as OfficeSpotName)}
-    />
+    <>
+      <Office
+        layer="back"
+        time={ctx.time}
+        board={ctx.board}
+        boardTone={ctx.boardTone}
+        deskInFront={!!ctx.props.deskInFront}
+        focus={num(ctx.props.focus)}
+        occupied={ctx.occupants.filter((o) => !o.moving && o.spot && OFFICE_SPOTS.includes(o.spot as OfficeSpotName)).map((o) => o.spot as OfficeSpotName)}
+      />
+      {/* S2 noktaları için setteki "dolu nokta" temas gölgesinin karşılığı (pencere ışığı yönünde, sola kayık) */}
+      {ctx.occupants
+        .filter((o) => !o.moving && o.spot && o.spot in OFFICE_S2_SIT)
+        .map((o) => (
+          <ellipse key={o.id} cx={o.x - 40 * o.scale} cy={o.y + 4} rx={(OFFICE_S2_SIT[o.spot!] ? 150 : 110) * o.scale} ry={16 * o.scale} fill="#2C2638" opacity={0.1} style={{filter: 'blur(6px)'}} />
+        ))}
+    </>
   ),
   Front: ({ctx}) => <Office layer="front" time={ctx.time} deskInFront={!!ctx.props.deskInFront} />,
   anchors: {

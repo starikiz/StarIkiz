@@ -34,11 +34,12 @@ const Device: React.FC<{w: number; h: number; kind: 'tablet' | 'phone'; children
 const ScreenInsert: React.FC<{c: Extract<InsertContent, {kind: 'screen'}>; f: number; plan: ScenePlan; o: Orientation}> = ({c, f, plan, o}) => {
   const v = o === 'vertical';
   const kind = c.device ?? 'tablet';
-  const W = kind === 'phone' ? (v ? 600 : 380) : v ? 880 : 1000;
-  const H = kind === 'phone' ? (v ? 1000 : 680) : v ? 860 : 660;
-  // dikey: cihaz üstte ortada, etiket altında · yatay: cihaz solda, etiket sağda (alt yazı bandı boş kalır)
-  const box = v ? {left: (1080 - W) / 2, top: 330} : {left: kind === 'phone' ? 600 : 230, top: 150};
-  const cpos: React.CSSProperties = v ? {left: '50%', top: box.top + H - 70, transform: 'translateX(-50%)'} : {left: box.left + W + 60, top: box.top + H * 0.42, maxWidth: 1920 - (box.left + W + 60) - 110};
+  const W = kind === 'phone' ? (v ? 600 : 380) : v ? 920 : 1000;
+  const H = kind === 'phone' ? (v ? 1000 : 680) : v ? 880 : 660;
+  // dikey: cihaz 'temsilî' etiketinin altından alt yazı bandına kadar (y 380–1260), etiket cihazın alt kenarına biner
+  // (y ≈ 1215–1305; alt yazı kutusu ≥ 1345'te başlar) · yatay: cihaz solda, etiket sağda (alt yazı bandı boş kalır)
+  const box = v ? {left: (1080 - W) / 2, top: 380} : {left: kind === 'phone' ? 600 : 230, top: 150};
+  const cpos: React.CSSProperties = v ? {left: '50%', top: box.top + H - 45, transform: 'translateX(-50%)'} : {left: box.left + W + 60, top: box.top + H * 0.42, maxWidth: 1920 - (box.left + W + 60) - 110};
   const typeAt = plan.t(c.typeAt, 12);
   const q = c.query ?? '';
   const typed = q.slice(0, Math.max(0, Math.floor((f - typeAt) / 2.2)));
@@ -48,11 +49,13 @@ const ScreenInsert: React.FC<{c: Extract<InsertContent, {kind: 'screen'}>; f: nu
   const r = easeOutBack(clamp((f - resultAt) / 12));
   const calloutAt = plan.t(c.callout?.at, resultAt + 30);
   const co = easeOutBack(clamp((f - calloutAt) / 12));
-  const fs = v ? 34 : 30;
+  const fs = v ? 38 : 30;
   const push = 1 + 0.035 * smooth(clamp(f / plan.frames));
+  // giriş: cihaz İLK karede tam görünür (sert kesmede önceki çekimin tablete push-in'iyle eşleşir; 'fade'/'dip' girişini
+  // sahne sarmalayıcısı yapar) ve kısa bir yakınlaşmayla yerine oturur
   return (
     <div style={{position: 'absolute', inset: 0}}>
-      <div style={{position: 'absolute', ...box, transform: `scale(${push * (0.94 + 0.06 * easeOut(clamp(f / 14)))})`, opacity: clamp(f / 8)}}>
+      <div style={{position: 'absolute', ...box, transform: `scale(${push * (0.95 + 0.05 * easeOut(clamp(f / 14)))})`}}>
         <Device w={W} h={H} kind={kind}>
           <div style={{fontFamily: theme.font, height: '100%', display: 'flex', flexDirection: 'column'}}>
             <div style={{background: '#2F4A5E', color: '#F4F1EA', padding: v ? '30px 36px' : '24px 32px', fontSize: fs, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 16}}>
@@ -85,16 +88,28 @@ const ScreenInsert: React.FC<{c: Extract<InsertContent, {kind: 'screen'}>; f: nu
                     <div style={{width: fs * 1.2, height: fs * 1.2, borderRadius: 999, background: '#E3E8ED', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7A8896', fontSize: fs * 0.8}}>i</div>
                     {nb(c.result.title)}
                   </div>
+                  {/* sonuç satırları (ör. "Örnek ekran — gerçek hizmetin arayüzü değildir."): ekranın gerçek hizmet sanılmasını
+                      önleyen satır olabilir → büyük ve koyu gri (beyaz zeminde ≈ 8:1 kontrast) */}
                   {(c.result.lines ?? []).map((l, i) => (
-                    <div key={i} style={{fontSize: fs * 0.82, color: '#6B7885', marginTop: 12, lineHeight: 1.3, opacity: clamp((f - resultAt - 8 - i * 8) / 10)}}>
+                    <div key={i} style={{fontSize: fs * (v ? 0.86 : 0.9), fontWeight: 600, color: '#3B4754', marginTop: 14, lineHeight: 1.3, opacity: clamp((f - resultAt - 8 - i * 8) / 10)}}>
                       {nb(l)}
                     </div>
                   ))}
                 </div>
               )}
               <div style={{flex: 1}} />
-              {[0, 1, 2].map((i) => (
-                <div key={i} style={{height: 18, borderRadius: 9, background: '#E3E8ED', width: `${80 - i * 18}%`, opacity: 0.8}} />
+              {/* sayfanın geri kalanı: içeriksiz, genel yer tutucu satırlar (okunacak metin yok) */}
+              {(v ? [0, 1] : [0]).map((k) => (
+                <div key={k} style={{display: 'flex', gap: 22, alignItems: 'center', padding: v ? '22px 24px' : '16px 20px', borderRadius: 18, background: '#FFFFFF', border: '2px solid #E3E8ED'}}>
+                  <div style={{width: fs * 1.6, height: fs * 1.6, borderRadius: 14, background: '#E3E8ED', flexShrink: 0}} />
+                  <div style={{flex: 1, display: 'flex', flexDirection: 'column', gap: 12}}>
+                    <div style={{height: 16, borderRadius: 8, background: '#D5DCE3', width: `${72 - k * 14}%`}} />
+                    <div style={{height: 14, borderRadius: 7, background: '#E6EAEE', width: `${54 + k * 10}%`}} />
+                  </div>
+                </div>
+              ))}
+              {[0, 1].map((i) => (
+                <div key={i} style={{height: 16, borderRadius: 8, background: '#E3E8ED', width: `${80 - i * 22}%`, opacity: 0.8}} />
               ))}
             </div>
           </div>
@@ -134,7 +149,7 @@ const CardInsert: React.FC<{c: Extract<InsertContent, {kind: 'card'}>; f: number
   const n = c.items.length;
   const tAt = (i: number) => plan.t(c.items[i].at, plan.lines[i]?.start ?? Math.round(15 + (i * (plan.frames - 40)) / Math.max(1, n)));
   return (
-    <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: v ? '260px 80px 430px' : '110px 200px 190px'}}>
+    <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: v ? '370px 80px 430px' : '110px 200px 190px'}}>
       <div
         style={{
           width: v ? 920 : 1250,
@@ -144,8 +159,8 @@ const CardInsert: React.FC<{c: Extract<InsertContent, {kind: 'card'}>; f: number
           fontFamily: theme.font,
           color: '#1E3247',
           boxShadow: '0 30px 70px rgba(0,0,0,0.4)',
-          transform: `rotate(${-1.2 + 1.2 * easeOut(clamp(f / 16))}deg) translateY(${(1 - easeOut(clamp(f / 14))) * 60}px)`,
-          opacity: clamp(f / 8),
+          // ilk karede görünür (giriş geçişini sahne sarmalayıcısı yapar); yalnız hafif dönüp yerine oturur
+          transform: `rotate(${-1.2 + 1.2 * easeOut(clamp(f / 16))}deg) translateY(${(1 - easeOut(clamp(f / 14))) * 40}px)`,
         }}
       >
         <div style={{fontSize: fs * 1.15, fontWeight: 800, lineHeight: 1.1, textWrap: 'balance'} as React.CSSProperties}>{nb(c.title)}</div>
@@ -180,8 +195,8 @@ const PhotoInsert: React.FC<{c: Extract<InsertContent, {kind: 'photo'}>; f: numb
   const fr0 = pick(c.frame, o);
   const fr: CameraFrame = typeof fr0 === 'string' ? frameByName(S, fr0, o) : fr0;
   const W = v ? 600 : 400;
-  const H = v ? 1040 : 690;
-  const box = v ? {left: (1080 - W) / 2, top: 300} : {left: 620, top: 130};
+  const H = v ? 980 : 690; // dikey: telefon y 340–1320, etiket alt kenara biner (alt yazı kutusunun üstünde)
+  const box = v ? {left: (1080 - W) / 2, top: 340} : {left: 620, top: 130};
   const sw = W - 44;
   const sh = H - 44;
   // vizörde hafif el titremesi + yavaş yakınlaşma
@@ -196,7 +211,7 @@ const PhotoInsert: React.FC<{c: Extract<InsertContent, {kind: 'photo'}>; f: numb
   const cap = easeOutBack(clamp((f - shot - 6) / 12));
   return (
     <div style={{position: 'absolute', inset: 0}}>
-      <div style={{position: 'absolute', ...box, transform: `scale(${0.95 + 0.05 * easeOut(clamp(f / 14))}) rotate(${v ? -2 : -3}deg)`, opacity: clamp(f / 8)}}>
+      <div style={{position: 'absolute', ...box, transform: `scale(${0.95 + 0.05 * easeOut(clamp(f / 14))}) rotate(${v ? -2 : -3}deg)`}}>
         <Device w={W} h={H} kind="phone">
           <svg width={sw} height={sh} viewBox={`${fr.x - vw / 2 + jx} ${fr.y - vh / 2 + jy} ${vw} ${vh}`} style={{display: 'block'}}>
             <S.Back ctx={ctx} />

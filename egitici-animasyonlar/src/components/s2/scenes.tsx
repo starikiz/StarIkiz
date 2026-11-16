@@ -2,18 +2,21 @@
 import React, {useMemo} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Elif} from '../../characters/Elif';
-import type {BoardContent, CamCue, CastKey, CastMember, CharacterId, Line2, Scene2, SetId} from '../../types';
+import type {BoardContent, CamCue, CastKey, CastMember, CharacterId, Episode2, Line2, Scene2, SetId} from '../../types';
 import {brand, safe2, theme} from '../../theme';
 import {Background} from '../Background';
 import {ActorView, actorAt, elifTorchHand, headAnchor, prepareCast} from './Actor';
-import type {ActorState} from './Actor';
+import type {ActorState, ResolvedActor} from './Actor';
 import {BoardView} from './board';
 import type {BoardTimes} from './board';
 import {Camera, cameraAt, orientationOf, resolveCues} from './Camera';
+import type {ResolvedCue} from './Camera';
 import {InsertView} from './inserts';
 import {Bubble, CalloutView, RepresentativeTag, Subtitles2} from './overlays';
+import {planEpisode} from './plan';
 import type {Orientation, ScenePlan} from './plan';
 import {SETS} from './sets';
+import {visemeTrack} from './visemes';
 import type {Occupant, Pt, SetCtx} from './sets';
 import {clamp, easeOutBack, numTrack, stepTrack} from './time';
 
@@ -55,6 +58,60 @@ export const boardTimes = (c: BoardContent, plan: ScenePlan, f: number, firstLin
 
 type SetDialogScene = Extract<Scene2, {type: 'set-dialog'}>;
 
+/** Kamera / ifade / konum anahtarlarından sahne sonundaki çıkış geçişine (plan.overlapOut) kadar YERLEŞMEYENLER.
+ *  Ör. L4.end-0.2'de başlayan 1 sn'lik kamera hareketi sonraki sahnenin 8 karelik çapraz geçişi başladığında sürüyorsa çekim hiç durmaz. */
+export const timingIssues = (cues: ResolvedCue[], actors: ResolvedActor[], plan: ScenePlan): string[] => {
+  const limit = plan.frames - (plan.overlapOut ?? 0);
+  const out: string[] = [];
+  const at = (fr: number) => `${(fr / plan.fps).toFixed(2)} sn (kare ${fr})`;
+  cues.forEach((c) => {
+    if (!c.frame) return;
+    const done = c.move === 'cut' ? c.f : c.f + c.dur;
+    if (done > limit) out.push(`kamera '${c.name ?? `${c.frame.x},${c.frame.y}`}' ${at(c.f)} başlıyor, ${at(done)} yerleşiyor > çıkış geçişi ${at(limit)}`);
+  });
+  actors.forEach((a) => {
+    a.expr.forEach((k) => {
+      const done = k.f + (a.exprDur.get(k.f) ?? 12);
+      if (done > limit) out.push(`${a.id} ifade '${k.v}' ${at(k.f)} başlıyor, ${at(done)} yerleşiyor > çıkış geçişi ${at(limit)}`);
+    });
+    a.pos.forEach((k) => {
+      if (k.f + k.dur > limit) out.push(`${a.id} yürüyüş ${at(k.f)} başlıyor, ${at(k.f + k.dur)} bitiyor > çıkış geçişi ${at(limit)}`);
+    });
+  });
+  return out;
+};
+const warned = new Set<string>();
+const warnTiming = (key: string, issues: string[]) => {
+  if (!issues.length || warned.has(key)) return;
+  warned.add(key);
+  console.warn(`[S2 zamanlama] ${key}:\n  ` + issues.join('\n  '));
+};
+
+/** Sahnenin çözülmüş kamera anahtarları ve oyuncuları (SetDialog ile aynı hesap; denetim betikleri de kullanır) */
+export const resolveSetDialog = (scene: SetDialogScene, plan: ScenePlan, o: Orientation) => {
+  const S = SETS[scene.set.id];
+  const raw: CamCue[] = [...(scene.camera ?? []), ...lineCues(scene.lines ?? [])];
+  if (!raw.some((c) => c.frame !== undefined)) raw.unshift({at: 0, frame: DEFAULT_FRAME[scene.set.id], move: 'cut'});
+  const cues = resolveCues(S, raw, plan, o);
+  const camAt = (fr: number) => {
+    const c = cameraAt(cues, fr, {drift: 0});
+    return {x: c.x, halfW: (o === 'vertical' ? 1080 : 1920) / c.zoom / 2};
+  };
+  const actors = prepareCast(scene.cast, plan, S, o, camAt);
+  return {cues, actors};
+};
+
+/** Bölümün tüm sahneleri için zamanlama uyarıları (her iki en-boy oranı) */
+export const episodeTimingWarnings = (ep: Episode2): string[] =>
+  planEpisode(ep).items.flatMap((it, i) => {
+    const sc = it.scene.type === 'board' ? boardToDialog(it.scene, it.plan) : it.scene.type === 'set-dialog' ? it.scene : undefined;
+    if (!sc) return [];
+    return (['vertical', 'horizontal'] as const).flatMap((o) => {
+      const {cues, actors} = resolveSetDialog(sc, it.plan, o);
+      return timingIssues(cues, actors, it.plan).map((m) => `${ep.id} sahne ${i + 1} (${o === 'vertical' ? 'dikey' : 'yatay'}): ${m}`);
+    });
+  });
+
 export const SetDialog: React.FC<{scene: SetDialogScene; plan: ScenePlan; boardFirstLine?: number}> = ({scene, plan, boardFirstLine = 0}) => {
   const f = useCurrentFrame();
   const {width, height} = useVideoConfig();
@@ -62,14 +119,8 @@ export const SetDialog: React.FC<{scene: SetDialogScene; plan: ScenePlan; boardF
   const S = SETS[scene.set.id];
   const time = scene.set.time ?? S.defaultTime;
   const {cues, actors, setKeys} = useMemo(() => {
-    const raw: CamCue[] = [...(scene.camera ?? []), ...lineCues(scene.lines ?? [])];
-    if (!raw.some((c) => c.frame !== undefined)) raw.unshift({at: 0, frame: DEFAULT_FRAME[scene.set.id], move: 'cut'});
-    const cues = resolveCues(S, raw, plan, o);
-    const camAt = (fr: number) => {
-      const c = cameraAt(cues, fr, {drift: 0});
-      return {x: c.x, halfW: (o === 'vertical' ? 1080 : 1920) / c.zoom / 2};
-    };
-    const actors = prepareCast(scene.cast, plan, S, o, camAt);
+    const {cues, actors} = resolveSetDialog(scene, plan, o);
+    warnTiming(`${scene.set.id} sahnesi, ${plan.frames} kare (${o === 'vertical' ? 'dikey' : 'yatay'})`, timingIssues(cues, actors, plan));
     const setKeys = (scene.setKeys ?? []).map((k) => ({...(k as Record<string, unknown>), f: plan.t(k.at), d: Math.max(1, Math.round((k.dur ?? 0.6) * plan.fps))}) as Record<string, unknown> & {f: number; d: number}).sort((a, b) => a.f - b.f);
     return {cues, actors, setKeys};
   }, [scene, plan, o, S]);
@@ -152,7 +203,7 @@ export const boardToDialog = (scene: BoardScene, plan: ScenePlan): SetDialogScen
     if (next === undefined || next - t > 2.4 * plan.fps) auto.push({at: secs(t + 1.6 * plan.fps), arms: 'explain', look: scene.visitor ? 'auto' : 'camera'});
   });
   const elif: CastMember = {
-    spot: 'elifBoard',
+    spot: {v: 'elifBoardV', h: 'elifBoard'},
     expr: 'happy',
     arms: 'explain',
     look: scene.visitor ? 'auto' : 'camera',
@@ -162,7 +213,7 @@ export const boardToDialog = (scene: BoardScene, plan: ScenePlan): SetDialogScen
   const cast: SetDialogScene['cast'] = {elif};
   if (scene.visitor) {
     const {who, ...rest} = scene.visitor;
-    cast[who] = {spot: {v: 'visitorChairV', h: 'visitorChair'}, pose: 'sit', expr: 'neutral', ...rest} as CastMember;
+    cast[who] = {spot: {v: 'visitorBoardV', h: 'visitorChair'}, pose: 'sit', expr: 'neutral', ...rest} as CastMember;
   }
   const first = bt.items[0] ?? Math.round(plan.fps);
   const camera: CamCue[] = scene.camera ?? [
@@ -197,7 +248,9 @@ export const InsertSceneView: React.FC<{scene: InsertScene; plan: ScenePlan}> = 
 
 // ─────────────────────────────── cta ───────────────────────────────
 type CtaScene = Extract<Scene2, {type: 'cta'}>;
-/** Sezon 1 kapanış kartının iki en-boy oranına uyarlanmış hâli; arkada bulanık ofis, yatayda Elif el sallar. */
+/** Sezon 1 kapanış kartının iki en-boy oranına uyarlanmış hâli; arkada bulanık ofis.
+ *  Yatay: Elif sağda el sallar, yazılar solda. Dikey: yazılar üstte (üst bandın altından), Elif altta yarım boy el sallar
+ *  (yüzü alt güvenli alanın üstünde; gövdesi platform arayüzünün altında kalabilir). Elif'in kapanış satırında dudak senkronu. */
 export const CtaSceneView: React.FC<{scene: CtaScene; plan: ScenePlan}> = ({scene, plan}) => {
   const f = useCurrentFrame();
   const {width, height} = useVideoConfig();
@@ -207,9 +260,15 @@ export const CtaSceneView: React.FC<{scene: CtaScene; plan: ScenePlan}> = ({scen
   const S = SETS.office;
   const fr = S.C.frames[v ? 'vertical' : 'horizontal'].wide;
   const ctx: SetCtx = {time: 'day', props: {...S.defaults, focus: 1}, orientation: v ? 'vertical' : 'horizontal', cam: {...fr, t: 1}, occupants: []};
-  const withElif = !v && scene.elif !== false;
+  const withElif = scene.elif !== false;
   const elifLine = plan.lines.find((l) => l.by === 'elif' && f >= l.start && f < l.speakEnd);
+  const mouthTrack = useMemo(() => (elifLine ? visemeTrack(elifLine.text, elifLine.speakEnd - elifLine.start) : []), [elifLine]);
+  const m = elifLine ? mouthTrack[f - elifLine.start] : undefined;
+  const mouth = m && m !== 'X' ? m : undefined;
   const sp = safe2[v ? 'vertical' : 'horizontal'];
+  // dikey Elif: alttan yükselerek girer (kısa taşma), kameraya döner
+  const rise = easeOutBack(clamp((f - 6) / 16));
+  const sideText = withElif && !v;
   return (
     <AbsoluteFill style={{backgroundColor: theme.bg}}>
       <Camera set="office" cues={[{f: 0, frame: fr, move: 'cut', dur: 1}]} drift={0.6}>
@@ -217,28 +276,41 @@ export const CtaSceneView: React.FC<{scene: CtaScene; plan: ScenePlan}> = ({scen
         <S.Front ctx={ctx} />
       </Camera>
       <AbsoluteFill style={{background: 'rgba(14,27,44,0.8)'}} />
-      {withElif && (
+      {withElif && !v && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{position: 'absolute', inset: 0}}>
-          <Elif x={1500} y={1010} scale={0.98} pose="stand" expr="happy" arms="wave" flip seed={10} lookX={0.25} mouth={undefined} rim={{color: '#FFD08A', side: 'right'}} />
-          {elifLine ? null : null}
+          <Elif x={1500} y={1010} scale={0.98} pose="stand" expr="happy" arms="wave" flip seed={10} lookX={0.25} mouth={mouth} rim={{color: '#FFD08A', side: 'right'}} />
+        </svg>
+      )}
+      {withElif && v && (
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{position: 'absolute', inset: 0}}>
+          <defs>
+            <radialGradient id="ctaElifGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor="#F2A93B" stopOpacity={0.22} />
+              <stop offset="1" stopColor="#F2A93B" stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <ellipse cx={560} cy={1500} rx={430} ry={330} fill="url(#ctaElifGlow)" opacity={clamp(rise)} />
+          <g transform={`translate(0 ${(1 - rise) * 260})`} opacity={clamp(rise * 1.5)}>
+            <Elif x={560} y={2150} scale={1.22} pose="stand" expr="happy" arms="wave" seed={10} lookX={-0.1} mouth={mouth} rim={{color: '#FFD08A', side: 'right'}} />
+          </g>
         </svg>
       )}
       <AbsoluteFill
         style={{
-          alignItems: withElif ? 'flex-start' : 'center',
-          justifyContent: 'center',
+          alignItems: sideText ? 'flex-start' : 'center',
+          justifyContent: v && withElif ? 'flex-start' : 'center',
           fontFamily: theme.font,
           color: theme.ink,
-          textAlign: withElif ? 'left' : 'center',
-          padding: v ? `${sp.top}px ${sp.side}px ${sp.bottom}px` : `120px 900px 170px 140px`,
+          textAlign: sideText ? 'left' : 'center',
+          padding: v ? `${withElif ? sp.top + 70 : sp.top}px ${sp.side}px ${sp.bottom}px` : `120px 900px 170px 140px`,
         }}
       >
-        <div style={{transform: `scale(${0.85 + 0.15 * p})`, opacity: clamp(p * 1.3), transformOrigin: withElif ? 'left center' : 'center'}}>
-          <Img src={staticFile('logo/star-ikiz-logo-renkli.jpg')} style={{width: v ? 300 : 230, height: 'auto', display: 'block', margin: withElif ? '0 0 34px' : '0 auto 44px', borderRadius: 20}} />
+        <div style={{transform: `scale(${0.85 + 0.15 * p})`, opacity: clamp(p * 1.3), transformOrigin: sideText ? 'left center' : 'center top'}}>
+          <Img src={staticFile('logo/star-ikiz-logo-renkli.jpg')} style={{width: v ? (withElif ? 230 : 300) : 230, height: 'auto', display: 'block', margin: sideText ? '0 0 34px' : `0 auto ${v && withElif ? 34 : 44}px`, borderRadius: 20}} />
           <div style={{fontSize: v ? 68 : 60, fontWeight: 800, lineHeight: 1.1, textWrap: 'balance'} as React.CSSProperties}>{nb(scene.title)}</div>
-          <div style={{fontSize: v ? 42 : 36, fontWeight: 700, marginTop: v ? 44 : 32}}>{brand.fullName}</div>
+          <div style={{fontSize: v ? 42 : 36, fontWeight: 700, marginTop: v ? 40 : 32}}>{brand.fullName}</div>
           <div style={{fontSize: v ? 32 : 28, color: theme.inkSoft, marginTop: 14}}>{brand.tagline}</div>
-          <div style={{display: 'inline-block', marginTop: v ? 44 : 34, background: theme.accent, color: theme.bg, fontSize: v ? 40 : 34, fontWeight: 800, padding: v ? '22px 40px' : '18px 34px', borderRadius: 999, opacity: fade(15)}}>{brand.contact}</div>
+          <div style={{display: 'inline-block', marginTop: v ? 40 : 34, background: theme.accent, color: theme.bg, fontSize: v ? 40 : 34, fontWeight: 800, padding: v ? '22px 40px' : '18px 34px', borderRadius: 999, opacity: fade(15)}}>{brand.contact}</div>
           <div style={{fontSize: v ? 32 : 28, color: theme.inkSoft, marginTop: 22, opacity: fade(20)}}>{brand.city}</div>
         </div>
       </AbsoluteFill>

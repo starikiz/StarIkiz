@@ -48,9 +48,12 @@ import type {Episode2} from '../../types';
 const COLUMN_LOOK = {x: 640, y: 1450};
 // Yatay yakın plan: setin `closeUp` kadrajı (640, 1450 ×3.0) sağ kenarda Elif'in yüzünü yarım keser → biraz daha
 // yakın serbest kadraj (yalnız feneri tutan eli kadraja girer).
-// Dikey (QA 16.11.2026): setin `closeUp`'ı (640,1450 ×3.0) Elif'i L3–L5 boyunca (~9 sn) kadraj dışında bırakıyordu →
-// biraz daha geniş, sağa kaymış serbest kadraj: kabuk atma solda, Elif'in başı/feneri sağ kenarda kalır.
-const CLOSE = {v: {x: 790, y: 1440, zoom: 2.35}, h: {x: 615, y: 1460, zoom: 3.3}};
+// Dikeyde açılış kancası setin `closeUp`'ı (yalnız hasar).
+const CLOSE = {v: 'closeUp', h: {x: 615, y: 1460, zoom: 3.3}};
+// L3–L5 anlatım yakın planı. Dikey (QA 16.11.2026): `closeUp` (640,1450 ×3.0) Elif'in yüzünü konuşurken sağ kenardan
+// dışarı kaydırıyor, L3–L5 boyunca (~9 sn) yüzsüz bırakıyordu → biraz daha geniş, sağa kaymış serbest kadraj: kabuk atma
+// sol üçte birde, Elif'in yüzü sağ kenarda kadrajda kalır. Yatay değişmedi.
+const EXPLAIN_CLOSE = {v: {x: 735, y: 1450, zoom: 2.15}, h: CLOSE.h};
 
 export const s2b03: Episode2 = {
   id: 'S2B03-Donati-Korozyonu',
@@ -128,7 +131,7 @@ export const s2b03: Episode2 = {
         {at: 0, frame: CLOSE, move: 'cut'},
         {at: 0.9, frame: 'twoShot', move: 'ease', dur: 1.5},
         {at: 'L2+0.1', frame: 'inspect', move: 'ease', dur: 1.2},
-        {at: 'L3', frame: CLOSE, move: 'slow', dur: 2.6},
+        {at: 'L3', frame: EXPLAIN_CLOSE, move: 'slow', dur: 2.6},
         // Hasan Bey'in tepkisi: ikili çekime kesme
         {at: 'L6-0.15', frame: 'twoShot', move: 'cut'},
       ],

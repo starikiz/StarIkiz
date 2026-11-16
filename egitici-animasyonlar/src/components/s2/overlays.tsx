@@ -55,7 +55,7 @@ export const Subtitles2: React.FC<{lines: PlannedLine[]; frames: number; names?:
   lines.forEach((l, i) => {
     const next = lines[i + 1];
     const end = Math.min(next ? next.start : frames, l.end + 18);
-    if (f >= l.start - 2 && f < end) {
+    if (f >= l.start - 1 && f < end) {
       cur = l;
       until = end;
     }
@@ -71,7 +71,8 @@ export const Subtitles2: React.FC<{lines: PlannedLine[]; frames: number; names?:
     if (f >= acc) idx = i;
     acc += len;
   });
-  const appear = interpolate(f, [l.start - 2, l.start + 4], [0, 1], cl);
+  // satır başındaki kesme bir kare önce düşer (Camera.resolveCues); alt yazı tam satır başında görünmeye başlar
+  const appear = interpolate(f, [l.start - 1, l.start + 4], [0, 1], cl);
   const leave = interpolate(f, [until - 5, until], [1, 0], cl);
   const op = Math.min(appear, leave);
   const color = COLORS[l.by as CharacterId];
@@ -186,26 +187,60 @@ export const CalloutView: React.FC<{p: Pt; text: string; start: number; end: num
   );
 };
 
-/** Üst bant: seri + bölüm (dekoratif; 9:16'da üst 220 px uygulama arayüzünün altında kalabilir) + ilerleme çubuğu */
+/** Üst bant: seri + bölüm + ilerleme çubuğu.
+ *  9:16: platform arayüzü üst 220 px'i örttüğü için bant güvenli alanın HEMEN altında, tek satır (rozet · konu · marka) ve
+ *  koyu yarı saydam zemin üstünde durur: açık duvarlı setlerde (ofis) de okunur. Seri adı dikeyde yazılmaz (yer darlığı).
+ *  16:9: seri + konu iki satır, üst kenarda (16:9'da üst güvenli alan sınırı yok; yazılar alt %12'den uzak). */
 export const Chrome2: React.FC<{series: string; number: number; topic: string}> = ({series, number, topic}) => {
   const f = useCurrentFrame();
   const {durationInFrames, width, height} = useVideoConfig();
   const v = height > width;
   const progress = Math.min(1, (f + 1) / durationInFrames);
-  const fs = v ? 30 : 24;
+  const badge = `S2·${String(number).padStart(2, '0')}`;
+  const wordmark = brand.name.toLocaleUpperCase('tr-TR');
+  if (v) {
+    const S = safe2.vertical;
+    const fs = 27;
+    return (
+      <AbsoluteFill style={{fontFamily: theme.font, pointerEvents: 'none'}}>
+        <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 200, background: 'linear-gradient(rgba(8,14,24,0.5), rgba(8,14,24,0))'}} />
+        <div style={{position: 'absolute', top: 0, left: 0, height: 10, width: `${progress * 100}%`, background: theme.accent}} />
+        <div
+          style={{
+            position: 'absolute',
+            top: S.top + 8,
+            left: S.side,
+            right: S.side,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 16,
+            padding: '8px 22px 8px 8px',
+            borderRadius: 18,
+            background: 'rgba(8,14,24,0.6)',
+            boxShadow: '0 4px 18px rgba(0,0,0,0.18)',
+          }}
+        >
+          <div style={{background: theme.accent, color: theme.bg, fontWeight: 800, fontSize: fs, padding: '7px 14px', borderRadius: 11, flexShrink: 0}}>{badge}</div>
+          <div style={{flex: 1, minWidth: 0, color: theme.ink, fontSize: fs, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{topic}</div>
+          <div style={{flexShrink: 0, paddingLeft: 16, borderLeft: '2px solid rgba(244,241,234,0.25)', color: 'rgba(244,241,234,0.9)', fontSize: fs - 3, fontWeight: 800, letterSpacing: 1.5}}>{wordmark}</div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  const fs = 24;
   return (
     <AbsoluteFill style={{fontFamily: theme.font, pointerEvents: 'none'}}>
-      <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: v ? 260 : 150, background: 'linear-gradient(rgba(8,14,24,0.62), rgba(8,14,24,0))'}} />
-      <div style={{position: 'absolute', top: 0, left: 0, height: v ? 10 : 7, width: `${progress * 100}%`, background: theme.accent}} />
-      <div style={{position: 'absolute', top: v ? 84 : 34, left: v ? 80 : 56, right: v ? 80 : 56, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 16}}>
-          <div style={{background: theme.accent, color: theme.bg, fontWeight: 800, fontSize: fs, padding: v ? '10px 18px' : '7px 14px', borderRadius: 12}}>S2·{String(number).padStart(2, '0')}</div>
-          <div style={{color: theme.ink, fontSize: fs, fontWeight: 600, lineHeight: 1.15, textShadow: '0 2px 8px rgba(0,0,0,0.35)'}}>
+      <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 150, background: 'linear-gradient(rgba(8,14,24,0.62), rgba(8,14,24,0))'}} />
+      <div style={{position: 'absolute', top: 0, left: 0, height: 7, width: `${progress * 100}%`, background: theme.accent}} />
+      <div style={{position: 'absolute', top: 34, left: 56, right: 56, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 32}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 16, minWidth: 0}}>
+          <div style={{background: theme.accent, color: theme.bg, fontWeight: 800, fontSize: fs, padding: '7px 14px', borderRadius: 12, flexShrink: 0}}>{badge}</div>
+          <div style={{color: theme.ink, fontSize: fs, fontWeight: 600, lineHeight: 1.15, textShadow: '0 2px 8px rgba(0,0,0,0.5)', minWidth: 0}}>
             {series}
-            <div style={{color: 'rgba(244,241,234,0.8)', fontWeight: 500, maxWidth: v ? 600 : 1100, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{topic}</div>
+            <div style={{color: 'rgba(244,241,234,0.85)', fontWeight: 500, maxWidth: 1100, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{topic}</div>
           </div>
         </div>
-        <div style={{color: 'rgba(244,241,234,0.85)', fontSize: fs + 2, fontWeight: 700, letterSpacing: 2, textShadow: '0 2px 8px rgba(0,0,0,0.35)'}}>{brand.name.toLocaleUpperCase('tr-TR')}</div>
+        <div style={{color: 'rgba(244,241,234,0.85)', fontSize: fs + 2, fontWeight: 700, letterSpacing: 2, textShadow: '0 2px 8px rgba(0,0,0,0.5)', flexShrink: 0}}>{wordmark}</div>
       </div>
     </AbsoluteFill>
   );
@@ -219,7 +254,7 @@ export const DraftMark: React.FC<{label?: string}> = ({label = 'TASLAK · onays�
     <div
       style={{
         position: 'absolute',
-        top: v ? 190 : 104,
+        top: v ? 150 : 104, // dikey: üst bandın (y 228–290) üstünde; yalnız iç onay işareti, yayında yoktur
         right: v ? 80 : 56,
         padding: '6px 14px',
         borderRadius: 8,
@@ -242,7 +277,7 @@ export const RepresentativeTag: React.FC<{text?: string}> = ({text = 'temsilî'}
   const {width, height} = useVideoConfig();
   const v = height > width;
   return (
-    <div style={{position: 'absolute', left: v ? 80 : 56, top: v ? 250 : 120, padding: '6px 16px', borderRadius: 999, background: 'rgba(244,241,234,0.14)', border: '2px solid rgba(244,241,234,0.4)', color: theme.ink, fontFamily: theme.font, fontWeight: 700, fontSize: v ? 28 : 22, letterSpacing: 1}}>
+    <div style={{position: 'absolute', left: v ? 80 : 56, top: v ? 312 : 120, padding: '6px 16px', borderRadius: 999, background: 'rgba(244,241,234,0.14)', border: '2px solid rgba(244,241,234,0.4)', color: theme.ink, fontFamily: theme.font, fontWeight: 700, fontSize: v ? 28 : 22, letterSpacing: 1}}>
       {text}
     </div>
   );
