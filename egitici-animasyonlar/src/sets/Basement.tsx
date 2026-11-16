@@ -24,6 +24,9 @@ export type BasementProps = SetProps & {
   flicker?: boolean;
   /** inspect > 0 iken inspectFrom noktasına küçük el feneri çiz (varsayılan true; kadraj dışından ışık için false) */
   inspectTorch?: boolean;
+  /** Kahraman kolon gövdesi hangi katmanda (varsayılan 'front'): kolonun ön yüzü Z 4.1'de, tüm noktalar Z ≥ 4.4 →
+   *  karakterler kolonun ARKASINDA. 'back' yalnız kolonun önünde (Z < 4.1) duran karakter için. Zemin gölgesi hep arkada. */
+  heroColumnLayer?: 'back' | 'front';
 };
 
 // ───────────────────────── projeksiyon ─────────────────────────
@@ -33,6 +36,7 @@ const F = 1640;
 const EYE = 1.46;
 const PXM = 820 / 1.65; // karakter scale=1'de metre başına px (boy ≈ 1.65 m)
 const r1 = (n: number) => Math.round(n * 10) / 10;
+const r2 = (n: number) => Math.round(n * 100) / 100;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const ramp = (v: number, a: number, b: number) => clamp01((v - a) / (b - a));
@@ -104,31 +108,6 @@ const streak = (x: number, y: number, w: number, L: number, sd: number) => {
   const wb = (t: number) => Math.sin(t * 4 + sd * 5) * w * 0.3;
   return `M${r1(x - w / 2)} ${r1(y)}C${r1(x - w * 0.65 + wb(0.3))} ${r1(y + L * 0.35)} ${r1(x - w * 0.25 + wb(0.6))} ${r1(y + L * 0.75)} ${r1(x + wb(1))} ${r1(y + L)}C${r1(x + w * 0.25 + wb(0.8))} ${r1(y + L * 0.7)} ${r1(x + w * 0.6 + wb(0.4))} ${r1(y + L * 0.3)} ${r1(x + w / 2)} ${r1(y)}Z`;
 };
-/** Kırık çatlak çizgisi (yerel birim) */
-const crack = (x0: number, y0: number, x1: number, y1: number, sd: number, amp = 1, step = 3) => {
-  const L = Math.hypot(x1 - x0, y1 - y0);
-  const n = Math.max(2, Math.round(L / step));
-  const nx = -(y1 - y0) / L;
-  const ny = (x1 - x0) / L;
-  let d = `M${r1(x0)} ${r1(y0)}`;
-  for (let i = 1; i <= n; i++) {
-    const t = i / n;
-    const o = i === n ? 0 : (hash(i, sd) * 2 - 1) * amp;
-    d += `L${r1(x0 + (x1 - x0) * t + nx * o)} ${r1(y0 + (y1 - y0) * t + ny * o)}`;
-  }
-  return d;
-};
-const crackPts = (x0: number, y0: number, x1: number, y1: number, sd: number, amp = 1, step = 3): Pt[] => {
-  const L = Math.hypot(x1 - x0, y1 - y0) || 1;
-  const n = Math.max(2, Math.round(L / step));
-  const nx = -(y1 - y0) / L;
-  const ny = (x1 - x0) / L;
-  return Array.from({length: n + 1}, (_, i) => {
-    const t = i / n;
-    const o = i === 0 || i === n ? 0 : (hash(i, sd) * 2 - 1) * amp;
-    return {x: x0 + (x1 - x0) * t + nx * o, y: y0 + (y1 - y0) * t + ny * o};
-  });
-};
 const polyD = (pts: Pt[]) => 'M' + pts.map((p) => `${r1(p.x)} ${r1(p.y)}`).join('L');
 /** Aşağı akan, tek parça, sivrilen pas izi (yerel birim): kaynakta geniş, aşağıda incelip söner */
 const taperStreak = (x: number, y: number, w: number, L: number, sd: number) => {
@@ -152,6 +131,46 @@ const mixHex = (a: string, b: string, t: number) => {
   return '#' + [16, 8, 0].map((s) => ch(s).toString(16).padStart(2, '0')).join('');
 };
 
+/** Düzensiz adımlı çatlak noktaları: adım = step·(0.5+hash), düşük genlik, yumuşak (birikimli) sapma */
+const crackWalk = (x0: number, y0: number, x1: number, y1: number, sd: number, amp = 0.25, step = 3): Pt[] => {
+  const L = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const ux = (x1 - x0) / L;
+  const uy = (y1 - y0) / L;
+  const pts: Pt[] = [{x: x0, y: y0}];
+  let s = 0;
+  let o = 0;
+  for (let i = 1; i < 300; i++) {
+    s += step * (0.5 + hash(i, sd));
+    if (s >= L - step * 0.3) break;
+    o = o * 0.45 + (hash(i, sd + 0.71) * 2 - 1) * amp;
+    pts.push({x: x0 + ux * s - uy * o, y: y0 + uy * s + ux * o});
+  }
+  pts.push({x: x1, y: y1});
+  return pts;
+};
+/** Polilinden iki ucu sıfıra sivrilen dolu şerit; en geniş yer `peak` (0..1 boy oranı) */
+const taperPoly = (pts: Pt[], w: number, peak = 0.5, pw = 0.7) => {
+  const n = pts.length;
+  const cum = [0];
+  for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const L = cum[n - 1] || 1;
+  const lf: string[] = [];
+  const rt: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(n - 1, i + 1)];
+    const tl = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const nx = -(b.y - a.y) / tl;
+    const ny = (b.x - a.x) / tl;
+    const t = cum[i] / L;
+    const tt = t < peak ? (0.5 * t) / peak : 0.5 + (0.5 * (t - peak)) / (1 - peak);
+    const h = (w / 2) * Math.pow(Math.max(0, Math.sin(Math.PI * tt)), pw);
+    lf.push(`${r2(pts[i].x + nx * h)} ${r2(pts[i].y + ny * h)}`);
+    rt.unshift(`${r2(pts[i].x - nx * h)} ${r2(pts[i].y - ny * h)}`);
+  }
+  return 'M' + lf.join('L') + 'L' + rt.join('L') + 'Z';
+};
+
 // ───────────────────────── geometri (m) ─────────────────────────
 const CEIL = 2.7;
 const BEAM_BOT = 2.15;
@@ -162,7 +181,7 @@ const COL_B = 3.6;
 const ROW_Z = [4.2, 9.4];
 const HERO = {X0: -1.9, X1: -1.3, Z0: 4.1, Z1: 4.4};
 const TUBE_Y = 2.1;
-const LAMP = {X: 1.35, Z: 4.8, Y: 1.62};
+const LAMP = {X: 1.75, Z: 4.8, Y: 1.62};
 const TUBES: {X: number; Z: number; flick?: boolean}[] = [
   {X: -2.6, Z: 10.8},
   {X: 0.25, Z: 10.8},
@@ -172,6 +191,9 @@ const TUBES: {X: number; Z: number; flick?: boolean}[] = [
   {X: 2.9, Z: 6.8},
 ];
 const NEAR_TUBE = {X: 0.25, Z: 2.8};
+/** Park yerlerindeki araçlar: her biri kendi şeridinde (çizgi X 1.0 / 3.45 / 6.2); ikincisi daha derinde ve puslu */
+const CAR1 = {X0: 1.42, Z0: 7.4, L: 3.95};
+const CAR2 = {X0: 4.02, Z0: 7.95, L: 3.45};
 const WIN = {z0: 7.1, z1: 9.05, y0: 1.72, y1: 2.55};
 const FAN = {X: 0.3, Y: 2.4, Z0: 1.95, Z1: 2.75, R: 0.22};
 /** Kameraya çok yakın düşey pis su borusu (ön katman, bulanık) — 16:9 ikili / 9:16 inceleme kadrajlarının sol kenarı */
@@ -206,12 +228,13 @@ const C = {
   ink: '#141A2E',
 };
 
-type TimeLook = {win0: string; win1: string; ground: string; spill: string; spillOp: number; fog: string; fogAmt: number; amb: string; ambOp: number; ramp: string; tubeK: number};
+/** sunA / sunB: pencereden giren ışığın 1 m düşüşte X (sağa) ve Z (derine) kayması → zemin/arka duvar lekesinin yeri ve boyu */
+type TimeLook = {win0: string; win1: string; ground: string; spill: string; spillOp: number; fog: string; fogAmt: number; amb: string; ambOp: number; ramp: string; tubeK: number; sunA: number; sunB: number};
 const TIMES: Record<TimeOfDay, TimeLook> = {
-  night: {win0: '#121A30', win1: '#25335A', ground: '#0D1220', spill: '#7F95D6', spillOp: 0.0, fog: '#10162A', fogAmt: 0.62, amb: '#141B33', ambOp: 0.22, ramp: '#3A3445', tubeK: 1},
-  evening: {win0: '#4A3A63', win1: '#E9A066', ground: '#2A2230', spill: '#F2A262', spillOp: 0.85, fog: '#1F1828', fogAmt: 0.5, amb: '#6A3A22', ambOp: 0.2, ramp: '#B07A55', tubeK: 0.88},
-  morning: {win0: '#9BBDE0', win1: '#F6C27A', ground: '#56604E', spill: '#FFD08A', spillOp: 0.9, fog: '#1E2436', fogAmt: 0.42, amb: '#7A6236', ambOp: 0.12, ramp: '#D8BC8E', tubeK: 0.85},
-  day: {win0: '#BFD9F2', win1: '#EAF3FA', ground: '#5E6B57', spill: '#EAF4FF', spillOp: 0.9, fog: '#26304A', fogAmt: 0.3, amb: '#A8C0D8', ambOp: 0.14, ramp: '#C6D2DA', tubeK: 0.78},
+  night: {win0: '#121A30', win1: '#25335A', ground: '#0D1220', spill: '#7F95D6', spillOp: 0.0, fog: '#10162A', fogAmt: 0.62, amb: '#141B33', ambOp: 0.22, ramp: '#3A3445', tubeK: 1, sunA: 1.9, sunB: -0.4},
+  evening: {win0: '#4A3A63', win1: '#F0A060', ground: '#2A2230', spill: '#FF9E5A', spillOp: 1, fog: '#2C1C2A', fogAmt: 0.52, amb: '#8A4422', ambOp: 0.22, ramp: '#C0805A', tubeK: 0.78, sunA: 2.0, sunB: 1.3},
+  morning: {win0: '#9BBDE0', win1: '#F6C27A', ground: '#56604E', spill: '#FFD08A', spillOp: 1, fog: '#2A2A36', fogAmt: 0.42, amb: '#8C6A3A', ambOp: 0.16, ramp: '#D8BC8E', tubeK: 0.75, sunA: 2.6, sunB: -0.3},
+  day: {win0: '#BFD9F2', win1: '#EAF3FA', ground: '#5E6B57', spill: '#EAF4FF', spillOp: 0.95, fog: '#2E3A52', fogAmt: 0.3, amb: '#B8CCE0', ambOp: 0.17, ramp: '#C6D2DA', tubeK: 0.6, sunA: 1.9, sunB: -0.4},
 };
 export const BASEMENT_TIMES = TIMES;
 
@@ -227,11 +250,11 @@ const beamP = P(beamO.X, beamO.Y, beamO.Z);
 const BEAM_DMG = {x: 8, y: 51};
 
 const SPOTS = {
-  /** Elif kolonu inceliyor (kolona dönük, kolonun sağında) */
-  elifInspect: basementSpot(-0.75, 4.7, 'left'),
+  /** Elif kolonu inceliyor (kolona dönük, kolonun sağında; Z 4.7 → kolonun arkasında, fener kolonun yan yüzünü aşar) */
+  elifInspect: basementSpot(-0.65, 4.7, 'left'),
   /** Hasan Bey (Elif'in sağında, kolona bakar) — 16:9 ve 9:16 ikili kadrajlarına sığar */
   hasan: basementSpot(0.4, 5.0, 'left'),
-  /** Nermin Teyze (biraz geride, sağda; çalışma lambası tripodu önünden geçer → ön katman örneği) */
+  /** Nermin Teyze (biraz geride, sağda) */
   nermin: basementSpot(1.05, 5.5, 'left'),
   /** Stari (Elif ile Hasan arasında, öne yakın) */
   stari: basementSpot(-0.25, 4.4, 'left'),
@@ -271,15 +294,15 @@ export const BASEMENT = {
   /** Sıcak çalışma lambası kafası (karakter rim'i sağdan bu ışıktan gelir) */
   workLamp: {x: Math.round(P(LAMP.X, LAMP.Y, LAMP.Z).x), y: Math.round(P(LAMP.X, LAMP.Y, LAMP.Z).y), color: C.warm},
   rim: {color: '#FFD08A', side: 'right' as const},
-  car: {x: Math.round(P(2.25, 0, 7.4).x), y: Math.round(P(2.25, 0, 7.4).y)},
+  car: {x: Math.round(P(CAR1.X0 + 0.88, 0, CAR1.Z0).x), y: Math.round(P(CAR1.X0 + 0.88, 0, CAR1.Z0).y)},
   exitSign: {x: Math.round(P(4.75, 2.0, BACK_Z).x), y: Math.round(P(4.75, 2.0, BACK_Z).y)},
   frames: {
     horizontal: {
       wide: {x: 1200, y: 1440, zoom: 0.95},
-      twoShot: {x: 1060, y: 1600, zoom: 1.38},
+      twoShot: {x: 1020, y: 1600, zoom: 1.38},
       inspect: {x: 760, y: 1500, zoom: 1.9},
       closeUp: {x: 640, y: 1450, zoom: 3.0},
-      beamCloseUp: {x: 712, y: 1108, zoom: 3.0},
+      beamCloseUp: {x: 700, y: 1180, zoom: 2.4},
     },
     vertical: {
       wide: {x: 990, y: 1350, zoom: 0.92},
@@ -294,12 +317,12 @@ export const BASEMENT = {
 
 // ───────────────────────── bileşen ─────────────────────────
 export const Basement: React.FC<BasementProps> = (props) => {
-  const {layer, time = 'day', width = 2400, height = 2400, glow = 1, focus = 0, seed = 0, damage = 0, inspect = 0, workLamp = 1, flicker = true} = props;
+  const {layer, time = 'night', width = 2400, height = 2400, glow = 1, focus = 0, seed = 0, damage = 0, inspect = 0, workLamp = 1, flicker = true, heroColumnLayer = 'front'} = props;
   const frame = useCurrentFrame();
   const uid = 'bs' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const id = (n: string) => `${uid}${n}`;
   const url = (n: string) => `url(#${id(n)})`;
-  const T = TIMES[time] ?? TIMES.day;
+  const T = TIMES[time] ?? TIMES.night;
   const g = clamp01(glow);
   const lamp = clamp01(workLamp) * g;
   const d = clamp01(damage);
@@ -321,14 +344,13 @@ export const Basement: React.FC<BasementProps> = (props) => {
     return 0.96 + 0.04 * Math.sin(t * 1.7);
   })();
 
-  if (layer === 'front') return wrap(<Front {...{id, url, frame, seed, g, lamp, ins, props, T, flick}} />);
+  if (layer === 'front') return wrap(<Front {...{id, url, frame, seed, g, lamp, ins, props, T, flick, d}} column={heroColumnLayer !== 'back'} />);
 
   // ───────── arka katman ─────────
   const sx0 = -400;
   const sx1 = 2800;
   const lampP = P(LAMP.X, LAMP.Y, LAMP.Z);
   const lampPF = P(LAMP.X, 0, LAMP.Z);
-  const insTo = BASEMENT.inspectBeam.to;
   const gt = g * T.tubeK;
 
   const far = (
@@ -417,6 +439,11 @@ export const Basement: React.FC<BasementProps> = (props) => {
         const s = F / t.Z;
         return <ellipse key={i} cx={c.x} cy={c.y} rx={s * 1.3} ry={s * 0.35} fill={url('coolGlow')} opacity={0.5 * gt * (t.flick ? flick : 1)} style={{mixBlendMode: 'screen'}} />;
       })}
+      {/* yakın tüpün tavanda yumuşak serin ışık düşümü */}
+      {(() => {
+        const c = P(NEAR_TUBE.X, CEIL, NEAR_TUBE.Z);
+        return <ellipse cx={c.x} cy={c.y + 30} rx={1000} ry={360} fill={url('coolGlow')} opacity={0.42 * gt} style={{mixBlendMode: 'screen'}} />;
+      })()}
 
       {/* uzak kiriş parçaları + kiriş 9.4 */}
       <LongBeams z0={9.6} z1={BACK_Z} fogc={fogc} />
@@ -429,8 +456,9 @@ export const Basement: React.FC<BasementProps> = (props) => {
       ))}
       {/* lastik + kutular (sol park yeri) */}
       <Clutter fogc={fogc} />
-      {/* araba */}
-      <Car fogc={fogc} T={T} />
+      {/* araçlar: her biri kendi park şeridinde; ikincisi bir şerit sağda, daha derinde ve puslu */}
+      <Car fogc={fogc} T={T} url={url} X0={CAR2.X0} Z0={CAR2.Z0} L={CAR2.L} tone="#8A8378" haze={0.5} />
+      <Car fogc={fogc} T={T} url={url} X0={CAR1.X0} Z0={CAR1.Z0} L={CAR1.L} />
     </g>
   );
 
@@ -450,15 +478,18 @@ export const Basement: React.FC<BasementProps> = (props) => {
       <SecondaryBeam Z={SEC_BEAMS[1]} fogc={fogc} />
       <LongBeams z0={4.4} z1={5.8} fogc={fogc} />
       <JunctionBox X={-1.15} Y={CEIL} Z={5.2} fogc={fogc} />
-      <CrossBeam Z={4.2} fogc={fogc} hero d={d} url={url} />
+      <CrossBeam Z={4.2} fogc={fogc} hero d={d} id={id} url={url} />
       <LongBeams z0={3.4} z1={4.0} fogc={fogc} />
       <SecondaryBeam Z={SEC_BEAMS[0]} fogc={fogc} />
       <LongBeams z0={1.0} z1={3.0} fogc={fogc} />
       {/* tesisat: PVC boru + kablo tavası (kirişlerin altından) */}
       <Services fogc={fogc} />
+      <CableTray fogc={fogc} />
       <JunctionBox X={1.42} Y={2.08} Z={3.6} fogc={fogc} side />
+      <NearSprinkler fogc={fogc} />
       <Tube X={NEAR_TUBE.X} Z={NEAR_TUBE.Z} on={1} g={gt} url={url} fogc={fogc} />
       <JetFan frame={frame} seed={seed} T={T} />
+      <NearBeam Z={1.3} g={gt} id={id} url={url} />
       {/* alçak tavan hissi: üst köşeler kararır */}
       <rect x={sx0} y={-200} width={sx1 - sx0} height={2900} fill={url('ceilVig')} />
 
@@ -474,9 +505,9 @@ export const Basement: React.FC<BasementProps> = (props) => {
         <ellipse cx={lampPF.x - 520} cy={P(0.3, 0, 5.0).y + 10} rx={760} ry={150} fill={url('warmPool')} opacity={0.85 * lamp} />
       </g>
       <ellipse cx={lampPF.x - 420} cy={P(0.3, 0, 5.0).y + 10} rx={700} ry={130} fill={url('warmTint')} opacity={lamp} />
-      {/* kahraman kolon */}
-      <HeroColumn d={d} ins={ins} lamp={lamp} id={id} url={url} frame={frame} />
-      {ins > 0 ? <ellipse cx={insTo.x - 10} cy={insTo.y + 45} rx={120 * (0.7 + 0.3 * ins)} ry={190 * (0.7 + 0.3 * ins)} fill={url('torchSpot')} opacity={0.55 * ins} style={{mixBlendMode: 'screen'}} clipPath={url('heroClip')} /> : null}
+      {/* kahraman kolon: gölge hep arkada; gövde varsayılan olarak ön katmanda (karakterler kolonun arkasında) */}
+      <HeroColumnShadow lamp={lamp} url={url} />
+      {heroColumnLayer === 'back' ? <HeroColumnBody d={d} ins={ins} lamp={lamp} id={id} url={url} /> : null}
     </g>,
   );
 };
@@ -559,11 +590,16 @@ const Defs: React.FC<{id: (n: string) => string; T: TimeLook}> = ({id, T}) => {
         <stop offset="0.8" stopColor="#0E1422" stopOpacity={0.28} />
         <stop offset="1" stopColor="#0E1422" stopOpacity={0.3} />
       </linearGradient>
+      {/* pas akıntısı: kaynağında en koyu (ilk %20'de rustDark → rust), aşağıda söner */}
       <linearGradient id={id('rustRun')} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={C.rustDark} stopOpacity={0.9} />
-        <stop offset="0.35" stopColor={C.rust} stopOpacity={0.7} />
-        <stop offset="0.75" stopColor={C.rust} stopOpacity={0.28} />
+        <stop offset="0" stopColor={C.rustDark} stopOpacity={0.95} />
+        <stop offset="0.2" stopColor={C.rust} stopOpacity={0.72} />
+        <stop offset="0.6" stopColor={C.rust} stopOpacity={0.3} />
         <stop offset="1" stopColor={C.rust} stopOpacity={0} />
+      </linearGradient>
+      <linearGradient id={id('heroCool')} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#2E3B66" stopOpacity={0.34} />
+        <stop offset="0.5" stopColor="#2E3B66" stopOpacity={0} />
       </linearGradient>
       <radialGradient id={id('warmSpill')}>
         <stop offset="0" stopColor={C.warm} stopOpacity={0.35} />
@@ -807,7 +843,7 @@ const LongBeams: React.FC<{z0: number; z1: number; fogc: Fogc}> = ({z0, z1, fogc
 };
 
 /** X yönünde enine kiriş (ön yüz + alt yüz). hero → hasar katmanı */
-const CrossBeam: React.FC<{Z: number; fogc: Fogc; hero?: boolean; d?: number; url?: (n: string) => string}> = ({Z, fogc, hero, d = 0, url}) => {
+const CrossBeam: React.FC<{Z: number; fogc: Fogc; hero?: boolean; d?: number; id?: (n: string) => string; url?: (n: string) => string}> = ({Z, fogc, hero, d = 0, id, url}) => {
   const zf = Z - 0.2;
   const zb = Z + 0.2;
   const c = fogc(C.beam, zf);
@@ -822,7 +858,7 @@ const CrossBeam: React.FC<{Z: number; fogc: Fogc; hero?: boolean; d?: number; ur
       <rect x={-600} y={bot - (bot - top) * 0.08} width={3800} height={(bot - top) * 0.08} fill={tint(c, 0.18)} />
       {/* kalıp izi */}
       <rect x={-600} y={top + (bot - top) * 0.55} width={3800} height={1.5} fill={shade(c, 0.2)} opacity={0.4} />
-      {hero && url ? <HeroBeamDamage d={d} url={url} /> : null}
+      {hero && url && id ? <HeroBeamDamage d={d} id={id} url={url} /> : null}
     </g>
   );
 };
@@ -940,6 +976,128 @@ const Tube: React.FC<{X: number; Z: number; on: number; g: number; url: (n: stri
       <rect x={a.x + w * 0.03} y={a.y + th * 0.15} width={w * 0.94} height={th * 0.9} rx={th * 0.45} fill={mixHex('#5E6B78', C.tube, on)} />
       {dead ? <rect x={a.x + w * 0.03} y={a.y + th * 0.15} width={w * 0.09} height={th * 0.9} rx={th * 0.45} fill="#4C5560" opacity={0.85} /> : null}
       <ellipse cx={(a.x + b.x) / 2} cy={a.y + th * 0.6} rx={w * 0.75} ry={s * 0.32} fill={url('coolGlow')} opacity={0.75 * g * on} style={{mixBlendMode: 'screen'}} />
+    </g>
+  );
+};
+
+/** Koridor boyunca kaçış noktasına uzanan kablo tavası (kiriş altlarından askılı): alt yüz + sol yan yüz (delikli) + sarkan kablolar */
+const CableTray: React.FC<{fogc: Fogc}> = ({fogc}) => {
+  const X0 = 1.55;
+  const X1 = 1.9;
+  const Yb = 2.06;
+  const Yt = 2.12;
+  const segs = [
+    [1.0, 2.4],
+    [2.4, 4.0],
+    [4.0, 7.0],
+    [7.0, BACK_Z],
+  ];
+  const col = '#8E9AA6';
+  return (
+    <g>
+      {segs.map(([a, b], i) => {
+        const zm = (a + b) / 2;
+        return (
+          <g key={i}>
+            <path d={qp([X0, Yb, a], [X1, Yb, a], [X1, Yb, b], [X0, Yb, b])} fill={fogc(shade(col, 0.32), zm)} />
+            <path d={qp([X0, Yt, a], [X0, Yt, b], [X0, Yb, b], [X0, Yb, a])} fill={fogc(col, zm)} />
+            <path d={qp([X0, Yt, a], [X0, Yt, b], [X0, Yt - 0.012, b], [X0, Yt - 0.012, a])} fill={fogc(tint(col, 0.4), zm)} />
+            <path d={qp([X0 + 0.04, Yb, a], [X0 + 0.07, Yb, a], [X0 + 0.07, Yb, b], [X0 + 0.04, Yb, b])} fill={fogc('#C3CCD5', zm)} opacity={0.35} />
+          </g>
+        );
+      })}
+      {/* delikler (yan yüz) */}
+      {Array.from({length: 26}, (_, i) => {
+        const z = 1.6 + i * 0.36;
+        if (z > BACK_Z - 0.2) return null;
+        return <path key={i} d={qp([X0, Yt - 0.02, z], [X0, Yt - 0.02, z + 0.12], [X0, Yb + 0.02, z + 0.12], [X0, Yb + 0.02, z])} fill={fogc(shade(col, 0.45), z)} opacity={0.55} />;
+      })}
+      {/* askı çubukları: kiriş/tali kiriş altlarından */}
+      {[
+        [3.2, SEC_BOT],
+        [4.2, BEAM_BOT],
+        [6.0, SEC_BOT],
+        [9.4, BEAM_BOT],
+        [2.2, CEIL],
+      ].map(([z, top], i) =>
+        [X0 + 0.03, X1 - 0.03].map((X, j) => <path key={`${i}-${j}`} d={qp([X - 0.006, top, z], [X + 0.006, top, z], [X + 0.006, Yt, z], [X - 0.006, Yt, z])} fill={fogc('#3E4652', z)} />),
+      )}
+      {/* tavadan sarkan kablo halkaları */}
+      {[
+        [2.0, 2.9, 0.16],
+        [5.0, 6.1, 0.1],
+        [7.6, 8.4, 0.07],
+      ].map(([z0, z1, sag], i) => {
+        const a = P(X0 + 0.08, Yb, z0);
+        const b = P(X0 + 0.12, Yb, z1);
+        const m = P(X0 + 0.1, Yb - sag * 2, (z0 + z1) / 2);
+        return <path key={i} d={`M${r1(a.x)} ${r1(a.y)}Q${r1(m.x)} ${r1(m.y)} ${r1(b.x)} ${r1(b.y)}`} fill="none" stroke={fogc('#20252E', (z0 + z1) / 2)} strokeWidth={Math.max(1.5, (0.018 * F) / ((z0 + z1) / 2))} />;
+      })}
+    </g>
+  );
+};
+
+/** Kameraya yakın boyuna sprinkler hattı (X −0.55) — iniş boruları + başlıklar; tali kiriş Z 3.2'nin önünde biter */
+const NearSprinkler: React.FC<{fogc: Fogc}> = ({fogc}) => {
+  const X = -0.55;
+  const Y = 2.56;
+  const r = 0.03;
+  const z0 = 1.45;
+  const z1 = 3.07;
+  return (
+    <g>
+      <path d={qp([X - r, Y, z0], [X - r, Y, z1], [X + r, Y - r, z1], [X + r, Y - r, z0])} fill={fogc('#9E3E36', 2)} />
+      <path d={qp([X - r, Y + r * 0.6, z0], [X - r, Y + r * 0.6, z1], [X - r, Y, z1], [X - r, Y, z0])} fill={fogc('#C86056', 2)} />
+      {[1.85, 2.7].map((z, i) => {
+        const top = P(X, Y - r, z);
+        const bot = P(X, 2.36, z);
+        const s = F / z;
+        return (
+          <g key={i}>
+            <rect x={top.x - s * 0.012} y={top.y} width={s * 0.024} height={bot.y - top.y} fill={fogc('#A8443A', z)} />
+            <rect x={top.x - s * 0.012} y={top.y} width={s * 0.007} height={bot.y - top.y} fill={fogc('#D2766C', z)} />
+            <rect x={top.x - s * 0.02} y={bot.y - s * 0.02} width={s * 0.04} height={s * 0.025} fill={fogc('#8A3A32', z)} />
+            <rect x={bot.x - s * 0.01} y={bot.y} width={s * 0.02} height={s * 0.045} fill={fogc('#B9A26A', z)} />
+            <ellipse cx={bot.x} cy={bot.y + s * 0.05} rx={s * 0.032} ry={s * 0.011} fill={fogc('#C9B47A', z)} />
+            <circle cx={bot.x} cy={bot.y + s * 0.064} r={s * 0.011} fill={fogc('#D2493E', z)} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/** Kameraya en yakın tali kiriş (Z 1.3): ön yüz koyu (ışığa sırtı dönük), alt yüz yakın tüpten serin ışık alır — 3 ton */
+const NearBeam: React.FC<{Z: number; g: number; id: (n: string) => string; url: (n: string) => string}> = ({Z, g, id, url}) => {
+  const zf = Z - 0.125;
+  const zb = Z + 0.125;
+  const c = shade(C.beam, 0.32);
+  const top = P(0, CEIL, zf).y;
+  const bot = P(0, SEC_BOT, zf).y;
+  const under = qp([-14, SEC_BOT, zf], [16, SEC_BOT, zf], [16, SEC_BOT, zb], [-14, SEC_BOT, zb]);
+  const tc = P(NEAR_TUBE.X, SEC_BOT, zb);
+  const ub = P(0, SEC_BOT, zb).y;
+  return (
+    <g>
+      <defs>
+        <clipPath id={id('nbU')}>
+          <path d={under} />
+        </clipPath>
+      </defs>
+      <path d={under} fill={tint(C.beam, 0.02)} />
+      <g clipPath={url('nbU')}>
+        <rect x={-600} y={ub - (ub - bot) * 0.35} width={3800} height={(ub - bot) * 0.35} fill={shade(C.beam, 0.18)} opacity={0.6} />
+        <ellipse cx={tc.x} cy={ub} rx={1300} ry={(ub - bot) * 1.1} fill={url('coolGlow')} opacity={0.7 * g} style={{mixBlendMode: 'screen'}} />
+        <rect x={-600} y={bot + (ub - bot) * 0.5} width={3800} height={1.5} fill={shade(C.beam, 0.25)} opacity={0.35} />
+      </g>
+      <rect x={-600} y={top} width={3800} height={bot - top} fill={c} />
+      <rect x={-600} y={top} width={3800} height={(bot - top) * 0.55} fill={shade(c, 0.25)} opacity={0.7} />
+      <rect x={-600} y={top + (bot - top) * 0.62} width={3800} height={2} fill={shade(c, 0.3)} opacity={0.5} />
+      <rect x={-600} y={bot - 7} width={3800} height={7} fill={mixHex(c, C.cool, 0.25)} />
+      {/* derz + kalıp lekeleri */}
+      {Array.from({length: 7}, (_, i) => (
+        <path key={i} d={blob(-200 + i * 480 + hash(i, 91) * 200, top + (bot - top) * (0.55 + 0.3 * hash(i, 92)), 90 + 60 * hash(i, 93), 18, i + 90, 10, 0.3)} fill={i % 2 ? tint(c, 0.06) : shade(c, 0.1)} opacity={0.5} />
+      ))}
     </g>
   );
 };
