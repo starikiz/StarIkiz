@@ -240,7 +240,7 @@ export const Chrome2: React.FC<{series: string; number: number; topic: string}> 
   const {durationInFrames, width, height} = useVideoConfig();
   const v = height > width;
   const progress = Math.min(1, (f + 1) / durationInFrames);
-  const badge = `S2·${String(number).padStart(2, '0')}`;
+  const badge = `S1·${String(number).padStart(2, '0')}`;
   const wordmark = brand.name.toLocaleUpperCase('tr-TR');
   if (v) {
     const S = safe2.vertical;
