@@ -3,8 +3,8 @@ import type {Episode} from '../types';
 const SERIES = 'Yapı Güvenliği 101';
 const TAGS_BASE = ['#Balıkesir', '#KentselDönüşüm', '#RiskliYapı', '#DepremGüvenliği', '#İnşaatMühendisliği'];
 
-// NOT: Teknik ifadeler yayından önce Gürkan Bey'in onayından geçmelidir (bkz. ICERIK-ONAY.md).
-// Metinlerin kaynakları (kanun/yönetmelik maddeleri) ICERIK-ONAY.md içinde listelenmiştir.
+// NOT: Teknik ifadeler yayından önce Gürkan Bey'in onayından geçmelidir (bkz. ICERIK-ONAY-PILOT.md).
+// Metinlerin kaynakları (kanun/yönetmelik maddeleri) ICERIK-ONAY-PILOT.md içinde listelenmiştir.
 export const episodes: Episode[] = [
   {
     id: 'B01-Riskli-Yapi-Tespiti',

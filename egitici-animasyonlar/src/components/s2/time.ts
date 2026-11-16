@@ -1,4 +1,4 @@
-// Sezon 2 — zaman, yumuşatma ve anahtar kare yardımcıları (deterministik; Math.random / Date yok).
+// Sezon 1 — zaman, yumuşatma ve anahtar kare yardımcıları (deterministik; Math.random / Date yok).
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);

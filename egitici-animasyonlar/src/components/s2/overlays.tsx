@@ -1,4 +1,4 @@
-// Sezon 2 — ekran katmanları: alt yazı + konuşan adı (lower-third), konuşma balonu, etiketler, üst bant, TASLAK filigranı, film katmanı.
+// Sezon 1 — ekran katmanları: alt yazı + konuşan adı (lower-third), konuşma balonu, etiketler, üst bant, TASLAK filigranı, film katmanı.
 // Hepsi ekran koordinatında ve güvenli alanların içinde çizilir.
 import React from 'react';
 import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';

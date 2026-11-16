@@ -1,4 +1,4 @@
-// Sezon 2 — ofis tahtasına çizilen içerik (OFFICE board prop'u; yerel 820×500).
+// Sezon 1 — ofis tahtasına çizilen içerik (OFFICE board prop'u; yerel 820×500).
 // Başlık + sırayla açılan madde/adım/kontrol listesi/karşılaştırma + isteğe bağlı sade animasyonlu diyagram.
 // Elif elifBoard noktasında işaret ederken eli yerel x>640, y>430 köşesini örter: o köşeye içerik konmaz.
 import React from 'react';

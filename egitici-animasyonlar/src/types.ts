@@ -39,8 +39,8 @@ export type Episode = {
 };
 
 // ════════════════════════════════════════════════════════════════════════════
-// SEZON 2 — karakterli, setli, kameralı bölümler (Sezon 1 tipleri yukarıda, değişmedi).
-// Yazım rehberi: src/episodes/sezon2/README-SCHEMA.md
+// SEZON 1 — karakterli, setli, kameralı bölümler (Pilot tipleri yukarıda, değişmedi).
+// Yazım rehberi: src/episodes/sezon1/README-SCHEMA.md
 // ════════════════════════════════════════════════════════════════════════════
 
 /** Dikey (9:16) ve yatay (16:9) için ayrı değer verilebilen alan: `'twoShot'` ya da `{v: 'twoShot', h: 'orta'}` */
@@ -136,7 +136,7 @@ type SceneBase2 = {
   lead?: number; // ilk satırdan önce bekleme (varsayılan 0.5 sn)
   tail?: number; // son satırdan sonra bekleme (varsayılan 0.7 sn)
   transition?: 'fade' | 'cut' | 'dip'; // bu sahneye GİRİŞ geçişi (varsayılan 'fade' = 8 karelik çapraz geçiş)
-  note?: string; // yazar notu (SENARYOLAR-SEZON2.md'ye yazılır, ekranda görünmez)
+  note?: string; // yazar notu (SENARYOLAR-SEZON1.md'ye yazılır, ekranda görünmez)
 };
 
 export type BoardItem = {text: string; at?: T2; sub?: string};

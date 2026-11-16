@@ -1,4 +1,4 @@
-// Sezon 2 — sahne tipleri: 'set-dialog', 'board', 'insert', 'cta'. Hepsi veriyle sürülür (bkz. README-SCHEMA.md).
+// Sezon 1 — sahne tipleri: 'set-dialog', 'board', 'insert', 'cta'. Hepsi veriyle sürülür (bkz. README-SCHEMA.md).
 import React, {useMemo} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Elif} from '../../characters/Elif';
@@ -447,7 +447,7 @@ export const InsertSceneView: React.FC<{scene: InsertScene; plan: ScenePlan}> = 
 
 // ─────────────────────────────── cta ───────────────────────────────
 type CtaScene = Extract<Scene2, {type: 'cta'}>;
-/** Sezon 1 kapanış kartının iki en-boy oranına uyarlanmış hâli; arkada bulanık ofis.
+/** Pilot kapanış kartının iki en-boy oranına uyarlanmış hâli; arkada bulanık ofis.
  *  Yatay: Elif sağda el sallar, yazılar solda. Dikey: yazılar üstte (üst bandın altından), Elif altta yarım boy el sallar
  *  (yüzü alt güvenli alanın üstünde; gövdesi platform arayüzünün altında kalabilir). Elif'in kapanış satırında dudak senkronu. */
 export const CtaSceneView: React.FC<{scene: CtaScene; plan: ScenePlan}> = ({scene, plan}) => {

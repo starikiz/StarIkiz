@@ -55,7 +55,7 @@ import {Nermin, nerminAnchors} from '../characters/Nermin';
   - `armsExt: 'clasp'`: eller bel önünde kavuşmuş (sözleşmedeki `Arms` tipi değişmez; `Nermin` bu sayede `React.FC<CharacterProps>` olarak da atanabilir, ayrıca `NerminC` takma adı var).
   - `lean`: üst gövdeye ek eğim (derece, + = baş uzak tarafa). Ayaktaki kontrapostoya eklenir.
   - `shadow`: zemin gölgesi (varsayılan: ayakta/otururken açık).
-  - `chair` (varsayılan `true`): `sit` pozundaki tahta sandalye. `false` → sandalyesiz oturur (kanepe; Sezon 2 sahne motoru `NerminOnSofa` ile birlikte `chair={false}` verir, CSS gizleme seçicisi böylece boşa düşer).
+  - `chair` (varsayılan `true`): `sit` pozundaki tahta sandalye. `false` → sandalyesiz oturur (kanepe; Sezon 1 sahne motoru `NerminOnSofa` ile birlikte `chair={false}` verir, CSS gizleme seçicisi böylece boşa düşer).
 - **Çapalar:**
   - `nerminAnchors.head(p)`: baş merkezi (kamera kadrajı için).
   - `nerminAnchors.hands(p)`: `{left, right}` el merkezleri; ekran solu/sağı, flip uygulanmış. `arms="prop"` iken sol (yakın) el gözlük çerçevesindedir. Baş eğimi (`headTilt`) baş çapasına ve yüze giden ellere işlenir.

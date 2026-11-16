@@ -1,4 +1,4 @@
-// Sezon 2 — bölüm oynatıcı: sahneleri sıraya dizer (çapraz geçiş / kararma / kesme), üst bant, TASLAK filigranı, film katmanı.
+// Sezon 1 — bölüm oynatıcı: sahneleri sıraya dizer (çapraz geçiş / kararma / kesme), üst bant, TASLAK filigranı, film katmanı.
 // Aynı bölüm iki composition olarak kaydedilir: <id>-dikey (1080×1920) ve <id>-yatay (1920×1080).
 import React, {useMemo} from 'react';
 import {AbsoluteFill, Sequence, interpolate, useCurrentFrame} from 'remotion';

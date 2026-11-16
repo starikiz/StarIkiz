@@ -1,4 +1,4 @@
-// Sezon 2 — set kayıt defteri: her set için bileşen, sabitler, kenar ışığı, karakter tonlaması, gölge ve adlı çapalar.
+// Sezon 1 — set kayıt defteri: her set için bileşen, sabitler, kenar ışığı, karakter tonlaması, gölge ve adlı çapalar.
 // Setlerin kendisi değişmez; burada yalnızca sahne verisi set prop'larına çevrilir.
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
@@ -161,7 +161,7 @@ const street: SetAdapter = {
 
 // ───────────────────────────── Elif'in ofisi ─────────────────────────────
 const OFFICE_SPOTS = Object.keys(OFFICE.spots) as OfficeSpotName[];
-/** Sezon 2'ye özel ofis noktaları (set dosyası değişmez):
+/** Sezon 1'ye özel ofis noktaları (set dosyası değişmez):
  *  elifBoardV — 9:16 tahta sahnesi: Elif tahtanın sağ kenarına 45 px yaklaşır; parmak ucu yerel ≈ (611, 450), el x > 595, y > 430'u örter
  *               (BoardView 'pointing' iken içerik y ≤ 425'te biter). Böylece 9:16 'board' kadrajı tahtayı ve Elif'in baş-gövdesini birlikte alır.
  *  visitorBoardV — 9:16 tahta sahnesi ziyaretçisi: visitorChairV'nin biraz solu, ölçek ~%8 küçük → başı tahtanın alt çerçevesinin
@@ -172,7 +172,7 @@ const OFFICE_S2_SPOTS: Record<string, Spot> = {
 };
 /** S2 noktası → setin gölge çizdiği karşılığı (temas gölgesi kayık noktaya ayrıca çizilir) */
 const OFFICE_S2_SIT: Record<string, boolean> = {elifBoardV: false, visitorBoardV: true};
-/** 9:16 'board' kadrajı (Sezon 2): tahta tam + Elif'in başı ve gövdesi (elifBoardV) + ziyaretçinin yüzü alt yazının üstünde.
+/** 9:16 'board' kadrajı (Sezon 1): tahta tam + Elif'in başı ve gövdesi (elifBoardV) + ziyaretçinin yüzü alt yazının üstünde.
  *  Görünen alan x ≈ 737–1863, y ≈ 200–2180: tahta ekranda y ≈ 415–945, duvar saati (OFFICE.clock) ekranda y ≈ 305–440 →
  *  üst bandın (y 220–294) ALTINDA kalır; 'medium'dan bu kadraja push-in boyunca da şeride girmez. (Önceki y = 1297'de saat
  *  y ≈ 205–330'a, 'STAR İKİZ' yazısının sağ ucuna biniyordu.) Tavan armatürünün alt ucu üst 220 px platform bandında görünür

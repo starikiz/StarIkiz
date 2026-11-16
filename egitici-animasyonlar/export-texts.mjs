@@ -1,6 +1,6 @@
 // Bölüm verilerinden senaryo + paylaşım metni dokümanları üretir:
-//   SENARYOLAR.md         ← src/episodes/index.ts (Sezon 1, biçim değişmedi)
-//   SENARYOLAR-SEZON2.md  ← src/episodes/sezon2/index.ts (sahne/satır/kaynak tablosu + okuma hızı ve kaynak denetimi)
+//   SENARYOLAR-PILOT.md         ← src/episodes/index.ts (Pilot, biçim değişmedi)
+//   SENARYOLAR-SEZON1.md  ← src/episodes/sezon1/index.ts (sahne/satır/kaynak tablosu + okuma hızı ve kaynak denetimi)
 import {writeFileSync, mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -24,16 +24,16 @@ for (const ep of episodes) {
   });
   md += `\n**Açıklama:** ${ep.caption}\n\n**Etiketler:** ${ep.hashtags.join(' ')}\n\n---\n\n`;
 }
-writeFileSync('SENARYOLAR.md', md);
-console.log('SENARYOLAR.md yazıldı');
+writeFileSync('SENARYOLAR-PILOT.md', md);
+console.log('SENARYOLAR-PILOT.md yazıldı');
 
-// ───────────── Sezon 2 ─────────────
-// Sezon 2 dosyaları birbirini uzantısız içe aktarır → esbuild ile tek dosyaya paketlenip yüklenir.
-const tmp = mkdtempSync(join(tmpdir(), 'sezon2-'));
+// ───────────── Sezon 1 ─────────────
+// Sezon 1 dosyaları birbirini uzantısız içe aktarır → esbuild ile tek dosyaya paketlenip yüklenir.
+const tmp = mkdtempSync(join(tmpdir(), 'sezon1-'));
 const entry = join(tmp, 'entry.ts');
 writeFileSync(
   entry,
-  `export {episodes2, demoEpisode} from ${JSON.stringify(join(process.cwd(), 'src/episodes/sezon2/index.ts'))};\n` +
+  `export {episodes2, demoEpisode} from ${JSON.stringify(join(process.cwd(), 'src/episodes/sezon1/index.ts'))};\n` +
     `export {planScene, CPS} from ${JSON.stringify(join(process.cwd(), 'src/components/s2/plan.ts'))};\n`,
 );
 const out = join(tmp, 'bundle.mjs');
@@ -64,8 +64,8 @@ const sceneScreen = (s) => {
   return `Kapanış kartı: ${s.title}`;
 };
 
-let m2 = '# Yapı Güvenliği 101 — Sezon 2 Senaryoları\n\n';
-m2 += '> Bu dosya `npm run texts` ile `src/episodes/sezon2/` içinden otomatik üretilir. Elle düzenlemeyin.\n';
+let m2 = '# Yapı Güvenliği 101 — Sezon 1 Senaryoları\n\n';
+m2 += '> Bu dosya `npm run texts` ile `src/episodes/sezon1/` içinden otomatik üretilir. Elle düzenlemeyin.\n';
 m2 += '> **Hiçbir bölüm onaysız yayınlanmaz.** Teknik ifadeler Gürkan Bey, görsel kararlar Özlem Hanım onayından geçer. Kaynağı “doğrulanmalı” olan iddia ekrana çıkamaz.\n\n';
 const warnings = [];
 for (const ep of episodes2) {
@@ -95,5 +95,5 @@ for (const ep of episodes2) {
 }
 if (warnings.length) m2 += '## Denetim uyarıları\n\n' + warnings.map((w) => `- ${w}`).join('\n') + '\n';
 m2 += `\n_Okuma hızı varsayımı: ${CPS} karakter/sn (rehber 14–16)._\n`;
-writeFileSync('SENARYOLAR-SEZON2.md', m2);
-console.log('SENARYOLAR-SEZON2.md yazıldı' + (warnings.length ? ` (${warnings.length} uyarı)` : ''));
+writeFileSync('SENARYOLAR-SEZON1.md', m2);
+console.log('SENARYOLAR-SEZON1.md yazıldı' + (warnings.length ? ` (${warnings.length} uyarı)` : ''));

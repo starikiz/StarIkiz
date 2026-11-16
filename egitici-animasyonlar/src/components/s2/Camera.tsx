@@ -1,4 +1,4 @@
-// Sezon 2 — sanal kamera. İçerik set koordinatında (2400×2400) çizilir; kamera (x, y, zoom) anahtarlarıyla
+// Sezon 1 — sanal kamera. İçerik set koordinatında (2400×2400) çizilir; kamera (x, y, zoom) anahtarlarıyla
 // sert kesme, yumuşak push-in/pan ve yavaş süzülme yapar; isteğe bağlı hafif sarsıntı ve çok hafif "nefes" (drift).
 // Çıktı 1080×1920 ise setlerin frames.vertical, 1920×1080 ise frames.horizontal kadrajları kullanılır.
 import React, {createContext, useContext} from 'react';

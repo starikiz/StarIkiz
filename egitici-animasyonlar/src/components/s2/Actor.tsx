@@ -1,4 +1,4 @@
-// Sezon 2 — oyunculuk katmanı: karakter anahtar kareleri (poz, ifade, kol, bakış, baş eğimi, konum, ayna),
+// Sezon 1 — oyunculuk katmanı: karakter anahtar kareleri (poz, ifade, kol, bakış, baş eğimi, konum, ayna),
 // ön hazırlık + taşma/yerleşme, yürüme, konuşana bakma, dinlerken başla onay ve Türkçe metinden dudak senkronu.
 // Karakter bileşenleri değişmez; aradaki farklar (lookX yönü, ifade geçişi prop adları) burada kapanır.
 import React from 'react';

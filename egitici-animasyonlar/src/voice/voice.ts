@@ -1,6 +1,6 @@
-// Seslendirme: ElevenLabs ile üretilen satır sesleri (public/audio/s2/manifest.json).
+// Seslendirme: ElevenLabs ile üretilen satır sesleri (public/audio/s1/manifest.json).
 // Her satırın süresi ses dosyasının gerçek süresine göre ayarlanır; alt yazı + dudak senkronu sesle aynı anda biter.
-import manifest from '../../public/audio/s2/manifest.json';
+import manifest from '../../public/audio/s1/manifest.json';
 import type {Episode2} from '../types';
 
 type Entry = {by: string; text: string; file: string; sec: number};

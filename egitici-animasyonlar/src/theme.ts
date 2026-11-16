@@ -36,7 +36,7 @@ export const layout = {
   subtitleSide: 130, // alt yazı kutusu sağdaki ikon sütununa girmesin
 };
 
-// ── Sezon 2: iki en-boy oranı için güvenli alanlar (Sezon 1 değerleri yukarıda, değişmedi) ──
+// ── Sezon 1: iki en-boy oranı için güvenli alanlar (Pilot değerleri yukarıda, değişmedi) ──
 // 9:16 (1080×1920): üst 220 · alt 380 · yanlar 80 px (sağdaki ikon sütunu için alt yazı 130 px içeride)
 // 16:9 (1920×1080): kilit metin alt %12'den (≈130 px) uzak
 export const safe2 = {

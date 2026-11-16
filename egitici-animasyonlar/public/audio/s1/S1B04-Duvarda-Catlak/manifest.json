@@ -1,0 +1,110 @@
+[
+ {
+  "by": "nermin",
+  "text": "Elif Hanım, bakın, çatlak var. Binamız riskli mi?",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/01-nermin.mp3",
+  "sec": 3.265,
+  "transcript": "Elif Hanım bakın çatlak var. Binamız riskli mi?",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Her çatlak aynı anlama gelmez. Önce yerine bakalım.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/02-elif.mp3",
+  "sec": 3.657,
+  "transcript": "Her çatlak aynı anlama gelmez. Önce yerine bakalım",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Bu çizgi, duvarın kolonla birleştiği yerde.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/03-elif.mp3",
+  "sec": 3.213,
+  "transcript": "Bu çizgi duvarın kolonla birleştiği yerde",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Sıvanın altına bir bakalım.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/04-elif.mp3",
+  "sec": 1.62,
+  "transcript": "Sıvanın altına bir bakalım",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Bu bir tuğla dolgu duvar; kolonla kirişin arasını doldurur.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/05-elif.mp3",
+  "sec": 4.206,
+  "transcript": "Bu bir tuğla dolgu duvar. Kolonla kirişin arasını doldurur",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Betonarme binayı ise kolon, kiriş, perde gibi elemanlar taşır.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/06-elif.mp3",
+  "sec": 5.016,
+  "transcript": "Betonarme binayı ise kolon, kiriş, perde gibi elemanlar taşır",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "nermin",
+  "text": "Peki çatlak köşeden çapraz inseydi?",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/07-nermin.mp3",
+  "sec": 2.664,
+  "transcript": "Peki çatlak köşeden çapraz inseydi?",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "O zaman kolonu ve kirişi de yerinde inceleriz.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/08-elif.mp3",
+  "sec": 3.161,
+  "transcript": "O zaman kolonu ve kirişi de yerinde inceleriz",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Sıvada mı kaldı, betona mı ulaştı, bakarız.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/09-elif.mp3",
+  "sec": 3.736,
+  "transcript": "Sıva da mı kaldı, betona mı ulaştı bakarız",
+  "flag": "minor transcript difference (similarity 0.988)",
+  "model": "eleven_v4"
+ },
+ {
+  "by": "nermin",
+  "text": "Demek önemli olan yeri.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/10-nermin.mp3",
+  "sec": 1.802,
+  "transcript": "Demek önemli olan yeri",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Binanın riskli olup olmadığını ise riskli yapı tespiti belirler.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/11-elif.mp3",
+  "sec": 4.571,
+  "transcript": "Binanın riskli olup olmadığını ise riskli yapı tespiti belirler",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Çatlağı birlikte değerlendirelim.",
+  "file": "audio/s1/S1B04-Duvarda-Catlak/12-elif.mp3",
+  "sec": 1.985,
+  "transcript": "Çatlağı birlikte değerlendirelim",
+  "flag": null,
+  "model": "eleven_v4"
+ }
+]

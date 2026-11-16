@@ -3,11 +3,11 @@ import {EpisodeVideo, episodeFrames} from './components/EpisodeVideo';
 import {EpisodeVideo2} from './components/s2/EpisodeVideo2';
 import {episode2Frames} from './components/s2/plan';
 import {episodes} from './episodes';
-import {demoEpisode, episodes2} from './episodes/sezon2';
+import {demoEpisode, episodes2} from './episodes/sezon1';
 import {FPS, HEIGHT, WIDTH} from './theme';
 import type {Episode2} from './types';
 
-// Sezon 2: her bölüm iki en-boy oranında
+// Sezon 1: her bölüm iki en-boy oranında
 const S2_FORMATS = [
   {suffix: 'dikey', width: 1080, height: 1920},
   {suffix: 'yatay', width: 1920, height: 1080},

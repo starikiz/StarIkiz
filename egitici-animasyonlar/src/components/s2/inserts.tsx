@@ -1,4 +1,4 @@
-// Sezon 2 — tam ekran "insert" çizimleri: genel cihaz ekranı (sorgu), kontrol kartı, telefonla fotoğraf.
+// Sezon 1 — tam ekran "insert" çizimleri: genel cihaz ekranı (sorgu), kontrol kartı, telefonla fotoğraf.
 // Arayüzler GENERİKTİR: gerçek kurum/marka adı, logo, renk ya da arayüz taklidi yok; ekranda her zaman 'temsilî' etiketi bulunur.
 import React from 'react';
 import {useVideoConfig} from 'remotion';

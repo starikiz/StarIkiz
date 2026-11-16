@@ -1,4 +1,4 @@
-// Sezon 2 — sahne ve bölüm zamanlaması. Satır süreleri okuma hızından hesaplanır; 'L2+0.5' gibi zamanlar kareye çevrilir.
+// Sezon 1 — sahne ve bölüm zamanlaması. Satır süreleri okuma hızından hesaplanır; 'L2+0.5' gibi zamanlar kareye çevrilir.
 import type {Episode2, Line2, Orient, Scene2, T2} from '../../types';
 
 export const FPS2 = 30;
