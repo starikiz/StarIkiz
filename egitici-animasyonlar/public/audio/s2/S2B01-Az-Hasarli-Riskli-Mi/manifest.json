@@ -1,101 +1,104 @@
 [
-  {
-    "by": "hasan",
-    "text": "Hasar tespiti sonucu geldi: az hasarlı!",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/01-hasan.mp3",
-    "sec": 2.273,
-    "transcript": "Hasar tespiti sonucu geldi. Az hasarlı",
-    "flag": null
-  },
-  {
-    "by": "nermin",
-    "text": "Yani binamız riskli değil, öyle mi?",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/02-nermin.mp3",
-    "sec": 1.855,
-    "transcript": "Yani binamız riskli değil, öyle mi?",
-    "flag": null
-  },
-  {
-    "by": "hasan",
-    "text": "Bilemedim… Elif Hanım’a soralım.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/03-hasan.mp3",
-    "sec": 2.038,
-    "transcript": "Bilemedim. Elif Hanım'a soralım",
-    "flag": null
-  },
-  {
-    "by": "elif",
-    "text": "Burada iki ayrı soru var.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/04-elif.mp3",
-    "sec": 1.489,
-    "transcript": "Burada iki ayrı soru var",
-    "flag": null
-  },
-  {
-    "by": "elif",
-    "text": "Hasar tespiti, depremin binada bıraktığı hasara bakar.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/05-elif.mp3",
-    "sec": 3.971,
-    "transcript": "Hasar tespiti depremin binada bıraktığı hasara bakar",
-    "flag": null,
-    "model": "eleven_v4"
-  },
-  {
-    "by": "elif",
-    "text": "Riskli yapı tespiti ise olası bir depremdeki riski değerlendirir.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/06-elif.mp3",
-    "sec": 4.206,
-    "transcript": "Riskli yapı tespiti ise olası bir depremdeki riski değerlendirir.",
-    "flag": null
-  },
-  {
-    "by": "nermin",
-    "text": "Yani hasar tespiti riski ölçmüyor.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/07-nermin.mp3",
-    "sec": 2.038,
-    "transcript": "Yani hasar tespiti riski ölçmüyor",
-    "flag": null
-  },
-  {
-    "by": "hasan",
-    "text": "Peki riskini nasıl öğreniriz?",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/08-hasan.mp3",
-    "sec": 1.489,
-    "transcript": "Peki riskini nasıl öğreniriz?",
-    "flag": null
-  },
-  {
-    "by": "elif",
-    "text": "Riskli yapı tespitiyle. Az hasarlı bir binada da yaptırılabilir.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/09-elif.mp3",
-    "sec": 4.493,
-    "transcript": "Riskli yapı tespitiyle az hasarlı bir binada da yaptırılabilir",
-    "flag": null,
-    "model": "eleven_v4"
-  },
-  {
-    "by": "hasan",
-    "text": "Demek “az hasarlı”, “riskli değil” demek değil.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/10-hasan.mp3",
-    "sec": 2.769,
-    "transcript": "Demek az hasarlı, riskli değil demek değil",
-    "flag": null
-  },
-  {
-    "by": "elif",
-    "text": "Riskli demek de değil. Bunu riskli yapı tespiti gösterir.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/11-elif.mp3",
-    "sec": 3.944,
-    "transcript": "Riskli demek de değil. Bunu riskli yapı tespiti gösterir",
-    "flag": null
-  },
-  {
-    "by": "elif",
-    "text": "Binanızın durumunu birlikte netleştirelim.",
-    "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/12-elif.mp3",
-    "sec": 2.638,
-    "transcript": "Binanızın durumunu birlikte netleştirelim",
-    "flag": null,
-    "model": "eleven_v4"
-  }
+ {
+  "by": "hasan",
+  "text": "Hasar tespiti sonucu geldi: az hasarlı!",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/01-hasan.mp3",
+  "sec": 2.273,
+  "transcript": "Hasar tespiti sonucu geldi. Az hasarlı",
+  "flag": null
+ },
+ {
+  "by": "nermin",
+  "text": "Yani binamız riskli değil, öyle mi?",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/02-nermin.mp3",
+  "sec": 1.855,
+  "transcript": "Yani binamız riskli değil, öyle mi?",
+  "flag": null
+ },
+ {
+  "by": "hasan",
+  "text": "Bilemedim… Elif Hanım’a soralım.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/03-hasan.mp3",
+  "sec": 2.038,
+  "transcript": "Bilemedim. Elif Hanım'a soralım",
+  "flag": null
+ },
+ {
+  "by": "elif",
+  "text": "Burada iki ayrı soru var.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/04-elif.mp3",
+  "sec": 2.142,
+  "transcript": "Burada iki ayrı soru var",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Hasar tespiti, depremin binada bıraktığı hasara bakar.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/05-elif.mp3",
+  "sec": 3.971,
+  "transcript": "Hasar tespiti depremin binada bıraktığı hasara bakar",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Riskli yapı tespiti ise olası bir depremdeki riski değerlendirir.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/06-elif.mp3",
+  "sec": 4.598,
+  "transcript": "Riskli yapı tespiti ise olası bir depremdeki riski değerlendirir.",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "nermin",
+  "text": "Yani hasar tespiti riski ölçmüyor.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/07-nermin.mp3",
+  "sec": 2.038,
+  "transcript": "Yani hasar tespiti riski ölçmüyor",
+  "flag": null
+ },
+ {
+  "by": "hasan",
+  "text": "Peki riskini nasıl öğreniriz?",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/08-hasan.mp3",
+  "sec": 1.489,
+  "transcript": "Peki riskini nasıl öğreniriz?",
+  "flag": null
+ },
+ {
+  "by": "elif",
+  "text": "Riskli yapı tespitiyle. Az hasarlı bir binada da yaptırılabilir.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/09-elif.mp3",
+  "sec": 4.493,
+  "transcript": "Riskli yapı tespitiyle az hasarlı bir binada da yaptırılabilir",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "hasan",
+  "text": "Demek “az hasarlı”, “riskli değil” demek değil.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/10-hasan.mp3",
+  "sec": 2.769,
+  "transcript": "Demek az hasarlı, riskli değil demek değil",
+  "flag": null
+ },
+ {
+  "by": "elif",
+  "text": "Riskli demek de değil. Bunu riskli yapı tespiti gösterir.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/11-elif.mp3",
+  "sec": 4.101,
+  "transcript": "Riskli demek de değil. Bunu riskli yapı tespiti gösterir",
+  "flag": null,
+  "model": "eleven_v4"
+ },
+ {
+  "by": "elif",
+  "text": "Binanızın durumunu birlikte netleştirelim.",
+  "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/12-elif.mp3",
+  "sec": 2.638,
+  "transcript": "Binanızın durumunu birlikte netleştirelim",
+  "flag": null,
+  "model": "eleven_v4"
+ }
 ]

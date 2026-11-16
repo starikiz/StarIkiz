@@ -11,25 +11,28 @@
   "by": "elif",
   "text": "Bir bakalım. Bu leke, donatının paslandığını gösterebilir.",
   "file": "audio/s2/S2B03-Donati-Korozyonu/02-elif.mp3",
-  "sec": 3.997,
+  "sec": 4.075,
   "transcript": "Bir bakalım. Bu leke donatının paslandığını gösterebilir",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
   "text": "Pas, demirden fazla yer kaplar ve betonu içeriden iter.",
   "file": "audio/s2/S2B03-Donati-Korozyonu/03-elif.mp3",
-  "sec": 3.762,
+  "sec": 4.389,
   "transcript": "Pas demirden fazla yer kaplar ve betonu içeriden iter",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
   "text": "Pas ilerlerse çatlak açılır, beton kabuk atar.",
   "file": "audio/s2/S2B03-Donati-Korozyonu/04-elif.mp3",
-  "sec": 3.527,
+  "sec": 3.788,
   "transcript": "Pas ilerlerse çatlak açılır, beton kabuk atar",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
@@ -37,7 +40,8 @@
   "file": "audio/s2/S2B03-Donati-Korozyonu/05-elif.mp3",
   "sec": 2.011,
   "transcript": "Donatının kesiti de incelir",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "hasan",
@@ -51,25 +55,28 @@
   "by": "elif",
   "text": "Evet. Önce nedenini yerinde inceleyelim.",
   "file": "audio/s2/S2B03-Donati-Korozyonu/07-elif.mp3",
-  "sec": 2.691,
+  "sec": 3.318,
   "transcript": "Evet, önce nedenini yerinde inceleyelim",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
   "text": "Yüzeydeki leke, içerideki pasın işareti olabilir.",
   "file": "audio/s2/S2B03-Donati-Korozyonu/08-elif.mp3",
-  "sec": 3.579,
+  "sec": 3.683,
   "transcript": "Yüzeydeki leke içerideki pasın işareti olabilir",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
   "text": "Sıvayla kapatmak nemi de pası da gidermez.",
   "file": "audio/s2/S2B03-Donati-Korozyonu/09-elif.mp3",
-  "sec": 2.586,
+  "sec": 3.37,
   "transcript": "Sıvayla kapatmak nemi de pası da gidermez",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
@@ -84,16 +91,18 @@
   "by": "elif",
   "text": "Belirtisini görürseniz, yerinde mühendis incelemesi isteyin.",
   "file": "audio/s2/S2B03-Donati-Korozyonu/11-elif.mp3",
-  "sec": 3.318,
+  "sec": 3.736,
   "transcript": "Belirtisini görürseniz yerinde mühendis incelemesi isteyin",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
   "text": "Gördüğünüz belirtiyi bize danışın.",
   "file": "audio/s2/S2B03-Donati-Korozyonu/12-elif.mp3",
-  "sec": 1.933,
+  "sec": 2.116,
   "transcript": "Gördüğünüz belirtiyi bize danışın",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  }
 ]
