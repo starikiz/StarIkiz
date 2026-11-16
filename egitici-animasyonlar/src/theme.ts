@@ -35,3 +35,11 @@ export const layout = {
   subtitleBottom: 400, // alt yazı kutusunun alt kenarı: 1920 - 400 = 1520 (< 1540)
   subtitleSide: 130, // alt yazı kutusu sağdaki ikon sütununa girmesin
 };
+
+// ── Sezon 2: iki en-boy oranı için güvenli alanlar (Sezon 1 değerleri yukarıda, değişmedi) ──
+// 9:16 (1080×1920): üst 220 · alt 380 · yanlar 80 px (sağdaki ikon sütunu için alt yazı 130 px içeride)
+// 16:9 (1920×1080): kilit metin alt %12'den (≈130 px) uzak
+export const safe2 = {
+  vertical: {top: 220, bottom: 380, side: 80, subtitleBottom: 400, subtitleSide: 130, subtitleFont: 40, maxChunk: 64},
+  horizontal: {top: 120, bottom: 130, side: 96, subtitleBottom: 150, subtitleSide: 300, subtitleFont: 38, maxChunk: 96},
+};

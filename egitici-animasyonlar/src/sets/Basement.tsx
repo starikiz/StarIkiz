@@ -1488,7 +1488,8 @@ const Crack: React.FC<{pts: Pt[]; w: number; base: string; sd: number; hl?: numb
   const n = pts.length;
   let L = 0;
   for (let i = 1; i < n; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-  const br = Array.from({length: branches}, (_, b) => {
+  // kısmi büyümede (damage geçişinde) 3'ten az nokta kalabilir → dal yok (önceden çöküyordu)
+  const br = Array.from({length: n >= 3 ? branches : 0}, (_, b) => {
     const i = Math.max(1, Math.min(n - 2, Math.floor((n - 1) * (0.25 + 0.5 * hash(b + 1, sd + 3)))));
     const p = pts[i];
     const q = pts[i + 1];

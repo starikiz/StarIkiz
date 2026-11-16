@@ -25,6 +25,8 @@ export type NerminProps = CharacterProps & {
   exprMix?: number;
   /** Zemin gölgesi (varsayılan: ayakta/otururken açık, bust'ta kapalı) */
   shadow?: boolean;
+  /** `sit` pozundaki tahta sandalye (varsayılan true). false: sandalyesiz oturur (ör. kanepe — NerminOnSofa). */
+  chair?: boolean;
 };
 
 // ---------------------------------------------------------------- palet
@@ -1445,9 +1447,9 @@ export const Nermin: React.FC<NerminProps> = (p) => {
         <g transform={bust ? `translate(0 ${L.bustShift})` : undefined}>
           <g clipPath={bust ? `url(#${u}bust)` : undefined}>
             <g filter={`url(#${u}rim)`}>
-              {sit && <Chair u={u} part="back" />}
-              {sit && <Chair u={u} part="seat" />}
-              {sit && <Chair u={u} part="front" />}
+              {sit && p.chair !== false && <Chair u={u} part="back" />}
+              {sit && p.chair !== false && <Chair u={u} part="seat" />}
+              {sit && p.chair !== false && <Chair u={u} part="front" />}
               {!bust && <Legs u={u} back={back} sit={sit} hip={L.hip} />}
               {!bust && !sit && <Skirt u={u} back={back} hip={L.hip} />}
               {sit && <SkirtSit u={u} />}
