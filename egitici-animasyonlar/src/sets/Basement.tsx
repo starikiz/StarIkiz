@@ -790,7 +790,50 @@ const Floor: React.FC<{T: TimeLook; g: number; lamp: number; url: (n: string) =>
         </g>
       ))}
       <path d={smooth(blobPts(0, 0, 0.9, 0.35, 12.4, 12, 0.25).map((p) => P(0.9 + p.x, 0, 2.9 + p.y)))} fill="#4A5563" opacity={0.35} />
-      <CrackPair x0={P(-0.6, 0, 2.5).x} y0={P(-0.6, 0, 2.5).y} x1={P(0.4, 0, 3.4).x} y1={P(0.4, 0, 3.4).y} sd={13} amp={6} step={30} w={4} base={C.floor} hl={2} />
+      <Crack pts={crackWalk(P(-2.5, 0, 2.6).x, P(-2.5, 0, 2.6).y, P(-1.7, 0, 3.5).x, P(-1.7, 0, 3.5).y, 13, 5, 28)} w={4.5} base={C.floor} sd={13} branches={2} hl={0.2} hlOff={2} peak={0.4} />
+      {/* ── yakın zemin (kameraya yakın, 9:16 genişte görünür) ── */}
+      {/* genleşme derzi (koridor boyunca enine) */}
+      <path d={qp([LEFT_X, 0, 3.6], [12, 0, 3.6], [12, 0, 3.625], [LEFT_X, 0, 3.625])} fill="#1A202A" opacity={0.55} />
+      <path d={qp([LEFT_X, 0, 3.585], [12, 0, 3.585], [12, 0, 3.6], [LEFT_X, 0, 3.6])} fill="#8C98A6" opacity={0.18} />
+      {/* ek lastik izleri (dönüş yayları) */}
+      {[
+        [1.6, 2.5, 5.2, 0.17, -0.7],
+        [2.35, 2.7, 5.6, 0.15, -0.6],
+      ].map(([X, z0, z1, w, bend], i) => (
+        <path key={'tm' + i} d={`M${r1(P(X, 0, z0).x)} ${r1(P(X, 0, z0).y)}Q${r1(P(X + bend, 0, (z0 + z1) / 2).x)} ${r1(P(X + bend, 0, (z0 + z1) / 2).y)} ${r1(P(X + bend * 0.2, 0, z1).x)} ${r1(P(X + bend * 0.2, 0, z1).y)}`} fill="none" stroke="#10141C" strokeWidth={(w * F) / ((z0 + z1) / 2)} strokeLinecap="round" opacity={0.22} />
+      ))}
+      {/* yakın yağ lekesi */}
+      <path d={smooth(blobPts(0, 0, 0.42, 0.24, 14.2, 12, 0.4).map((p) => P(2.45 + p.x, 0, 3.15 + p.y)))} fill={shade(C.floor, 0.4)} opacity={0.4} />
+      <path d={smooth(blobPts(0, 0, 0.16, 0.08, 15.1, 9, 0.35).map((p) => P(2.36 + p.x, 0, 3.08 + p.y)))} fill="#8C9AB8" opacity={0.14} />
+      {/* yer süzgeci (yakın) */}
+      <path d={qp([-1.05, 0, 3.05], [-0.55, 0, 3.05], [-0.55, 0, 3.3], [-1.05, 0, 3.3])} fill="#1E242E" />
+      <path d={qp([-1.05, 0, 3.05], [-0.55, 0, 3.05], [-0.55, 0, 3.08], [-1.05, 0, 3.08])} fill="#7E8996" opacity={0.6} />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+        const X = -1.0 + i * 0.065;
+        return <path key={'dg' + i} d={qp([X, 0, 3.1], [X + 0.03, 0, 3.1], [X + 0.03, 0, 3.27], [X, 0, 3.27])} fill="#58626F" />;
+      })}
+      {/* su birikintisi: titreyen tüpü (X 0.25, Z 6.8) yansıtır */}
+      {(() => {
+        const pd = smooth(blobPts(0, 0, 0.62, 0.3, 16.4, 14, 0.28).map((p) => P(0.2 + p.x, 0, 2.82 + p.y)));
+        const rf = P(0.25, -TUBE_Y, 6.8);
+        const s = F / 6.8;
+        return (
+          <g>
+            <defs>
+              <clipPath id={url('pud').slice(5, -1)}>
+                <path d={pd} />
+              </clipPath>
+            </defs>
+            <path d={pd} fill="#222A36" opacity={0.75} />
+            <g clipPath={url('pud')} style={{mixBlendMode: 'screen'}} opacity={flick}>
+              <ellipse cx={rf.x} cy={rf.y} rx={s * 0.7} ry={9} fill={C.tube} opacity={0.55 * g} filter={url('soft3')} />
+              <ellipse cx={rf.x} cy={rf.y} rx={s * 1.2} ry={40} fill={url('coolGlow')} opacity={0.5 * g} />
+              <rect x={rf.x - s * 0.62} y={rf.y + 30} width={s * 1.24} height={3} fill={C.cool} opacity={0.15 * g} />
+            </g>
+            <path d={pd} fill="none" stroke="#8DA2B8" strokeWidth={2} opacity={0.18} />
+          </g>
+        );
+      })()}
       {[
         [1.9, 5.3, 0.1],
         [2.05, 5.5, 0.06],
