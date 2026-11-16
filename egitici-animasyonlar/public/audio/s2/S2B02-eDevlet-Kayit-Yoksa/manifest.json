@@ -11,9 +11,10 @@
     "by": "elif",
     "text": "Bu sorgu, bina riskli bulunduysa bunu gösterir.",
     "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/02-elif.mp3",
-    "sec": 3.474,
+    "sec": 3.605,
     "transcript": "Bu sorgu bina riskli bulunduysa bunu gösterir",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   },
   {
     "by": "nermin",
@@ -35,9 +36,10 @@
     "by": "elif",
     "text": "Kayıt yok demek, bina sağlam demek değil.",
     "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/05-elif.mp3",
-    "sec": 2.821,
+    "sec": 2.9,
     "transcript": "Kayıt yok demek bina sağlam demek değil",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   },
   {
     "by": "nermin",
@@ -59,9 +61,10 @@
     "by": "elif",
     "text": "Lisanslı bir kuruluş binayı yerinde inceler.",
     "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/08-elif.mp3",
-    "sec": 2.717,
+    "sec": 3.213,
     "transcript": "Lisanslı bir kuruluş binayı yerinde inceler",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   },
   {
     "by": "elif",
@@ -83,8 +86,9 @@
     "by": "elif",
     "text": "Binanızın durumunu birlikte netleştirelim.",
     "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/11-elif.mp3",
-    "sec": 2.325,
+    "sec": 2.638,
     "transcript": "Binanızın durumunu birlikte netleştirelim",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   }
 ]

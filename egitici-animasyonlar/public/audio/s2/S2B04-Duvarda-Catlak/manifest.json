@@ -43,9 +43,10 @@
     "by": "elif",
     "text": "Betonarme binayı ise kolon, kiriş, perde gibi elemanlar taşır.",
     "file": "audio/s2/S2B04-Duvarda-Catlak/06-elif.mp3",
-    "sec": 4.728,
+    "sec": 5.016,
     "transcript": "Betonarme binayı ise kolon, kiriş, perde gibi elemanlar taşır",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   },
   {
     "by": "nermin",
@@ -83,9 +84,10 @@
     "by": "elif",
     "text": "Binanın riskli olup olmadığını ise riskli yapı tespiti belirler.",
     "file": "audio/s2/S2B04-Duvarda-Catlak/11-elif.mp3",
-    "sec": 4.075,
+    "sec": 4.571,
     "transcript": "Binanın riskli olup olmadığını ise riskli yapı tespiti belirler",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   },
   {
     "by": "elif",

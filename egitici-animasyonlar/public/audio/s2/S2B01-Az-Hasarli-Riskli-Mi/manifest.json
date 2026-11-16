@@ -35,9 +35,10 @@
     "by": "elif",
     "text": "Hasar tespiti, depremin binada bıraktığı hasara bakar.",
     "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/05-elif.mp3",
-    "sec": 3.736,
+    "sec": 3.971,
     "transcript": "Hasar tespiti depremin binada bıraktığı hasara bakar",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   },
   {
     "by": "elif",
@@ -67,9 +68,10 @@
     "by": "elif",
     "text": "Riskli yapı tespitiyle. Az hasarlı bir binada da yaptırılabilir.",
     "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/09-elif.mp3",
-    "sec": 4.31,
+    "sec": 4.493,
     "transcript": "Riskli yapı tespitiyle az hasarlı bir binada da yaptırılabilir",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   },
   {
     "by": "hasan",
@@ -91,8 +93,9 @@
     "by": "elif",
     "text": "Binanızın durumunu birlikte netleştirelim.",
     "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/12-elif.mp3",
-    "sec": 2.273,
+    "sec": 2.638,
     "transcript": "Binanızın durumunu birlikte netleştirelim",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   }
 ]
