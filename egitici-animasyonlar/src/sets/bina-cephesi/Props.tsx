@@ -76,7 +76,7 @@ export const TreeTrunk: React.FC<{c: Ctx}> = ({c}) => {
 
 /** Çınar kanopisi + dallar — ARKA katmanda (bütün başların üstünde) */
 export const TreeCanopy: React.FC<{c: Ctx}> = ({c}) => {
-  const bark = c.t(BASE.bark);
+  const bark = c.t('#7A6650', 0.2, 0.2);
   const leaf = {d: c.g(BASE.leafDark), b: c.g(BASE.leaf), l: c.g(BASE.leafLight)};
   const f = c.frame;
   const sway = wob(f, c.seed + 2, 0.45) * 0.5;
