@@ -1,0 +1,90 @@
+[
+  {
+    "by": "nermin",
+    "text": "Binamızı e-Devlet'te sorguladım. Kayıt çıkmadı!",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/01-nermin.mp3",
+    "sec": 2.769,
+    "transcript": "Bir namızı e-devlette sorguladım. Kayıt çıkmadı",
+    "flag": null
+  },
+  {
+    "by": "elif",
+    "text": "Bu sorgu, bina riskli bulunduysa bunu gösterir.",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/02-elif.mp3",
+    "sec": 3.474,
+    "transcript": "Bu sorgu bina riskli bulunduysa bunu gösterir",
+    "flag": null
+  },
+  {
+    "by": "nermin",
+    "text": "Demek ki binamız sağlam, değil mi?",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/03-nermin.mp3",
+    "sec": 1.829,
+    "transcript": "Demek ki binamız sağlam, değil mi?",
+    "flag": null
+  },
+  {
+    "by": "elif",
+    "text": "Tespit yapılmadıysa, kayıt da olmaz.",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/04-elif.mp3",
+    "sec": 2.612,
+    "transcript": "Tespit yapılmadıysa kayıt da olmaz",
+    "flag": null
+  },
+  {
+    "by": "elif",
+    "text": "Kayıt yok demek, bina sağlam demek değil.",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/05-elif.mp3",
+    "sec": 2.821,
+    "transcript": "Kayıt yok demek bina sağlam demek değil",
+    "flag": null
+  },
+  {
+    "by": "nermin",
+    "text": "Peki, riskli mi değil mi, nasıl anlarız?",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/06-nermin.mp3",
+    "sec": 1.855,
+    "transcript": "Peki riskli mi değil mi? Nasıl anlarız?",
+    "flag": null
+  },
+  {
+    "by": "elif",
+    "text": "Riskli yapı tespitini öncelikle malikler yaptırır.",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/07-elif.mp3",
+    "sec": 3.265,
+    "transcript": "Riskli yapı tespitini öncelikle malikler yaptırır",
+    "flag": null
+  },
+  {
+    "by": "elif",
+    "text": "Lisanslı bir kuruluş binayı yerinde inceler.",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/08-elif.mp3",
+    "sec": 2.717,
+    "transcript": "Lisanslı bir kuruluş binayı yerinde inceler",
+    "flag": null
+  },
+  {
+    "by": "elif",
+    "text": "Tespit yapılmamışsa sorguda kayıt da çıkmaz.",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/09-elif.mp3",
+    "sec": 3.004,
+    "transcript": "Tespit yapılmamışsa sorguda kayıt da çıkmaz",
+    "flag": null
+  },
+  {
+    "by": "elif",
+    "text": "Yani kayıt olmaması, bir sağlamlık raporu değildir.",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/10-elif.mp3",
+    "sec": 3.709,
+    "transcript": "Yani kayıt olmaması bir sağlamlık raporu değildir",
+    "flag": null
+  },
+  {
+    "by": "elif",
+    "text": "Binanızın durumunu birlikte netleştirelim.",
+    "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/11-elif.mp3",
+    "sec": 2.325,
+    "transcript": "Binanızın durumunu birlikte netleştirelim",
+    "flag": null
+  }
+]
