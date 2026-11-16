@@ -3,9 +3,10 @@
   "by": "nermin",
   "text": "Elif Hanım, bakın, çatlak var. Binamız riskli mi?",
   "file": "audio/s2/S2B04-Duvarda-Catlak/01-nermin.mp3",
-  "sec": 2.9,
+  "sec": 3.265,
   "transcript": "Elif Hanım bakın çatlak var. Binamız riskli mi?",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
@@ -56,9 +57,10 @@
   "by": "nermin",
   "text": "Peki çatlak köşeden çapraz inseydi?",
   "file": "audio/s2/S2B04-Duvarda-Catlak/07-nermin.mp3",
-  "sec": 2.038,
+  "sec": 2.664,
   "transcript": "Peki çatlak köşeden çapraz inseydi?",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
@@ -82,9 +84,10 @@
   "by": "nermin",
   "text": "Demek önemli olan yeri.",
   "file": "audio/s2/S2B04-Duvarda-Catlak/10-nermin.mp3",
-  "sec": 1.306,
+  "sec": 1.802,
   "transcript": "Demek önemli olan yeri",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",

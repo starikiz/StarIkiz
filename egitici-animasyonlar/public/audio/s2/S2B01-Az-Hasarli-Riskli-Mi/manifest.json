@@ -11,9 +11,10 @@
   "by": "nermin",
   "text": "Yani binamız riskli değil, öyle mi?",
   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/02-nermin.mp3",
-  "sec": 1.855,
+  "sec": 2.612,
   "transcript": "Yani binamız riskli değil, öyle mi?",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "hasan",
@@ -54,9 +55,10 @@
   "by": "nermin",
   "text": "Yani hasar tespiti riski ölçmüyor.",
   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/07-nermin.mp3",
-  "sec": 2.038,
+  "sec": 2.717,
   "transcript": "Yani hasar tespiti riski ölçmüyor",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "hasan",

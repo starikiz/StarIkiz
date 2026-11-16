@@ -3,9 +3,10 @@
   "by": "nermin",
   "text": "Binamızı e-Devlet'te sorguladım. Kayıt çıkmadı!",
   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/01-nermin.mp3",
-  "sec": 2.769,
-  "transcript": "Bir namızı e-devlette sorguladım. Kayıt çıkmadı",
-  "flag": "minor transcript mismatch on both takes (picked take: STT heard 'Bir namızı' for 'Binamızı'; other take heard 'e-devletle' for 'e-Devlet'te'); worth a listen"
+  "sec": 3.109,
+  "transcript": "Binamızı e-devlette sorguladım, kayıt çıkmadı",
+  "flag": "minor transcript difference (similarity 0.989)",
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
@@ -20,9 +21,10 @@
   "by": "nermin",
   "text": "Demek ki binamız sağlam, değil mi?",
   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/03-nermin.mp3",
-  "sec": 1.829,
+  "sec": 2.299,
   "transcript": "Demek ki binamız sağlam, değil mi?",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
@@ -46,9 +48,10 @@
   "by": "nermin",
   "text": "Peki, riskli mi değil mi, nasıl anlarız?",
   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/06-nermin.mp3",
-  "sec": 1.855,
+  "sec": 3.161,
   "transcript": "Peki riskli mi değil mi? Nasıl anlarız?",
-  "flag": null
+  "flag": null,
+  "model": "eleven_v4"
  },
  {
   "by": "elif",
