@@ -42,6 +42,8 @@ export type SetAdapter = {
   anchors: Record<string, Pt>;
   /** sette sayısal prop'ların başlangıç değerleri (setKeys bunlardan başlar) */
   defaults: Record<string, number | string | boolean>;
+  /** Üst bant şeridine (rozet · konu · marka) girmemesi gereken belirgin set objeleri (set koordinatı); yerleşim denetimi uyarır */
+  hudClutter?: {name: string; x0: number; y0: number; x1: number; y1: number}[];
 };
 
 const num = (v: unknown, d = 0) => (typeof v === 'number' ? v : d);
@@ -213,6 +215,10 @@ const office: SetAdapter = {
     window: {x: OFFICE.window.x + OFFICE.window.w / 2, y: OFFICE.window.y + OFFICE.window.h / 2},
   },
   defaults: {focus: 0},
+  hudClutter: [
+    {name: 'duvar saati', x0: OFFICE.clock.x - OFFICE.clock.r - 6, y0: OFFICE.clock.y - OFFICE.clock.r - 6, x1: OFFICE.clock.x + OFFICE.clock.r + 6, y1: OFFICE.clock.y + OFFICE.clock.r + 10},
+    {name: 'mantar pano', x0: OFFICE.pinboard.x, y0: OFFICE.pinboard.y, x1: OFFICE.pinboard.x + OFFICE.pinboard.w, y1: OFFICE.pinboard.y + OFFICE.pinboard.h},
+  ],
 };
 
 // ───────────────────────────── Bodrum / otopark ─────────────────────────────

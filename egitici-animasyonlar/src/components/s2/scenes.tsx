@@ -5,19 +5,21 @@ import {Elif} from '../../characters/Elif';
 import type {BoardContent, CamCue, CastKey, CastMember, CharacterId, Episode2, Line2, Scene2, SetId} from '../../types';
 import {brand, safe2, theme} from '../../theme';
 import {Background} from '../Background';
-import {ActorView, actorAt, elifTorchHand, headAnchor, prepareCast} from './Actor';
-import type {ActorState, ResolvedActor} from './Actor';
+import {ActorView, actorAt, bodyBox, boxArea, boxHit, elifTorchHand, faceBox, headAnchor, prepareCast} from './Actor';
+import type {ActorState, Box, ResolvedActor} from './Actor';
 import {BoardView} from './board';
 import type {BoardTimes} from './board';
-import {Camera, cameraAt, orientationOf, resolveCues} from './Camera';
+import {Camera, cameraAt, clampCam, orientationOf, project, resolveCues} from './Camera';
+import type {CamProjection} from './Camera';
 import type {ResolvedCue} from './Camera';
 import {InsertView} from './inserts';
-import {Bubble, CalloutView, RepresentativeTag, Subtitles2} from './overlays';
+import {Bubble, CalloutView, RepresentativeTag, Subtitles2, calloutLayout, defaultCalloutSide, hudRect, subtitleAt, subtitleRect} from './overlays';
+import type {CalloutPos, CalloutSide} from './overlays';
 import {planEpisode} from './plan';
 import type {Orientation, ScenePlan} from './plan';
 import {SETS} from './sets';
 import {visemeTrack} from './visemes';
-import type {Occupant, Pt, SetCtx} from './sets';
+import type {Occupant, Pt, SetAdapter, SetCtx} from './sets';
 import {clamp, easeOutBack, numTrack, stepTrack} from './time';
 
 const nb = (t: string) => t.replace(/(\d) (?=\S)/g, '$1 ');
@@ -112,18 +114,188 @@ export const episodeTimingWarnings = (ep: Episode2): string[] =>
     });
   });
 
+// ─────────────────────────────── yerleşim: kırpma, etiket yeri, yüz/alt yazı denetimi ───────────────────────────────
+const DIMS: Record<Orientation, {W: number; H: number}> = {vertical: {W: 1080, H: 1920}, horizontal: {W: 1920, H: 1080}};
+/** Kameranın o karedeki (sınırlara oturtulmuş) izdüşümü: <Camera> ile aynı hesap */
+export const camProjection = (cues: ResolvedCue[], f: number, S: SetAdapter, o: Orientation, drift = 1): CamProjection => {
+  const {W, H} = DIMS[o];
+  return project(clampCam(cameraAt(cues, f, {drift}), W, H, S.bounds), W, H);
+};
+const viewBoxOf = (cam: CamProjection): Box => {
+  const w = cam.W / cam.zoom;
+  const h = cam.H / cam.zoom;
+  return {x0: cam.x - w / 2, y0: cam.y - h / 2, x1: cam.x + w / 2, y1: cam.y + h / 2};
+};
+const toScreenBox = (b: Box, cam: CamProjection): Box => {
+  const a = cam.toScreen({x: b.x0, y: b.y0});
+  const z = cam.toScreen({x: b.x1, y: b.y1});
+  return {x0: a.x, y0: a.y, x1: z.x, y1: z.y};
+};
+/** Gövdesi kadrajda olmayan oyuncu çizilmez: kadraj dışındaki noktada duranın işaret eden kolu kenardan "havada el" olarak girmesin. */
+export const actorOnScreen = (s: ActorState, cam: CamProjection) => s.opacity > 0.01 && boxHit(bodyBox(s), viewBoxOf(cam));
+
+type DrawFor = (s: ActorState) => {rim: ReturnType<SetAdapter['rim']>; zoom: number; time: NonNullable<SetDialogScene['set']['time']>};
+type SceneGeom = {
+  S: SetAdapter;
+  o: Orientation;
+  cues: ResolvedCue[];
+  actors: ResolvedActor[];
+  plan: ScenePlan;
+  time: NonNullable<SetDialogScene['set']['time']>;
+};
+const geomAt = (g: SceneGeom, f: number) => {
+  const lookCtx = {actors: g.actors, plan: g.plan, anchors: g.S.anchors};
+  const states = g.actors.map((a) => actorAt(a, f, lookCtx));
+  const cam = camProjection(g.cues, f, g.S, g.o);
+  const drawFor: DrawFor = (s) => ({rim: g.S.rim(g.time, s.spot), zoom: cam.zoom, time: g.time});
+  const visible = states.filter((s) => actorOnScreen(s, cam));
+  return {states, visible, cam, drawFor};
+};
+const anchorAt = (g: SceneGeom, states: ActorState[], drawFor: DrawFor, a: string | Pt, f: number): Pt | undefined => {
+  if (typeof a !== 'string') return a;
+  const st = states.find((s) => s.id === a);
+  if (st) return headAnchor(st, f, drawFor(st));
+  return g.S.anchors[a];
+};
+
+export type CalloutPlacement = {side: CalloutSide; pos: CalloutPos; penalty: number; requestedPenalty: number; moved: boolean};
+/** Etiket yeri: istenen konum/taraf (yoksa varsayılan) oyuncuların kutusuna (kollar, tablet, klasör dahil) ya da alt yazıya binerse
+ *  sırayla diğer taraf → diğer konum → ikisi denenir. Etiketin ömrü boyunca örneklenir; seçim sahne boyunca sabittir (kare kare zıplamaz). */
+export const placeCallouts = (g: SceneGeom, callouts: NonNullable<SetDialogScene['callouts']>, names: boolean): CalloutPlacement[] =>
+  callouts.map((c) => {
+    const start = g.plan.t(c.at);
+    const end = g.plan.t(c.until, g.plan.frames);
+    const n = Math.max(1, Math.min(10, Math.round((end - start) / 6)));
+    const samples = Array.from({length: n + 1}, (_, i) => Math.round(start + 10 + ((end - start - 10) * i) / n)).filter((t) => t >= start && t <= end);
+    const geo = samples.map((t) => {
+      const G = geomAt(g, t);
+      const p = anchorAt(g, G.states, G.drawFor, c.anchor, t);
+      const sub = subtitleAt(g.plan.lines, g.plan.frames, t, safe2[g.o].maxChunk);
+      return {
+        p: p ? G.cam.toScreen(p) : undefined,
+        bodies: G.visible.filter((s) => s.id !== c.anchor).map((s) => toScreenBox(bodyBox(s, true), G.cam)),
+        sub: sub ? subtitleRect(sub.chunks[sub.idx], g.o, names) : undefined,
+      };
+    });
+    const p0 = geo.find((x) => x.p)?.p;
+    if (!p0) return {side: c.side ?? 'right', pos: c.pos ?? 'above', penalty: 0, requestedPenalty: 0, moved: false};
+    const rs = c.side ?? defaultCalloutSide(p0, g.o);
+    const rp = c.pos ?? 'above';
+    const os: CalloutSide = rs === 'left' ? 'right' : 'left';
+    const op: CalloutPos = rp === 'above' ? 'below' : 'above';
+    const cands: [CalloutPos, CalloutSide][] = [
+      [rp, rs],
+      [rp, os],
+      [op, rs],
+      [op, os],
+    ];
+    const cost = ([pos, side]: [CalloutPos, CalloutSide]) => {
+      let pen = 0;
+      for (const x of geo) {
+        if (!x.p) continue;
+        const L = calloutLayout(x.p, c.text, g.o, side, pos);
+        for (const b of x.bodies) {
+          pen += boxArea(L.box, b);
+          // çizgi bir oyuncunun önünden geçmesin
+          for (let k = 1; k < 12; k++) {
+            const q = {x: x.p.x + ((L.ex - x.p.x) * k) / 12, y: x.p.y + ((L.ey - x.p.y) * k) / 12};
+            if (q.x > b.x0 && q.x < b.x1 && q.y > b.y0 && q.y < b.y1) pen += 900;
+          }
+        }
+        if (x.sub) pen += boxArea(L.box, x.sub);
+      }
+      return pen / geo.length;
+    };
+    const costs = cands.map(cost);
+    let best = 0;
+    // istenen yer temizse o; değilse en az çakışan (sıradaki adaylar %10 cezalı: eşitlikte istenene yakın olan)
+    if (costs[0] > 0) costs.forEach((v, i) => (v * (1 + 0.1 * i) < costs[best] * (1 + 0.1 * best) ? (best = i) : 0));
+    return {pos: cands[best][0], side: cands[best][1], penalty: costs[best], requestedPenalty: costs[0], moved: best !== 0};
+  });
+
+/** Yerleşim denetimi (yüz–alt yazı bandı, set objesi–üst bant, etiket yeri). Kare aralıklarını sahne karesi cinsinden döner. */
+export const layoutIssues = (g: SceneGeom, scene: SetDialogScene, offset = 0): string[] => {
+  const names = (scene.display ?? 'lower-third') === 'lower-third';
+  const runs = new Map<string, number[]>();
+  const add = (k: string, f: number) => (runs.get(k) ?? runs.set(k, []).get(k)!).push(f);
+  const hud = hudRect(g.o);
+  for (let f = 0; f < g.plan.frames - (g.plan.overlapOut ?? 0); f += 2) {
+    const G = geomAt(g, f);
+    const sub = subtitleAt(g.plan.lines, g.plan.frames, f, safe2[g.o].maxChunk);
+    if (sub) {
+      const band = subtitleRect(sub.chunks[sub.idx], g.o, names);
+      for (const s of G.visible) {
+        if (s.opacity < 0.5) continue;
+        const fb = toScreenBox(faceBox(headAnchor(s, f, G.drawFor(s)), s.scale), G.cam);
+        const a = boxArea(fb, band) / Math.max(1, (fb.x1 - fb.x0) * (fb.y1 - fb.y0));
+        if (a > 0.12) add(`${s.id} yüzü alt yazı plakasının altında kalıyor (%${Math.round(a * 100)}'e kadar)`, f);
+      }
+    }
+    for (const c of g.S.hudClutter ?? []) {
+      const b = toScreenBox(c, G.cam);
+      if (boxArea(b, hud) > 0) add(`set objesi '${c.name}' üst bandın (rozet · konu · marka) üstüne giriyor`, f);
+    }
+  }
+  const out: string[] = [];
+  const fmt = (fr: number) => `${fr + offset}`;
+  runs.forEach((frs, msg) => {
+    // ardışık örnekleri aralıklara topla
+    const parts: string[] = [];
+    let a = frs[0];
+    let b = frs[0];
+    for (const x of [...frs.slice(1), Infinity]) {
+      if (x - b <= 2) b = x;
+      else {
+        parts.push(a === b ? fmt(a) : `${fmt(a)}–${fmt(b)}`);
+        a = b = x;
+      }
+    }
+    out.push(`${msg}: kare ${parts.join(', ')}`);
+  });
+  const pl = placeCallouts(g, scene.callouts ?? [], names);
+  pl.forEach((p, i) => {
+    const c = scene.callouts![i];
+    if (p.moved) out.push(`etiket '${c.text}': istenen yer (${c.pos ?? 'above'}/${c.side ?? 'oto'}) oyuncuya/alt yazıya biniyordu → ${p.pos}/${p.side}${p.penalty > 0 ? ' (yine de kısmen çakışıyor)' : ''}`);
+    else if (p.penalty > 0) out.push(`etiket '${c.text}': hiçbir yerleşim tam temiz değil (kısmen oyuncuya/alt yazıya biniyor)`);
+  });
+  return out;
+};
+const warnedLayout = new Set<string>();
+
+/** Bölümün tüm sahneleri için yerleşim uyarıları (her iki en-boy oranı; kare numaraları bölüm karesi) */
+export const episodeLayoutWarnings = (ep: Episode2, orientations: Orientation[] = ['vertical', 'horizontal']): string[] =>
+  planEpisode(ep).items.flatMap((it, i) => {
+    const sc = it.scene.type === 'board' ? boardToDialog(it.scene, it.plan) : it.scene.type === 'set-dialog' ? it.scene : undefined;
+    if (!sc) return [];
+    return orientations.flatMap((o) => {
+      const {cues, actors} = resolveSetDialog(sc, it.plan, o);
+      const S = SETS[sc.set.id];
+      const g: SceneGeom = {S, o, cues, actors, plan: it.plan, time: sc.set.time ?? S.defaultTime};
+      return layoutIssues(g, sc, it.from).map((m) => `${ep.id} sahne ${i + 1} (${o === 'vertical' ? 'dikey' : 'yatay'}): ${m}`);
+    });
+  });
+
 export const SetDialog: React.FC<{scene: SetDialogScene; plan: ScenePlan; boardFirstLine?: number}> = ({scene, plan, boardFirstLine = 0}) => {
   const f = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const o: Orientation = orientationOf(width, height);
   const S = SETS[scene.set.id];
   const time = scene.set.time ?? S.defaultTime;
-  const {cues, actors, setKeys} = useMemo(() => {
+  const subNames = (scene.display ?? 'lower-third') === 'lower-third';
+  const {cues, actors, setKeys, placements} = useMemo(() => {
     const {cues, actors} = resolveSetDialog(scene, plan, o);
-    warnTiming(`${scene.set.id} sahnesi, ${plan.frames} kare (${o === 'vertical' ? 'dikey' : 'yatay'})`, timingIssues(cues, actors, plan));
+    const key = `${scene.set.id} sahnesi, ${plan.frames} kare (${o === 'vertical' ? 'dikey' : 'yatay'})`;
+    warnTiming(key, timingIssues(cues, actors, plan));
+    const g: SceneGeom = {S, o, cues, actors, plan, time};
+    if (!warnedLayout.has(key)) {
+      warnedLayout.add(key);
+      const issues = layoutIssues(g, scene);
+      if (issues.length) console.warn(`[S2 yerleşim] ${key}:\n  ` + issues.join('\n  '));
+    }
+    const placements = placeCallouts(g, scene.callouts ?? [], subNames);
     const setKeys = (scene.setKeys ?? []).map((k) => ({...(k as Record<string, unknown>), f: plan.t(k.at), d: Math.max(1, Math.round((k.dur ?? 0.6) * plan.fps))}) as Record<string, unknown> & {f: number; d: number}).sort((a, b) => a.f - b.f);
-    return {cues, actors, setKeys};
-  }, [scene, plan, o, S]);
+    return {cues, actors, setKeys, placements};
+  }, [scene, plan, o, S, time, subNames]);
 
   // set prop'ları: başlangıç + anahtarlar (sayılar yumuşak, diğerleri anında)
   const props: Record<string, number | string | boolean> = {...S.defaults, ...(scene.set.props ?? {})};
@@ -139,12 +311,15 @@ export const SetDialog: React.FC<{scene: SetDialogScene; plan: ScenePlan; boardF
   const states: ActorState[] = actors.map((a) => actorAt(a, f, lookCtx));
   const camState = cameraAt(cues, f);
   const drawFor = (s: ActorState) => ({rim: S.rim(time, s.spot), zoom: camState.zoom, time});
-  const occupants: Occupant[] = states.filter((s) => s.opacity > 0.05).map((s) => ({id: s.id, x: s.x, y: s.y, scale: s.scale, spot: s.spot, moving: s.moving, sofa: s.sofa}));
+  // gövdesi kadraj dışında kalan oyuncu (ör. yakın plana kesmede kenardaki noktada duran) çizilmez
+  const camNow = camProjection(cues, f, S, o);
+  const shown = states.filter((s) => actorOnScreen(s, camNow));
+  const occupants: Occupant[] = shown.filter((s) => s.opacity > 0.05).map((s) => ({id: s.id, x: s.x, y: s.y, scale: s.scale, spot: s.spot, moving: s.moving, sofa: s.sofa}));
   const elif = states.find((s) => s.id === 'elif');
   const elifHand = scene.set.id === 'basement' && elif && typeof props.inspect === 'number' && props.inspect > 0 ? elifTorchHand(elif, f, drawFor(elif)) : undefined;
   const board = scene.board ? <BoardView c={scene.board} f={f} times={boardTimes(scene.board, plan, f, boardFirstLine)} pointing={elif?.arms === 'point' || !!scene.cast.elif} big={o === 'vertical'} /> : undefined;
   const ctx: SetCtx = {time, props, orientation: o, cam: camState, occupants, elifHand, board, boardTone: scene.board?.tone};
-  const sorted = [...states].sort((a, b) => a.y - b.y);
+  const sorted = [...shown].sort((a, b) => a.y - b.y);
   const chars = (
     <g>
       {sorted.map((s) => (
@@ -169,7 +344,8 @@ export const SetDialog: React.FC<{scene: SetDialogScene; plan: ScenePlan; boardF
             {(scene.callouts ?? []).map((c, i) => {
               const p = anchorPt(c.anchor);
               if (!p) return null;
-              return <CalloutView key={i} p={cam.toScreen(p)} text={c.text} start={plan.t(c.at)} end={plan.t(c.until, plan.frames)} side={c.side} pos={c.pos} />;
+              const pl = placements[i];
+              return <CalloutView key={i} p={cam.toScreen(p)} text={c.text} start={plan.t(c.at)} end={plan.t(c.until, plan.frames)} side={pl?.side ?? c.side} pos={pl?.pos ?? c.pos} />;
             })}
             {plan.lines
               .filter((l) => l.bubble)
@@ -185,7 +361,7 @@ export const SetDialog: React.FC<{scene: SetDialogScene; plan: ScenePlan; boardF
         {S.Grade ? <S.Grade time={time}>{chars}</S.Grade> : chars}
         <S.Front ctx={ctx} />
       </Camera>
-      <Subtitles2 lines={plan.lines} frames={plan.frames} names={(scene.display ?? 'lower-third') === 'lower-third'} />
+      <Subtitles2 lines={plan.lines} frames={plan.frames} names={subNames} />
     </AbsoluteFill>
   );
 };

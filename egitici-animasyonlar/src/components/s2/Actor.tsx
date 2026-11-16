@@ -240,6 +240,10 @@ const lookVec = (a: ResolvedActor, f: number, ctx: LookCtx, facingLeft: boolean)
   return [clamp(dx / 320, -1, 1) * 0.85, clamp(dy / 520, -1, 1) * 0.7];
 };
 
+/** Dönüş eğrisi (gövde ekseninde yatay ölçek): eski yön daralır (3 kare), yeni yön taşarak açılır (5 kare) ≈ 0,27 sn */
+const TURN_OUT = [0.84, 0.6, 0.4];
+const TURN_IN = [0.5, 0.79, 0.97, 1.035, 1.01];
+
 /** Ön hazırlık (−) ve taşma/yerleşme (+): değişim karesine göre −5..+18 kare */
 const gesture = (f: number, since: number, upcoming: number | undefined) => {
   let s = 0;
@@ -329,11 +333,35 @@ export const actorAt = (a: ResolvedActor, f: number, ctx: LookCtx): ActorState =
   }
   // yürüme: hafif zıplama + öne eğilme
   const bob = moving ? Math.abs(Math.sin(movePhase * 0.36)) * 10 * p.scale : 0;
-  const ghostOp = (since: number, len: number) => (f >= since && f < since + len ? 1 - (f - since) / len : 0);
-  const gA = ghostOp(ar.since, 4);
-  const gF = ghostOp(flipSince, 5);
-  const gP = ghostOp(pose.since, 6);
-  const ghostMax = Math.max(gA, gF, gP);
+  // dönüş (ayna değişimi): iki aynalı pozun saydam üst üste binmesi YOK. Eski yön gövde ekseninde daralır (ön hazırlık),
+  // en dar karede yeni yöne geçilir, yeni yön hafif taşarak açılır. Aynı anda değişen kol / poz bu geçişin içinde yer değiştirir.
+  const tt = f - flipSince;
+  const turning = flipPrev !== flip && tt >= 0 && tt < TURN_OUT.length + TURN_IN.length;
+  let turnSx = 1;
+  let turnSy = 1;
+  let drawFlip = flip;
+  let drawArms = ar.v;
+  let drawPose = pose.v;
+  if (turning) {
+    if (tt < TURN_OUT.length) {
+      turnSx = TURN_OUT[tt];
+      turnSy = 1 + (1 - turnSx) * 0.035;
+      drawFlip = flipPrev;
+      // dönüşle birlikte (±3 kare) değişen kol/poz: daralma boyunca eskisi, açılmada yenisi
+      if (ar.since >= flipSince - 3) drawArms = ar.prev;
+      if (pose.since >= flipSince - 3) drawPose = pose.prev;
+    } else {
+      turnSx = TURN_IN[tt - TURN_OUT.length];
+      turnSy = 1 + Math.max(0, 1 - turnSx) * 0.035;
+    }
+  }
+  const ghostOp = (since: number, len: number) => (!turning && f >= since && f < since + len ? 1 - (f - since) / len : 0);
+  // dönüşün hemen ardından (açılma bitti) eski kolun hayaleti gösterilmez: değişim dönüşün içinde gerçekleşti
+  const armsInTurn = flipPrev !== flip && Math.abs(ar.since - flipSince) <= 3;
+  const poseInTurn = flipPrev !== flip && Math.abs(pose.since - flipSince) <= 3;
+  const gA = armsInTurn ? 0 : ghostOp(ar.since, 4);
+  const gP = poseInTurn ? 0 : ghostOp(pose.since, 6);
+  const ghostMax = Math.max(gA, gP);
   const ext = stepTrack(a.ext, a.ext0, f).v;
   return {
     id: a.id,
@@ -342,13 +370,13 @@ export const actorAt = (a: ResolvedActor, f: number, ctx: LookCtx): ActorState =
     scale: p.scale,
     spot: moveSpot,
     moving,
-    flip,
-    pose: pose.v,
+    flip: drawFlip,
+    pose: drawPose,
     expr: ex.v,
     exprFrom: exprMix < 1 ? ex.prev : undefined,
     exprMix,
-    arms: ar.v,
-    ghost: ghostMax > 0 ? {arms: gA > 0 ? ar.prev : ar.v, flip: gF > 0 ? flipPrev : flip, pose: gP > 0 ? pose.prev : pose.v, op: ghostMax} : undefined,
+    arms: drawArms,
+    ghost: ghostMax > 0 ? {arms: gA > 0 ? ar.prev : ar.v, flip: drawFlip, pose: gP > 0 ? pose.prev : pose.v, op: ghostMax} : undefined,
     lookX: lx,
     lookY: ly,
     lookAuto,
@@ -358,7 +386,7 @@ export const actorAt = (a: ResolvedActor, f: number, ctx: LookCtx): ActorState =
     mouth,
     speaking,
     opacity: numTrack(a.vis, 1, f, smooth),
-    body: {sx: 1 - g * 0.006, sy: 1 + g * 0.012, rot: g * 0.9 * (flip ? -1 : 1), dy: 0},
+    body: {sx: (1 - g * 0.006) * turnSx, sy: (1 + g * 0.012) * turnSy, rot: g * 0.9 * (drawFlip ? -1 : 1), dy: 0},
     sofa: a.sofa,
     seed: a.seed,
     ext,
@@ -443,3 +471,18 @@ export const elifTorchHand = (s: ActorState, f: number, o: DrawOpts): Pt => {
   const h = elifAnchors.hands({...c, arms: c.arms as ElifArms, expr: s.expr} as ElifProps, f);
   return h.left.x < h.right.x ? h.left : h.right;
 };
+
+// ─────────────────────────────── yerleşim kutuları ───────────────────────────────
+export type Box = {x0: number; y0: number; x1: number; y1: number};
+const BODY_H: Record<Pose, number> = {stand: 830, 'stand-back': 830, sit: 650, bust: 380};
+/** Oyuncunun set koordinatındaki kaba kutusu. reach=false: gövde (omuz/kalça genişliği, kollar hariç);
+ *  reach=true: kollar ve imza objesi (tablet / klasör / işaret eden el) dahil. Kırpma ve etiket yerleşimi için. */
+export const bodyBox = (s: ActorState, reach = false): Box => {
+  const h = BODY_H[s.pose] * s.scale;
+  const w = (reach ? 230 : 120) * s.scale;
+  return {x0: s.x - w, x1: s.x + w, y0: s.y - h, y1: s.y + (reach ? 10 * s.scale : 0)};
+};
+/** Yüz kutusu (set koordinatı): baş merkezi çevresi, saç/başlık ve çene dahil */
+export const faceBox = (head: Pt, scale: number): Box => ({x0: head.x - 110 * scale, x1: head.x + 110 * scale, y0: head.y - 130 * scale, y1: head.y + 115 * scale});
+export const boxHit = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+export const boxArea = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));

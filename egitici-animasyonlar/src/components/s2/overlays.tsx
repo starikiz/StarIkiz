@@ -43,13 +43,8 @@ export const splitChunks = (s: string, max: number): string[] => {
   return [...splitChunks(s.slice(0, best).trim(), max), ...splitChunks(s.slice(best).trim(), max)];
 };
 
-/** Her zaman açık alt yazı bandı: o an konuşulan satır (+ isteğe bağlı konuşan adı). */
-export const Subtitles2: React.FC<{lines: PlannedLine[]; frames: number; names?: boolean}> = ({lines, frames, names = true}) => {
-  const f = useCurrentFrame();
-  const {width, height} = useVideoConfig();
-  const o: Orientation = height > width ? 'vertical' : 'horizontal';
-  const S = safe2[o];
-  // satır, bir sonraki satır başlayana kadar (en fazla 0.6 sn) ekranda kalır
+/** O karede ekrandaki alt yazı satırı + parçası (satır, bir sonraki satır başlayana kadar, en fazla 0.6 sn ekranda kalır) */
+export const subtitleAt = (lines: PlannedLine[], frames: number, f: number, maxChunk: number) => {
   let cur: PlannedLine | undefined;
   let until = 0;
   lines.forEach((l, i) => {
@@ -60,9 +55,9 @@ export const Subtitles2: React.FC<{lines: PlannedLine[]; frames: number; names?:
       until = end;
     }
   });
-  if (!cur) return null;
+  if (!cur) return undefined;
   const l = cur as PlannedLine;
-  const chunks = splitChunks(l.text, S.maxChunk);
+  const chunks = splitChunks(l.text, maxChunk);
   const total = chunks.reduce((a, c) => a + c.length + 8, 0);
   let acc = l.start;
   let idx = 0;
@@ -71,6 +66,36 @@ export const Subtitles2: React.FC<{lines: PlannedLine[]; frames: number; names?:
     if (f >= acc) idx = i;
     acc += len;
   });
+  return {line: l, until, chunks, idx};
+};
+
+export type Rect = {x0: number; y0: number; x1: number; y1: number};
+/** Alt yazı plakasının ekrandaki yaklaşık dikdörtgeni (yüz/etiket denetimi için; Inter ≈ 0,52 em ortalama harf genişliği). */
+export const subtitleRect = (text: string, o: Orientation, names = true): Rect => {
+  const S = safe2[o];
+  const W = o === 'vertical' ? 1080 : 1920;
+  const H = o === 'vertical' ? 1920 : 1080;
+  const maxW = W - 2 * S.subtitleSide;
+  const textW = text.length * S.subtitleFont * 0.52;
+  const rows = Math.max(1, Math.ceil(textW / (maxW - 60)));
+  const w = Math.min(maxW, (rows > 1 ? maxW - 60 : textW) + 60);
+  const h = rows * S.subtitleFont * 1.32 + (names ? 14 + 18 + S.subtitleFont * 0.62 * 1.3 + 4 + 4 : 36);
+  return {x0: (W - w) / 2, x1: (W + w) / 2, y0: H - S.subtitleBottom - h, y1: H - S.subtitleBottom};
+};
+
+/** Üst bandın (seri rozeti · konu · marka) ekrandaki dikdörtgeni; set objeleri bu şeride girmemeli */
+export const hudRect = (o: Orientation): Rect =>
+  o === 'vertical' ? {x0: safe2.vertical.side, x1: 1080 - safe2.vertical.side, y0: safe2.vertical.top, y1: safe2.vertical.top + 8 + 66} : {x0: 56, x1: 1920 - 56, y0: 28, y1: 96};
+
+/** Her zaman açık alt yazı bandı: o an konuşulan satır (+ isteğe bağlı konuşan adı). */
+export const Subtitles2: React.FC<{lines: PlannedLine[]; frames: number; names?: boolean}> = ({lines, frames, names = true}) => {
+  const f = useCurrentFrame();
+  const {width, height} = useVideoConfig();
+  const o: Orientation = height > width ? 'vertical' : 'horizontal';
+  const S = safe2[o];
+  const at = subtitleAt(lines, frames, f, S.maxChunk);
+  if (!at) return null;
+  const {line: l, until, chunks, idx} = at;
   // satır başındaki kesme bir kare önce düşer (Camera.resolveCues); alt yazı tam satır başında görünmeye başlar
   const appear = interpolate(f, [l.start - 1, l.start + 4], [0, 1], cl);
   const leave = interpolate(f, [until - 5, until], [1, 0], cl);
@@ -135,25 +160,38 @@ export const Bubble: React.FC<{text: string; head: Pt; start: number; end: numbe
   );
 };
 
+export type CalloutSide = 'left' | 'right';
+export type CalloutPos = 'above' | 'below';
+/** Etiket yerleşimi (saf): verilen tarafa/konuma göre yazı kutusu ve çizginin bittiği nokta. Seçici (scenes) ve çizim aynı hesabı kullanır. */
+export const calloutLayout = (p: Pt, text: string, o: Orientation, side: CalloutSide, pos: CalloutPos) => {
+  const S = safe2[o];
+  const width = o === 'vertical' ? 1080 : 1920;
+  const height = o === 'vertical' ? 1920 : 1080;
+  const fs = o === 'vertical' ? 36 : 32;
+  const tw = text.length * fs * 0.58 + 44;
+  const th = fs * 1.2 + fs * 0.56 + 6;
+  let lx = side === 'right' ? p.x + 120 : p.x - 120 - tw;
+  let ly = pos === 'below' ? p.y + 90 : p.y - 130;
+  lx = clamp(lx, S.side, width - S.side - tw - (o === 'vertical' ? 60 : 0));
+  ly = clamp(ly, S.top + (o === 'vertical' ? 90 : 10), height - S.bottom - 250); // dikey: üst bandın altında
+  const ex = lx + (side === 'right' ? 0 : tw);
+  const ey = ly + fs * 0.85;
+  return {fs, tw, th, lx, ly, ex, ey, box: {x0: lx, y0: ly, x1: lx + tw, y1: ly + th} as Rect};
+};
+/** Verilmezse taraf: nokta ekranın sağ yarısındaysa sola */
+export const defaultCalloutSide = (p: Pt, o: Orientation): CalloutSide => (p.x > (o === 'vertical' ? 1080 : 1920) * 0.55 ? 'left' : 'right');
+
 /** Set noktasına bağlı etiket: nokta + çizgi + yazı (yalnız çizimde görünen şeyi adlandırır) */
-export const CalloutView: React.FC<{p: Pt; text: string; start: number; end: number; side?: 'left' | 'right'; pos?: 'above' | 'below'}> = ({p, text, start, end, side, pos = 'above'}) => {
+export const CalloutView: React.FC<{p: Pt; text: string; start: number; end: number; side?: CalloutSide; pos?: CalloutPos}> = ({p, text, start, end, side, pos = 'above'}) => {
   const f = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const o: Orientation = height > width ? 'vertical' : 'horizontal';
-  const S = safe2[o];
   if (f < start || f > end) return null;
   const a = smooth(clamp((f - start) / 10));
   const lbl = easeOutBack(clamp((f - start - 6) / 10));
   const out = clamp((end - f) / 8);
-  const fs = o === 'vertical' ? 36 : 32;
-  const tw = text.length * fs * 0.58 + 44;
-  const sd = side ?? (p.x > width * 0.55 ? 'left' : 'right');
-  let lx = sd === 'right' ? p.x + 120 : p.x - 120 - tw;
-  let ly = pos === 'below' ? p.y + 90 : p.y - 130;
-  lx = clamp(lx, S.side, width - S.side - tw - (o === 'vertical' ? 60 : 0));
-  ly = clamp(ly, S.top + (o === 'vertical' ? 90 : 10), height - S.bottom - 250); // dikey: üst bandın altında
-  const ex = lx + (sd === 'right' ? 0 : tw);
-  const ey = ly + fs * 0.85;
+  const sd = side ?? defaultCalloutSide(p, o);
+  const {fs, lx, ly, ex, ey} = calloutLayout(p, text, o, sd, pos);
   const pulse = 1 + 0.18 * Math.sin(f * 0.2);
   return (
     <div style={{position: 'absolute', inset: 0, opacity: out}}>
