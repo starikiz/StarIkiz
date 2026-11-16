@@ -5,7 +5,7 @@
     "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/01-nermin.mp3",
     "sec": 2.769,
     "transcript": "Bir namızı e-devlette sorguladım. Kayıt çıkmadı",
-    "flag": null
+    "flag": "minor transcript mismatch on both takes (picked take: STT heard 'Bir namızı' for 'Binamızı'; other take heard 'e-devletle' for 'e-Devlet'te'); worth a listen"
   },
   {
     "by": "elif",

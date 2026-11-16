@@ -1,4 +1,220 @@
 {
+ "S2B01-Az-Hasarli-Riskli-Mi": [
+  {
+   "by": "hasan",
+   "text": "Hasar tespiti sonucu geldi: az hasarlı!",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/01-hasan.mp3",
+   "sec": 2.273
+  },
+  {
+   "by": "nermin",
+   "text": "Yani binamız riskli değil, öyle mi?",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/02-nermin.mp3",
+   "sec": 1.855
+  },
+  {
+   "by": "hasan",
+   "text": "Bilemedim… Elif Hanım’a soralım.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/03-hasan.mp3",
+   "sec": 2.038
+  },
+  {
+   "by": "elif",
+   "text": "Burada iki ayrı soru var.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/04-elif.mp3",
+   "sec": 1.489
+  },
+  {
+   "by": "elif",
+   "text": "Hasar tespiti, depremin binada bıraktığı hasara bakar.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/05-elif.mp3",
+   "sec": 3.736
+  },
+  {
+   "by": "elif",
+   "text": "Riskli yapı tespiti ise olası bir depremdeki riski değerlendirir.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/06-elif.mp3",
+   "sec": 4.206
+  },
+  {
+   "by": "nermin",
+   "text": "Yani hasar tespiti riski ölçmüyor.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/07-nermin.mp3",
+   "sec": 2.038
+  },
+  {
+   "by": "hasan",
+   "text": "Peki riskini nasıl öğreniriz?",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/08-hasan.mp3",
+   "sec": 1.489
+  },
+  {
+   "by": "elif",
+   "text": "Riskli yapı tespitiyle. Az hasarlı bir binada da yaptırılabilir.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/09-elif.mp3",
+   "sec": 4.31
+  },
+  {
+   "by": "hasan",
+   "text": "Demek “az hasarlı”, “riskli değil” demek değil.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/10-hasan.mp3",
+   "sec": 2.769
+  },
+  {
+   "by": "elif",
+   "text": "Riskli demek de değil. Bunu riskli yapı tespiti gösterir.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/11-elif.mp3",
+   "sec": 3.944
+  },
+  {
+   "by": "elif",
+   "text": "Binanızın durumunu birlikte netleştirelim.",
+   "file": "audio/s2/S2B01-Az-Hasarli-Riskli-Mi/12-elif.mp3",
+   "sec": 2.273
+  }
+ ],
+ "S2B02-eDevlet-Kayit-Yoksa": [
+  {
+   "by": "nermin",
+   "text": "Binamızı e-Devlet'te sorguladım. Kayıt çıkmadı!",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/01-nermin.mp3",
+   "sec": 2.769
+  },
+  {
+   "by": "elif",
+   "text": "Bu sorgu, bina riskli bulunduysa bunu gösterir.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/02-elif.mp3",
+   "sec": 3.474
+  },
+  {
+   "by": "nermin",
+   "text": "Demek ki binamız sağlam, değil mi?",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/03-nermin.mp3",
+   "sec": 1.829
+  },
+  {
+   "by": "elif",
+   "text": "Tespit yapılmadıysa, kayıt da olmaz.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/04-elif.mp3",
+   "sec": 2.612
+  },
+  {
+   "by": "elif",
+   "text": "Kayıt yok demek, bina sağlam demek değil.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/05-elif.mp3",
+   "sec": 2.821
+  },
+  {
+   "by": "nermin",
+   "text": "Peki, riskli mi değil mi, nasıl anlarız?",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/06-nermin.mp3",
+   "sec": 1.855
+  },
+  {
+   "by": "elif",
+   "text": "Riskli yapı tespitini öncelikle malikler yaptırır.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/07-elif.mp3",
+   "sec": 3.265
+  },
+  {
+   "by": "elif",
+   "text": "Lisanslı bir kuruluş binayı yerinde inceler.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/08-elif.mp3",
+   "sec": 2.717
+  },
+  {
+   "by": "elif",
+   "text": "Tespit yapılmamışsa sorguda kayıt da çıkmaz.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/09-elif.mp3",
+   "sec": 3.004
+  },
+  {
+   "by": "elif",
+   "text": "Yani kayıt olmaması, bir sağlamlık raporu değildir.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/10-elif.mp3",
+   "sec": 3.709
+  },
+  {
+   "by": "elif",
+   "text": "Binanızın durumunu birlikte netleştirelim.",
+   "file": "audio/s2/S2B02-eDevlet-Kayit-Yoksa/11-elif.mp3",
+   "sec": 2.325
+  }
+ ],
+ "S2B03-Donati-Korozyonu": [
+  {
+   "by": "hasan",
+   "text": "Kolondaki pası sıvayla kapatsak olur mu?",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/01-hasan.mp3",
+   "sec": 2.142
+  },
+  {
+   "by": "elif",
+   "text": "Bir bakalım. Bu leke, donatının paslandığını gösterebilir.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/02-elif.mp3",
+   "sec": 3.997
+  },
+  {
+   "by": "elif",
+   "text": "Pas, demirden fazla yer kaplar ve betonu içeriden iter.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/03-elif.mp3",
+   "sec": 3.762
+  },
+  {
+   "by": "elif",
+   "text": "Pas ilerlerse çatlak açılır, beton kabuk atar.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/04-elif.mp3",
+   "sec": 3.527
+  },
+  {
+   "by": "elif",
+   "text": "Donatının kesiti de incelir.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/05-elif.mp3",
+   "sec": 2.011
+  },
+  {
+   "by": "hasan",
+   "text": "Yani sıva bunu çözmez, gizler.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/06-hasan.mp3",
+   "sec": 2.116
+  },
+  {
+   "by": "elif",
+   "text": "Evet. Önce nedenini yerinde inceleyelim.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/07-elif.mp3",
+   "sec": 2.691
+  },
+  {
+   "by": "elif",
+   "text": "Yüzeydeki leke, içerideki pasın işareti olabilir.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/08-elif.mp3",
+   "sec": 3.579
+  },
+  {
+   "by": "elif",
+   "text": "Sıvayla kapatmak nemi de pası da gidermez.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/09-elif.mp3",
+   "sec": 2.586
+  },
+  {
+   "by": "elif",
+   "text": "Mevcut bina incelemesinde korozyon hesaba katılır.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/10-elif.mp3",
+   "sec": 3.683
+  },
+  {
+   "by": "elif",
+   "text": "Belirtisini görürseniz, yerinde mühendis incelemesi isteyin.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/11-elif.mp3",
+   "sec": 3.318
+  },
+  {
+   "by": "elif",
+   "text": "Gördüğünüz belirtiyi bize danışın.",
+   "file": "audio/s2/S2B03-Donati-Korozyonu/12-elif.mp3",
+   "sec": 1.933
+  }
+ ],
  "S2B04-Duvarda-Catlak": [
   {
    "by": "nermin",
