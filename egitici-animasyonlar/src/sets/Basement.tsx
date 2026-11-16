@@ -1798,7 +1798,7 @@ const HeroColumnBody: React.FC<{d: number; ins: number; lamp: number; id: (n: st
                   return <path key={i} d={`M${r2(barX - barW * 0.9)} ${r2(y)} l${r2(barW * 1.8)} -1.1`} stroke="#3A1A08" strokeWidth={0.35} opacity={0.35} />;
                 })}
                 {necks.map((ny, k) => (
-                  <g key={k} opacity={sLoss}>
+                  <g key={k} opacity={Math.min(1, sLoss * 1.8)}>
                     {/* boğumun iki yanında koyu pas çukuru: incelen kesit aydınlık çubuğa karşı koyu okunur */}
                     <ellipse cx={barX - barW * 0.9} cy={ny} rx={1.1} ry={2.6} fill="#1E0C03" opacity={0.85} />
                     <ellipse cx={barX + barW * 0.85} cy={ny} rx={0.9} ry={2.3} fill="#1E0C03" opacity={0.75} />

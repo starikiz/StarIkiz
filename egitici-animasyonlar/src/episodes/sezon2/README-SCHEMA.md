@@ -140,9 +140,10 @@ Kamera verilmezse setin konuşma kadrajı kullanılır (giriş `twoShot`, sokak 
 ```
 
 - Madde `at` verilmezse sırayla satır başlarında açılır (1. madde ↔ 1. satır). Konuşulan madde turuncu hapla vurgulanır (`highlight: false` kapatır), geçmiş maddeler hafif söner.
-- Varsayılan oyunculuk: Elif `elifBoard` noktasında; her madde açılırken tahtayı **işaret eder** (ön hazırlık + taşma ile), sonra `explain`'e döner ve kameraya bakar. Kendi oyunculuğunuz için `elif: {keys: [...]}` verin.
+- Varsayılan oyunculuk: Elif yatayda `elifBoard`, dikeyde `elifBoardV` noktasında (45 px içeride; dikey `board` kadrajı tahtayı ve Elif'in baş-gövdesini birlikte alır); her madde açılırken tahtayı **işaret eder** (ön hazırlık + taşma ile), sonra `explain`'e döner ve kameraya bakar. Kendi oyunculuğunuz için `elif: {keys: [...]}` verin.
 - Varsayılan kamera: `medium` → ilk maddede tahtaya yavaş push-in (`board` kadrajı) → son maddeden 2,5 sn sonra sahne sürüyorsa geri `medium`. Kendi kameranız için `camera` verin.
-- İsteğe bağlı ziyaretçi: `visitor: {who: 'nermin', expr: 'thinking'}` → dikeyde `visitorChairV`, yatayda `visitorChair` noktasında oturur. **Dikeyde** ziyaretçinin başı tahtanın sol alt köşesine biner: o bölgeye madde koymayın (kısa listelerde sorun olmaz).
+- İsteğe bağlı ziyaretçi: `visitor: {who: 'nermin', expr: 'thinking'}` → dikeyde `visitorBoardV` (visitorChairV'nin biraz solu, ~%8 küçük: başı tahtanın alt çerçevesinin altında, yüzü alt yazının üstünde), yatayda `visitorChair` noktasında oturur.
+- Zamanlama denetimi: bir kamera / ifade / yürüyüş anahtarı sahne sonundaki çıkış geçişi (sonraki sahne `fade` → son 8, `dip` → son 6 kare) başlamadan yerleşmiyorsa render günlüğüne `[S2 zamanlama]` uyarısı düşer. Satır başına (`at: 'L3'`) bağlı sert kesmeler bir kare önce düşer; alt yazı tam satır başında görünür.
 - `time`: `'day'` (varsayılan) · `'morning'` · `'evening'` · `'night'`. `tone: 'dark'` lacivert ekran yüzeyi.
 - **Yerleşim kısıtları:** başlık tek satır (≈ 22 karakter). Diyagramlı düzende madde ≤ 35 karakter (2 satır), diyagramsız ≤ 45 karakter. En fazla 4 madde. Elif işaret ederken tahtanın sağ alt köşesi elle örtülür; motor maddeleri o köşenin üstünde tutar.
 - `compare` düzeni: `left: {title, items[]}`, `right: {title, items[]}` (sütun başına 2–3 kısa madde). Sol sütun yeşil, sağ turuncu kenarlıdır.

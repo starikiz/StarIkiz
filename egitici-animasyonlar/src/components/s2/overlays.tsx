@@ -119,7 +119,7 @@ export const Bubble: React.FC<{text: string; head: Pt; start: number; end: numbe
   let x = head.x - w / 2;
   let y = head.y - h - (o === 'vertical' ? 150 : 110);
   x = clamp(x, S.side, width - S.side - w - (o === 'vertical' ? 60 : 0));
-  y = clamp(y, S.top + 20, height - S.bottom - h - 180);
+  y = clamp(y, S.top + (o === 'vertical' ? 90 : 20), height - S.bottom - h - 180); // dikey: üst bandın (y 228–290) altında
   const tailX = clamp(head.x, x + 40, x + w - 40);
   return (
     <div style={{position: 'absolute', left: x, top: y, width: w, opacity: Math.min(1, p * 1.4) * out, transform: `scale(${0.6 + 0.4 * p})`, transformOrigin: `${tailX - x}px ${h + 30}px`}}>
@@ -151,7 +151,7 @@ export const CalloutView: React.FC<{p: Pt; text: string; start: number; end: num
   let lx = sd === 'right' ? p.x + 120 : p.x - 120 - tw;
   let ly = pos === 'below' ? p.y + 90 : p.y - 130;
   lx = clamp(lx, S.side, width - S.side - tw - (o === 'vertical' ? 60 : 0));
-  ly = clamp(ly, S.top + 10, height - S.bottom - 250);
+  ly = clamp(ly, S.top + (o === 'vertical' ? 90 : 10), height - S.bottom - 250); // dikey: üst bandın altında
   const ex = lx + (sd === 'right' ? 0 : tw);
   const ey = ly + fs * 0.85;
   const pulse = 1 + 0.18 * Math.sin(f * 0.2);

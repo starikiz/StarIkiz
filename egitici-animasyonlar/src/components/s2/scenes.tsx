@@ -302,7 +302,7 @@ export const CtaSceneView: React.FC<{scene: CtaScene; plan: ScenePlan}> = ({scen
           fontFamily: theme.font,
           color: theme.ink,
           textAlign: sideText ? 'left' : 'center',
-          padding: v ? `${withElif ? sp.top + 70 : sp.top}px ${sp.side}px ${sp.bottom}px` : `120px 900px 170px 140px`,
+          padding: v ? `${withElif ? sp.top + 115 : sp.top}px ${sp.side}px ${sp.bottom}px` : `120px 900px 170px 140px`,
         }}
       >
         <div style={{transform: `scale(${0.85 + 0.15 * p})`, opacity: clamp(p * 1.3), transformOrigin: sideText ? 'left center' : 'center top'}}>
