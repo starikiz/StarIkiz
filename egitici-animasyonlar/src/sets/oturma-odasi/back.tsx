@@ -40,6 +40,8 @@ export const Shell: React.FC<{u: string; pal: Pal; time: TimeOfDay}> = ({u, pal,
     }
   }
   const col = L.column;
+  /** duvarın kendi tonunun koyusu (yalnız değer düşer; shade() maviye kaydırır, burada istenmez) */
+  const wallDk = mix(pal.wall, '#000', 0.3);
   return (
     <g>
       <defs>
@@ -70,25 +72,25 @@ export const Shell: React.FC<{u: string; pal: Pal; time: TimeOfDay}> = ({u, pal,
       <rect x={-50} y={-50} width={W + 100} height={CEIL + 50} fill={`url(#${u}ceil)`} />
       {/* duvar */}
       <rect x={-50} y={CEIL} width={W + 100} height={BASE - CEIL} fill={`url(#${u}wallv)`} />
-      {/* boya dokusu: ince kumlama + geniş lekeler (sade) */}
-      <rect x={0} y={CEIL} width={W} height={BASE - CEIL} filter={`url(#${u}tex)`} opacity={0.35} />
-      <rect x={0} y={CEIL} width={W} height={BASE - CEIL} filter={`url(#${u}texL)`} opacity={0.16} />
-      {/* ---- ışık düşüşü: pencereden (sağ) uzaklaştıkça duvar sıcak-kahve kararır */}
+      {/* ---- ışık düşüşü: pencereden (sağ) uzaklaştıkça duvar AYNI tonda kararır (yalnız değer, renk değişmez).
+           Çatlak duvarı (wallA): vitrin tarafında shade 0.07 → kolona 40 px kala shade 0.02. */}
       <linearGradient id={`${u}wallfall`} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={2000} y2={0}>
-        <stop offset="0" stopColor="#3C2819" stopOpacity={eve ? 0.3 : 0.18} />
-        <stop offset="0.5" stopColor="#3C2819" stopOpacity={eve ? 0.12 : 0.06} />
-        <stop offset="1" stopColor="#3C2819" stopOpacity={0} />
+        <stop offset="0" stopColor={wallDk} stopOpacity={eve ? 0.45 : 0.32} />
+        <stop offset={L.wallA.x0 / 2000} stopColor={wallDk} stopOpacity={0.19} />
+        <stop offset={(col.x0 - 40) / 2000} stopColor={wallDk} stopOpacity={0.05} />
+        <stop offset="1" stopColor={wallDk} stopOpacity={0} />
       </linearGradient>
       <linearGradient id={`${u}wallR`} gradientUnits="userSpaceOnUse" x1={2180} y1={0} x2={2420} y2={0}>
-        <stop offset="0" stopColor="#3C2819" stopOpacity={0} />
-        <stop offset="1" stopColor="#3C2819" stopOpacity={eve ? 0.26 : 0.1} />
+        <stop offset="0" stopColor={wallDk} stopOpacity={0} />
+        <stop offset="1" stopColor={wallDk} stopOpacity={eve ? 0.5 : 0.3} />
       </linearGradient>
       <linearGradient id={`${u}wallTop`} gradientUnits="userSpaceOnUse" x1={0} y1={CEIL} x2={0} y2={900}>
-        <stop offset="0" stopColor="#000" stopOpacity={0.12} />
-        <stop offset="1" stopColor="#000" stopOpacity={0} />
+        <stop offset="0" stopColor={wallDk} stopOpacity={0.3} />
+        <stop offset="1" stopColor={wallDk} stopOpacity={0} />
       </linearGradient>
-      <radialGradient id={`${u}bounce`} gradientUnits="userSpaceOnUse" cx={1560} cy={1120} r={600}>
-        <stop offset="0" stopColor="#FFE2B0" stopOpacity={0.18} />
+      <radialGradient id={`${u}bounce`} gradientUnits="userSpaceOnUse" cx={1450} cy={1120} r={1000}>
+        <stop offset="0" stopColor="#FFE2B0" stopOpacity={0.16} />
+        <stop offset="0.55" stopColor="#FFE2B0" stopOpacity={0.07} />
         <stop offset="1" stopColor="#FFE2B0" stopOpacity={0} />
       </radialGradient>
       <filter id={`${u}corner`} x="-5%" y="-50%" width="110%" height="200%">
@@ -98,28 +100,45 @@ export const Shell: React.FC<{u: string; pal: Pal; time: TimeOfDay}> = ({u, pal,
       <rect x={2180} y={CEIL} width={270} height={BASE - CEIL} fill={`url(#${u}wallR)`} />
       <rect x={-50} y={CEIL} width={W + 100} height={300} fill={`url(#${u}wallTop)`} />
       {/* duvar–tavan ve duvar–zemin köşelerinde yumuşak gölge (≈80 px) */}
-      <rect x={-100} y={CEIL - 30} width={W + 200} height={70} fill="#2A1C12" opacity={0.2} filter={`url(#${u}corner)`} />
       <rect x={-100} y={BASE - 80} width={W + 200} height={90} fill="#2A1C12" opacity={0.16} filter={`url(#${u}corner)`} />
-      {!eve && <rect x={900} y={CEIL} width={1300} height={BASE - CEIL} fill={`url(#${u}bounce)`} style={{mixBlendMode: 'screen'}} />}
-      {/* ---- kiriş: duvar düzleminde hafif sarkık bant (alt yüz + altına düşen gölge) → birleşim sıvalıyken de okunur */}
-      <rect x={-50} y={CEIL} width={W + 100} height={L.beamBottom - CEIL} fill={tint(pal.wall, 0.05)} opacity={0.55} />
-      <rect x={-50} y={L.beamBottom - 5} width={W + 100} height={5} fill={tint(pal.wall, 0.18)} />
-      <linearGradient id={`${u}soffit`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={wall.d} stopOpacity={0.3} />
-        <stop offset="1" stopColor={wall.d} stopOpacity={0} />
-      </linearGradient>
-      <rect x={-50} y={L.beamBottom} width={W + 100} height={20} fill={`url(#${u}soffit)`} />
+      {!eve && <rect x={400} y={CEIL} width={1800} height={BASE - CEIL} fill={`url(#${u}bounce)`} style={{mixBlendMode: 'screen'}} />}
       {/* ---- kolon (pilaster): ışık sağdan → yüzü bir ton açık, sol dönüş yüzü gölgede, duvara düşen yumuşak gölge */}
       <linearGradient id={`${u}colsh`} x1="1" y1="0" x2="0" y2="0">
         <stop offset="0" stopColor={wall.d} stopOpacity={0.32} />
         <stop offset="1" stopColor={wall.d} stopOpacity={0} />
       </linearGradient>
       <rect x={col.x0 - 34} y={L.beamBottom + 4} width={26} height={BASE - L.beamBottom - 4} fill={`url(#${u}colsh)`} />
-      <rect x={col.x0} y={L.beamBottom} width={col.x1 - col.x0} height={BASE - L.beamBottom} fill={tint(pal.wall, 0.05)} opacity={0.8} />
+      <rect x={col.x0} y={L.beamBottom} width={col.x1 - col.x0} height={BASE - L.beamBottom} fill={tint(pal.wall, 0.03)} />
       <rect x={col.x0 - 8} y={L.beamBottom} width={8} height={BASE - L.beamBottom} fill={shade(pal.wall, 0.12)} />
       <rect x={col.x1 - 9} y={L.beamBottom} width={9} height={BASE - L.beamBottom} fill={tint(pal.wall, 0.08)} />
-      {/* kiriş alt yüzü kolonun üstünde biter (köşe) */}
-      <rect x={col.x0 - 8} y={L.beamBottom - 5} width={col.x1 - col.x0 + 8} height={5} fill={tint(pal.wall, 0.12)} />
+      {/* ---- sarkık kiriş (3 ton): ön yüz açık · alt yüz şeridi koyu · altında duvara düşen gölge · alt ön kenarda ışık çizgisi */}
+      <linearGradient id={`${u}soffit`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={shade(pal.wall, 0.18)} stopOpacity={0.8} />
+        <stop offset="1" stopColor={shade(pal.wall, 0.18)} stopOpacity={0} />
+      </linearGradient>
+      <rect x={-50} y={CEIL} width={W + 100} height={L.beamBottom - 14 - CEIL} fill={tint(pal.wall, 0.04)} />
+      {/* alt yüz: kolonun üstünde kesilir (kolon kirişe girer) */}
+      {[[-50, col.x0 - 8], [col.x1, W + 50]].map(([a, b]) => (
+        <g key={a}>
+          <rect x={a} y={L.beamBottom} width={b - a} height={34} fill={`url(#${u}soffit)`} />
+          <rect x={a} y={L.beamBottom - 14} width={b - a} height={14} fill={shade(pal.wall, 0.12)} />
+        </g>
+      ))}
+      <rect x={-50} y={L.beamBottom - 17} width={W + 100} height={3} fill={tint(pal.wall, 0.2)} />
+      {/* kolonun kirişe girdiği köşe: dikey gölge + kolon başında alt yüz yok (yüzey sürekli) */}
+      <rect x={col.x0 - 8} y={L.beamBottom - 14} width={col.x1 - col.x0 + 8} height={14} fill={tint(pal.wall, 0.03)} />
+      <linearGradient id={`${u}jointv`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={shade(pal.wall, 0.3)} stopOpacity={0} />
+        <stop offset="0.45" stopColor={shade(pal.wall, 0.3)} stopOpacity={0.7} />
+        <stop offset="1" stopColor={shade(pal.wall, 0.3)} stopOpacity={0} />
+      </linearGradient>
+      <rect x={col.x0 - 8} y={L.beamBottom - 30} width={6} height={70} fill={`url(#${u}jointv)`} />
+      <rect x={col.x1 - 2} y={L.beamBottom - 30} width={4} height={60} fill={tint(pal.wall, 0.25)} opacity={0.6} />
+      {/* boya dokusu: bütün duvar düzlemlerinde (duvar, kolon, kiriş) AYNI opaklıkta — kolon üstte çizildiği için en sona */}
+      <rect x={0} y={CEIL} width={W} height={BASE - CEIL} filter={`url(#${u}tex)`} opacity={0.12} />
+      <rect x={0} y={CEIL} width={W} height={BASE - CEIL} filter={`url(#${u}texL)`} opacity={0.06} />
+      {/* tavan–duvar köşesi */}
+      <rect x={-100} y={CEIL - 30} width={W + 200} height={70} fill="#2A1C12" opacity={0.2} filter={`url(#${u}corner)`} />
       {/* kartonpiyer */}
       <rect x={-50} y={CEIL - 20} width={W + 100} height={20} fill={pal.cornice} />
       <rect x={-50} y={CEIL - 20} width={W + 100} height={5} fill={tint(pal.cornice, 0.3)} />

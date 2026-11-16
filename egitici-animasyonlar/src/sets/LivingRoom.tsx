@@ -9,7 +9,7 @@ import {useCurrentFrame} from 'remotion';
 import type {CameraFrame, SetConstants, SetProps, TimeOfDay} from './contracts';
 import {Nermin} from '../characters/Nermin';
 import type {NerminProps} from '../characters/Nermin';
-import {BASE, CEIL, CHAR_SCALE, FLOOR_Y, H, HZ, L, P, PXM, W, floorYAt, hY, paletteFor, px, py, scaleAt, tones} from './oturma-odasi/geo';
+import {BASE, CEIL, CHAR_SCALE, FLOOR_Y, H, HZ, L, NERMIN_HEIGHT, P, PXM, W, floorYAt, hY, paletteFor, px, py, scaleAt, tones} from './oturma-odasi/geo';
 import {shade} from '../characters/shared';
 import {
   Cabinet,
@@ -33,7 +33,7 @@ import {
   WindowWall,
 } from './oturma-odasi/back';
 import {CRACK_ANCHORS, CrackDebris, CrackKind, WallCracks, WallCutaway, cutawayObjectFade} from './oturma-odasi/crack';
-import {Atmosphere, Foreground, SunPatch, SUN_PATCH, WallLight} from './oturma-odasi/front';
+import {Atmosphere, FG_EXTENT, Foreground, LampPools, SunPatch, SUN_PATCH, WallLight} from './oturma-odasi/front';
 
 export type LivingRoomProps = SetProps & {
   /** duvar çatlağı: kılcal sıva (dolgu duvar–kolon/kiriş birleşiminde) ya da kolon-kiriş köşesinden inen diyagonal (X) çatlak */
@@ -119,16 +119,35 @@ export const LivingRoom: React.FC<LivingRoomProps> = (p) => {
         <SunPatch u={uid} time={time} glow={glow} />
         <Sofa u={uid} pal={pal} frame={frame} />
         <SideTable u={uid} pal={pal} frame={frame} time={time} glow={glow} seed={seed} />
+        <LampPools u={uid} time={time} glow={glow} frame={frame} seed={seed} />
       </g>
     </g>
   );
 };
 
+/** Nermin'in `sit` pozundaki sandalyenin ahşap rengi (Nermin.tsx C.wood ve onun shade() tonu) */
+const NERMIN_CHAIR_WOOD = ['#8C5B3B', shade('#8C5B3B')];
+/**
+ * Sandalye gruplarını seçen CSS seçicisi (yalnız `[data-lr-sit]` sarmalayıcısının içinde).
+ * Doğrulandığı yapı (Nermin.tsx, 2026-11): rim filtresi grubu `g[filter="url(#…rim)"]` → ilk üç çocuk
+ * <Chair part="back"/"seat"/"front"> grupları. Yapıya bağımlılığı azaltmak için sıra (nth-child) KULLANILMAZ:
+ * bir grup ancak (1) rim filtresi grubunun doğrudan çocuğuysa, (2) içinde sandalye ahşabı dolgusu varsa ve
+ * (3) içinde ten/etek gradyanı (`…gs)` / `…gk)`) YOKSA gizlenir. Böylece Nermin'e sarmalayıcı grup eklenirse
+ * bacak/etek/gövde asla gizlenmez; en kötü durumda sandalye yeniden görünür. Geliştirme sayfası
+ * (LivingRoomSheet → SitCheck) eşleşen grup sayısını denetler ve 3 değilse kırmızı uyarı çizer.
+ */
+export const NERMIN_CHAIR_SELECTOR =
+  '[data-lr-sit] g[filter$="rim)"] > g:has(' +
+  NERMIN_CHAIR_WOOD.map((c) => `path[fill="${c}" i]`).join(', ') +
+  '):not(:has([fill$="gs)"], [fill$="gk)"]))';
+/** beklenen gizli grup sayısı (sandalye arkalığı, oturak, ön ayaklar) */
+export const NERMIN_CHAIR_GROUPS = 3;
+
 /**
  * Nermin'i kanepeye oturtur. Nermin'in `sit` pozundaki tahta sandalye karakterin parçasıdır; kanepede
- * görünmemesi için yalnızca o üç sandalye grubu CSS ile gizlenir (karakter dosyası değişmez).
- * Yalnızca Nermin + pose='sit' için. Nermin'in iç yapısı değişirse sandalye yeniden görünür (zararsız geri düşüş).
- * TODO (karakter sahibi): `chair?: boolean` prop'u gelince CSS seçicisi kaldırılmalı.
+ * görünmemesi için o sandalye grupları CSS ile gizlenir (karakter dosyası değişmez) — bkz. NERMIN_CHAIR_SELECTOR.
+ * Yalnızca Nermin + pose='sit' için.
+ * TODO (karakter sahibi): NerminProps'a `chair?: boolean` gelince CSS seçicisi kaldırılmalı.
  * Oturma hissi: minderde çöküntü (kalçanın arkasında koyu yay + ön yüzde kıvrımlar), sağ kol dış uyluğun önüne biner,
  * karakterin kendi zemin gölgesi kapatılır (çift gölge olmasın).
  */
@@ -146,7 +165,7 @@ export const NerminOnSofa: React.FC<Omit<NerminProps, 'pose'> & {time?: TimeOfDa
   const ay = py(ah, d1);
   const by = py(hY(0.13), d1);
   return (
-    <g className="lr-sofa-sit">
+    <g className="lr-sofa-sit" data-lr-sit="">
       {/* minder çöküntüsü: kalçanın arkasında koyu oturak boşluğu + basınç gölgesi */}
       <ellipse cx={x + 6} cy={g.seatBackY + 14} rx={120 * k} ry={16} fill={so.d} opacity={0.85} />
       <ellipse cx={x - 4} cy={(g.seatBackY + g.seatFrontY) / 2 + 6} rx={135 * k} ry={22} fill="#000" opacity={0.2} />
@@ -162,7 +181,7 @@ export const NerminOnSofa: React.FC<Omit<NerminProps, 'pose'> & {time?: TimeOfDa
           strokeLinecap="round"
         />
       ))}
-      <style>{'.lr-sofa-sit > g > g > g > g[filter] > g:nth-child(-n+3){display:none}'}</style>
+      <style>{`${NERMIN_CHAIR_SELECTOR}{display:none}`}</style>
       <Nermin {...props} pose="sit" shadow={false} />
       {/* kanepenin sağ kolu dış uyluğun önüne biner (oturduğunu okutur) */}
       <path d={`M ${ax0} ${ay + 14} Q ${ax0} ${ay - 10} ${ax0 + 18} ${ay - 12} L ${ax1 - 18} ${ay - 12} Q ${ax1} ${ay - 10} ${ax1} ${ay + 14} L ${ax1} ${by} L ${ax0} ${by} Z`} fill={so.b} />
@@ -176,21 +195,22 @@ export const NerminOnSofa: React.FC<Omit<NerminProps, 'pose'> & {time?: TimeOfDa
 };
 
 /**
- * Karakterin zemine temas gölgesi — ışık sağdan, gölge 15 px sola kayık. İki elips: koyu temas + geniş yumuşak.
+ * Karakterin zemine temas gölgesi — ışık sağdan, gölge 15·scale px sola kayık. İki elips, ikisi de `multiply`:
+ * geniş yumuşak + sıkı koyu temas (#000). Multiply sayesinde açık parkede de koyu lacivert halı bordüründe de okunur.
  * Karakterden ÖNCE çizin (arka katmandan sonra).
  */
 export const LivingRoomGroundShadow: React.FC<{x: number; y: number; scale?: number; time?: TimeOfDay}> = ({x, y, scale = 1, time = 'day'}) => {
   const id = 'lrgs' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const eve = time === 'evening' || time === 'night';
   return (
-    <g>
+    <g style={{mixBlendMode: 'multiply'}}>
       <defs>
         <filter id={id} x="-50%" y="-200%" width="200%" height="500%">
-          <feGaussianBlur stdDeviation={8} />
+          <feGaussianBlur stdDeviation={8 * scale} />
         </filter>
       </defs>
-      <ellipse cx={x - 15} cy={y + 2} rx={110 * scale} ry={22} fill="#1A0E08" opacity={eve ? 0.24 : 0.18} filter={`url(#${id})`} />
-      <ellipse cx={x - 15 * 0.6} cy={y + 1} rx={70 * scale} ry={14} fill="#1A0E08" opacity={0.35} />
+      <ellipse cx={x - 15 * scale} cy={y + 2} rx={110 * scale} ry={22 * scale} fill="#2A1A10" opacity={eve ? 0.42 : 0.34} filter={`url(#${id})`} />
+      <ellipse cx={x - 9 * scale} cy={y + 1} rx={70 * scale} ry={12 * scale} fill="#000" opacity={0.5} />
     </g>
   );
 };
@@ -232,7 +252,8 @@ export const frameViewBox = (f: CameraFrame, outW: number, outH: number) => {
 };
 
 const sofaSitY = 1800;
-const S = (x: number, y: number, facing: 'left' | 'right') => ({x, y, scale: scaleAt(y), facing});
+/** h: boy katsayısı (Nermin = NERMIN_HEIGHT ≈ 0.95 → Elif'ten %5 kısa) */
+const S = (x: number, y: number, facing: 'left' | 'right', h = 1) => ({x, y, scale: +(scaleAt(y) * h).toFixed(3), facing});
 
 export const LIVING_ROOM = {
   size: {w: W, h: H},
@@ -251,11 +272,11 @@ export const LIVING_ROOM = {
     elifWall: S(560, 1820, 'right'),
     /** Nermin kanepenin sağ kolu önünde, çatlağın alt yarısının altında ayakta; sola (duvara) bakar — flip.
      *  Kolon yüzü (1330–1500) ve tablet açıkta kalır. */
-    nerminWall: S(1262, 1806, 'left'),
+    nerminWall: S(1262, 1806, 'left', NERMIN_HEIGHT),
     /** Nermin kanepenin önünde, Elif'e yakın (dikey iki kişilik çekim için); başı çatlağın altında kalır */
-    nerminWallNear: S(1190, 1812, 'left'),
+    nerminWallNear: S(1190, 1812, 'left', NERMIN_HEIGHT),
     /** Nermin kanepenin sağ minderinde oturur — NerminOnSofa ile (ayaklar kanepe ayaklarının hemen önünde); çatlak başının üstünde kalır */
-    nerminSofa: S(1140, sofaSitY, 'left'),
+    nerminSofa: S(1140, sofaSitY, 'left', NERMIN_HEIGHT),
     /** Elif odanın ortasında, kanepedeki Nermin'e döner (halının arka yarısı) */
     elifCenter: S(760, 1880, 'right'),
     /** ziyaretçi / Hasan: pencerenin önü, güneş lekesinin içi */
@@ -283,6 +304,8 @@ export const LIVING_ROOM = {
     socket: SOCKET,
     rug: RUG_CORNERS,
     sunPatch: SUN_PATCH,
+    /** ön plan objelerinin kapladığı alanlar (layer='front'; bitki x < elifWall.x − 260) */
+    foreground: FG_EXTENT,
   },
   /** ışık: gündüz pencere (sağ), akşam abajur (sağ) + avize → karakter rim'i sağdan sıcak (varsayılan) */
   light: {
@@ -305,8 +328,12 @@ export const LIVING_ROOM = {
     // görünen alan = (1080/zoom) × (1920/zoom)
     vertical: {
       wide: {x: 980, y: 1200, zoom: 0.9},
-      /** iki kişi + birleşim + kolonun tamamı (1330–1500): x 420–1500, y 340–2260; Elif solda ≈40 px pay */
-      twoShotWall: {x: 960, y: 1300, zoom: 1.0},
+      /**
+       * iki kişi + birleşim: x 390–1470, y 460–2380. Kolonun 1330–1470 kısmı görünür (birleşim için yeterli);
+       * tavan şeridi ≈140 px, X çatlağın başı ≈%16'da, Elif'in sol kenarı ≈85 px içeride (güvenli %6 = 65 px),
+       * ayaklar ≈%71'de (altyazı çizgisi %78'in üstünde); yan sehpa tamamen dışarıda. Bulanık orta sehpa altyazı bandını doldurur.
+       */
+      twoShotWall: {x: 930, y: 1420, zoom: 1.0},
       sofa: {x: 1260, y: 1400, zoom: 1.6},
       /** kılcal çatlak kadraj ortasında (sağ ikon şeridinden uzak) */
       hairlineClose: {x: 1330, y: 1020, zoom: 2.2},
@@ -318,6 +345,11 @@ export const LIVING_ROOM = {
     horizontal: {
       /** x 133–2267, y 690–1890: ayaklar altında ≈60 px, her yanda ≈130 px kaydırma payı */
       wide: {x: 1200, y: 1290, zoom: 0.9},
+      /**
+       * YALNIZ SABİT kuruluş (establishing) karesi — kahraman görseli: x 0–2400, y 610–1960, setin tamamı.
+       * Kaydırma payı SIFIR: kamera hareketi gereken çekimlerde `wide` kullanın.
+       */
+      hero: {x: 1200, y: 1285, zoom: 0.8},
       /** x 40–2060, y 722–1858: birleşim ve ayaklar birlikte (x ≥ 1010 kalmalı) */
       twoShotWall: {x: 1050, y: 1290, zoom: 0.95},
       /** y 1048–1912: oturan Nermin + ortadaki Elif ayaklarıyla; kılcal çatlağın ucu (1290,1300) içeride */

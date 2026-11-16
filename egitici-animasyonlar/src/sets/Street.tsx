@@ -42,10 +42,15 @@ export const STREET = {
   scaleAt,
   horizonY: HORIZON_Y,
   spots: {
-    elif: {x: 690, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
-    hasan: {x: 1520, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
-    // 9:16 ikili kadrajı için Hasan (sağdaki Reels/TikTok düğme sütunundan uzak)
-    hasanDikey: {x: 1410, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
+    // diyalog ikilisi (16:9 orta): Elif bant pencere 1'in solunda (pencereyi örtmez, sağ eliyle gösterir), Hasan giriş önünde
+    elif: {x: 790, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
+    hasan: {x: 1420, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
+    // 9:16 ikili kadrajı (frames.vertical.ikili): ikisi de güvenli bölgede, sağdaki düğme sütunundan uzak
+    elifDikey: {x: 800, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
+    hasanDikey: {x: 1400, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
+    // kahraman kare (frames.horizontal.hero): biraz geride (çatı + ayaklar aynı kadrajda), dükkân ve bant pencereler aralarında
+    elifHero: {x: 780, y: 1815, scale: scaleAt(1815), facing: 'right'},
+    hasanHero: {x: 1425, y: 1815, scale: scaleAt(1815), facing: 'left'},
     nermin: {x: 1740, y: FLOOR_Y + 20, scale: scaleAt(FLOOR_Y + 20), facing: 'left'},
     // ön plana yakın (daha büyük) — tek kişilik orta plan / anlatım. Kadrajları: frames.*.onSol / frames.*.onSag
     onSol: {x: 640, y: 2010, scale: scaleAt(2010), facing: 'right'},
@@ -110,7 +115,7 @@ export const STREET = {
   frames: {
     vertical: {
       genis: fr(1170, 1200, 0.8), // tüm bina + iki karakter (1350×2400)
-      ikili: fr(1120, 1330, 1.0), // Elif + Hasan (hasanDikey spot'u ile), bina alt katları
+      ikili: fr(1110, 1300, 1.0), // elifDikey + hasanDikey; pencere x 570–1650, y 340–2260 (ayaklar çıktı y≈1500, kule üstü ≈276)
       bina: fr(1200, 1170, 1.25), // bina tam boy (xray için)
       zeminKat: fr(1200, 1400, 1.6), // dükkân/yumuşak kat
       kisaKolon: fr(1040, 1500, 2.6), // bant pencere + kısa kolon B2
@@ -121,7 +126,8 @@ export const STREET = {
     },
     horizontal: {
       genis: fr(1200, 1272, 0.8), // 2400×1350: çatıdan ön kaldırıma (alt kenar 1947)
-      orta: fr(1110, 1480, 1.2), // iki karakter tam boy + zemin + bodrum (alt kenar 1930)
+      orta: fr(1160, 1480, 1.2), // diyalog: iki karakter tam boy + dükkân + bodrum (x 360–1960: çınar gövdesi dışarıda, alt kenar 1930)
+      hero: fr(1150, 1240, 0.84), // kahraman kare: çatı (depolar, uydu, parapet) + gökyüzü + elifHero/hasanHero ayakları (y 597–1883)
       bina: fr(1200, 1140, 1.0), // bina tam boy (xray için)
       zeminKat: fr(1200, 1420, 1.9),
       kisaKolon: fr(1050, 1528, 3.2),
@@ -152,6 +158,22 @@ export const StreetCharacterGrade: React.FC<{time?: SetProps['time']; children: 
         </filter>
       </defs>
       <g filter={`url(#stcg${uid})`}>{children}</g>
+    </g>
+  );
+};
+
+/** Karakter temas gölgesi: keskin çekirdek + yumuşak dış elips, güneşten (sağ üst) uzağa, sola kaydırılmış.
+ *  Karakterden ÖNCE (back katmanından sonra) çizin. */
+export const StreetContactShadow: React.FC<{x: number; y: number; scale: number; time?: SetProps['time']}> = ({x, y, scale, time = 'day'}) => {
+  const k = scale / CHAR_SCALE;
+  const lit = time === 'evening' || time === 'night';
+  const col = lit ? '#1C1530' : '#3B2F5C';
+  const dx = (lit ? -10 : -26) * k;
+  return (
+    <g>
+      <ellipse cx={x + dx * 1.4} cy={y + 3 * k} rx={120 * k} ry={22 * k} fill={col} opacity={0.14} />
+      <ellipse cx={x + dx} cy={y + 2 * k} rx={78 * k} ry={13 * k} fill={col} opacity={0.2} />
+      <ellipse cx={x + dx * 0.4} cy={y + 1} rx={52 * k} ry={7 * k} fill={col} opacity={0.3} />
     </g>
   );
 };

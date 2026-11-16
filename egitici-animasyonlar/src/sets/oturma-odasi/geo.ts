@@ -32,7 +32,10 @@ export const depthAtFloorY = (y: number) => DW * (1 - (BASE - HZ) / (y - HZ));
 
 /** varsayılan durma çizgisi ve bu çizgideki karakter ölçeği */
 export const FLOOR_Y = 1800;
-export const CHAR_SCALE = 0.92;
+/** 820 px × 0.97 ≈ 795 px; y=1800'de sAt≈1.19 → 1 m ≈ 495 px → Elif ≈ 1.61 m (tavan 2.65 m, vitrin 1.95 m) */
+export const CHAR_SCALE = 0.97;
+/** Nermin (yaşlı) Elif'ten ≈ %5 kısa — iki kişilik çekimlerde kuşak farkı okunsun */
+export const NERMIN_HEIGHT = 0.95;
 /** zeminde y'de duran karakterin ölçeği (perspektif) */
 export const scaleAt = (y: number) => +(CHAR_SCALE * (y - HZ) / (FLOOR_Y - HZ)).toFixed(3);
 
@@ -73,8 +76,8 @@ export const mul = (a: string, b: string) => {
 export const gradeFor = (time: TimeOfDay) => (c: string): string => {
   switch (time) {
     case 'evening':
-      // sıcak kahve-bej (#B9946E) ortam, koyu gölgeler — lamba havuzları ayrıca eklenir
-      return mix(mul(c, '#C29A78'), '#2B1E24', 0.14);
+      // sıcak kahve-bej ortam; koyu köşeler (vinyet) ve sarı lamba havuzları front/WallLight'ta ayrıca eklenir
+      return mix(mul(c, '#CBA27C'), '#2B1E24', 0.12);
     case 'night':
       return mix(mul(c, '#6F7499'), '#141A2E', 0.25);
     case 'morning':

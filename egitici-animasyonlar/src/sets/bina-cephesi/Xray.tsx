@@ -11,10 +11,13 @@ import type {Ctx} from './ctx';
 const CREAM = '#F4F1EA';
 const ORANGE = '#F2A93B';
 const SLABC = '#DCD5C6';
-// İç hacim: serinin "plan/mavi baskı" tonuna yakın, gündüz anahtarını bozmayan açık lacivert
-const NAVY = '#2E4560';
-const NAVY2 = '#3A5676';
-const INFILL = '#4A6584';
+// İç hacim: sıcak arduvaz gri (setin sıcak paletinde kalır; krem kolon + turuncu kiriş üstünde net okunur)
+const INTERIOR = '#5E5852';
+const INTERIOR2 = '#6E6760';
+// hayalet cephe: yarı saydam sıcak gri dolgu + açık mavi boşluklar
+const INFILL = '#CFC6B6';
+const OPENING = tint('#8FB3D9', 0.5);
+const PERDE = '#7F8DA3'; // bodrum perde duvarı (açık beton)
 const SOIL = '#6B5644';
 const SOIL_LIP = '#2E241C';
 const WARN = '#E5534B';
@@ -53,7 +56,7 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
       <defs>
         <pattern id={id('brick')} width="24" height="12" patternUnits="userSpaceOnUse">
           <rect width="24" height="12" fill={INFILL} />
-          <path d="M0 0.5 H24 M0 6.5 H24 M6 0 V6 M18 6 V12" stroke={tint(INFILL, 0.12)} strokeWidth="1" opacity="0.8" />
+          <path d="M0 0.5 H24 M0 6.5 H24 M6 0 V6 M18 6 V12" stroke={shade(INFILL, 0.22)} strokeWidth="1" opacity="0.9" />
         </pattern>
         <pattern id={id('soil')} width="30" height="30" patternUnits="userSpaceOnUse">
           <rect width="30" height="30" fill={SOIL} />
@@ -63,10 +66,11 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
           <circle cx="11" cy="24" r="1.6" fill={shade(SOIL, 0.12)} />
         </pattern>
         <pattern id={id('perde')} width="40" height="20" patternUnits="userSpaceOnUse">
-          <rect width="40" height="20" fill="#6A7A90" />
-          <circle cx="10" cy="10" r="1.6" fill="#55657A" />
-          <circle cx="30" cy="10" r="1.6" fill="#55657A" />
-          <path d="M0 0.5 H40" stroke="#7D8DA2" strokeWidth="1" />
+          <rect width="40" height="20" fill={PERDE} />
+          <circle cx="10" cy="10" r="1.6" fill={tint(PERDE, 0.25)} />
+          <circle cx="30" cy="10" r="1.6" fill={tint(PERDE, 0.25)} />
+          <circle cx="20" cy="4" r="1.1" fill={shade(PERDE, 0.15)} />
+          <path d="M0 0.5 H40" stroke={tint(PERDE, 0.15)} strokeWidth="1" />
         </pattern>
         <filter id={id('hlGlow')} x="-300%" y="-80%" width="700%" height="260%">
           <feGaussianBlur stdDeviation="10" />
@@ -91,8 +95,8 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
           <stop offset="1" stopColor="#140E0A" stopOpacity={0} />
         </linearGradient>
         <linearGradient id={id('xrBg')} x1="0" y1={PARAPET_TOP} x2="0" y2={PAVE_Y} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={NAVY2} />
-          <stop offset="1" stopColor={NAVY} />
+          <stop offset="0" stopColor={INTERIOR2} />
+          <stop offset="1" stopColor={INTERIOR} />
         </linearGradient>
       </defs>
 
@@ -129,13 +133,13 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
           const head = top + 16;
           return (
             <g key={`${fl}-${b}`}>
-              <rect x={x0} y={top} width={x1 - x0} height={bottom - top} fill={`url(#${id('brick')})`} />
+              <rect x={x0} y={top} width={x1 - x0} height={bottom - top} fill={`url(#${id('brick')})`} opacity={0.35} />
               {kind === 'window' ? (
-                <rect x={COL_X[b] + BAY_W / 2 + (b === 0 ? -8 : 8) - 44} y={head} width={88} height={bottom - 42 - head} fill={NAVY} stroke={GLASS} strokeOpacity={0.45} strokeWidth={2} />
+                <rect x={COL_X[b] + BAY_W / 2 + (b === 0 ? -8 : 8) - 44} y={head} width={88} height={bottom - 42 - head} fill={OPENING} fillOpacity={0.3} stroke={OPENING} strokeOpacity={0.6} strokeWidth={2} />
               ) : (
                 <>
-                  <rect x={COL_X[b] + 22} y={head} width={42} height={bottom - head} fill={NAVY} stroke={GLASS} strokeOpacity={0.45} strokeWidth={2} />
-                  <rect x={COL_X[b] + 76} y={head} width={84} height={bottom - 42 - head} fill={NAVY} stroke={GLASS} strokeOpacity={0.45} strokeWidth={2} />
+                  <rect x={COL_X[b] + 22} y={head} width={42} height={bottom - head} fill={OPENING} fillOpacity={0.3} stroke={OPENING} strokeOpacity={0.6} strokeWidth={2} />
+                  <rect x={COL_X[b] + 76} y={head} width={84} height={bottom - 42 - head} fill={OPENING} fillOpacity={0.3} stroke={OPENING} strokeOpacity={0.6} strokeWidth={2} />
                 </>
               )}
             </g>
@@ -145,20 +149,29 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
 
       {/* zemin kat: dolgu yok, yalnız vitrin camı → yumuşak kat */}
       {[0, 1, 2].map((b) => (
-        <rect key={b} x={COL_X[b] + 14} y={SHOP.glassTop} width={BAY_W - 28} height={SLAB[0] - SHOP.glassTop - 4} fill={GLASS} opacity={0.1} stroke={GLASS} strokeOpacity={0.5} strokeWidth={2} strokeDasharray="10 6" />
+        <rect key={b} x={COL_X[b] + 14} y={SHOP.glassTop} width={BAY_W - 28} height={SLAB[0] - SHOP.glassTop - 4} fill={OPENING} fillOpacity={0.14} stroke={OPENING} strokeOpacity={0.7} strokeWidth={2} strokeDasharray="10 6" />
       ))}
-      <rect x={COL_X[3] + 13} y={SLAB[1] + BEAM_D} width={BAY_W - 26} height={SLAB[0] - SLAB[1] - BEAM_D} fill={`url(#${id('brick')})`} opacity={0.9} />
-      <rect x={1435} y={1398} width={70} height={SLAB[0] - 1398} fill={NAVY} stroke={GLASS} strokeOpacity={0.45} strokeWidth={2} />
+      <rect x={COL_X[3] + 13} y={SLAB[1] + BEAM_D} width={BAY_W - 26} height={SLAB[0] - SLAB[1] - BEAM_D} fill={`url(#${id('brick')})`} opacity={0.45} />
+      <rect x={1435} y={1398} width={70} height={SLAB[0] - 1398} fill={OPENING} fillOpacity={0.3} stroke={OPENING} strokeOpacity={0.6} strokeWidth={2} />
 
       {/* bodrum perde duvarı (bant pencerenin denizliğine kadar) */}
       <rect x={BX0} y={BAND_SILL} width={BX1 - BX0} height={BASEMENT_FLOOR - BAND_SILL} fill={`url(#${id('perde')})`} />
-      <rect x={BX0} y={BAND_SILL} width={BX1 - BX0} height={3} fill="#7C8CA2" />
-      {/* bant pencere boşlukları */}
+      {/* perde duvarın üst yüzü (duvar burada BİTER): açık kenar + gölge */}
+      <rect x={BX0} y={BAND_SILL} width={BX1 - BX0} height={4} fill={tint(PERDE, 0.45)} />
+      <rect x={BX0} y={BAND_SILL + 4} width={BX1 - BX0} height={3} fill={shade(PERDE, 0.2)} opacity={0.7} />
+      {/* bant pencere boşlukları: açık cam (3. değer) — duvar / boşluk / serbest kolon ayrı okunur */}
       {BAND_WINDOWS.map((bw) => (
-        <rect key={bw.id} x={bw.x} y={bw.y} width={bw.w} height={bw.h} fill={GLASS} opacity={0.18} stroke={GLASS} strokeOpacity={0.6} strokeWidth={2} />
+        <g key={bw.id}>
+          <rect x={bw.x} y={bw.y} width={bw.w} height={bw.h} fill="#CFE3F0" fillOpacity={0.55} stroke={GLASS} strokeOpacity={0.9} strokeWidth={2} />
+          <path d={`M${bw.x + 8} ${bw.y + bw.h - 4} L${bw.x + 24} ${bw.y + 4}`} stroke="#FFFFFF" strokeWidth={3} opacity={0.5} />
+          {[1, 2].map((m) => (
+            <path key={m} d={`M${bw.x + (bw.w * m) / 3} ${bw.y} V${bw.y + bw.h}`} stroke={GLASS} strokeWidth={2} />
+          ))}
+          <rect x={bw.x - 4} y={bw.y + bw.h - 3} width={bw.w + 8} height={3} fill="#FFFFFF" opacity={0.85} />
+        </g>
       ))}
       {/* bay 3 (giriş altı): duvar tam boy */}
-      <rect x={COL_X[3] + 13} y={SLAB[0] + BEAM_D} width={BAY_W - 26} height={BAND_SILL - SLAB[0] - BEAM_D} fill={`url(#${id('perde')})`} />
+      <rect x={COL_X[3] + 13} y={SLAB[0] + BEAM_D} width={BAY_W - 26} height={BAND_SILL - SLAB[0] - BEAM_D + 7} fill={`url(#${id('perde')})`} />
 
       {/* radye temel */}
       <rect x={BX0 - 26} y={BASEMENT_FLOOR} width={BX1 - BX0 + 52} height={FOUND_BOTTOM - BASEMENT_FLOOR} fill={SLABC} />
@@ -166,67 +179,106 @@ export const Xray: React.FC<{c: Ctx; highlight?: string; xr?: number}> = ({c, hi
       <rect x={BX0 - 26} y={FOUND_BOTTOM - 6} width={BX1 - BX0 + 52} height={6} fill={shade(SLABC, 0.2)} />
       <rect x={BX0 - 34} y={FOUND_BOTTOM} width={BX1 - BX0 + 68} height={5} fill="#8E8B86" />
 
-      {/* kirişler (turuncu) */}
+      {/* kirişler (turuncu, 3 ton: üst ışık · ana · alt yüz gölge bandı) */}
       {levels.map((y, k) => {
         const bd = k === 0 ? BEAM_D : BEAM_D + 10; // kiriş, kolon genişliğinden derin okunur (zemin kat kirişi bant pencereye değmez)
+        const y0 = y + SLAB_T - 1;
+        const h = bd - SLAB_T + 1;
+        const ub = k === 0 ? 5 : 7;
         return (
           <g key={k}>
-            <rect x={BX0} y={y + SLAB_T - 1} width={BX1 - BX0} height={bd - SLAB_T + 1} fill={ORANGE} />
-            <rect x={BX0} y={y + bd - 6} width={BX1 - BX0} height={6} fill={shade(ORANGE, 0.2)} />
-            <rect x={BX0} y={y + SLAB_T - 1} width={BX1 - BX0} height={3} fill={tint(ORANGE, 0.25)} />
+            {/* kirişin dolguya düşen gölgesi (ışık sağ üstten) */}
+            <rect x={BX0} y={y + bd} width={BX1 - BX0} height={6} fill="#2A2420" opacity={0.25} />
+            <rect x={BX0} y={y0} width={BX1 - BX0} height={h} fill={ORANGE} />
+            <rect x={BX0} y={y + bd - ub} width={BX1 - BX0} height={ub} fill={shade(ORANGE, 0.25)} />
+            <rect x={BX0} y={y0} width={BX1 - BX0} height={3} fill={tint(ORANGE, 0.3)} />
           </g>
         );
       })}
-      {/* döşemeler */}
+      {/* döşemeler: kirişten biraz geniş ön alın + alt yüz gölgesi */}
       {levels.map((y, k) => (
         <g key={k}>
-          <rect x={BX0 - 10} y={y} width={BX1 - BX0 + 20} height={SLAB_T} fill={SLABC} />
-          <rect x={BX0 - 10} y={y} width={BX1 - BX0 + 20} height={2} fill={tint(SLABC, 0.4)} />
+          <rect x={BX0 - 14} y={y} width={BX1 - BX0 + 28} height={SLAB_T} fill={SLABC} />
+          <rect x={BX0 - 14} y={y} width={BX1 - BX0 + 28} height={2} fill={tint(SLABC, 0.45)} />
+          <rect x={BX0 - 14} y={y + SLAB_T - 3} width={BX1 - BX0 + 28} height={3} fill={shade(SLABC, 0.2)} />
+          <rect x={BX1 + 10} y={y} width={4} height={SLAB_T} fill={tint(SLABC, 0.35)} />
         </g>
       ))}
       {/* çatı parapeti */}
-      <rect x={BX0 - 6} y={PARAPET_TOP} width={BX1 - BX0 + 12} height={ROOF - PARAPET_TOP} fill="none" stroke={SLABC} strokeWidth={3} opacity={0.6} />
+      <rect x={BX0 - 6} y={PARAPET_TOP} width={BX1 - BX0 + 12} height={ROOF - PARAPET_TOP} fill={INFILL} opacity={0.25} stroke={SLABC} strokeWidth={3} strokeOpacity={0.7} />
 
-      {/* kolonlar (krem, 3 ton: sol gölge, sağ ışık) */}
+      {/* kolonlar (krem, 3 ton: sol gölge şeridi · ana · sağ ışık kenarı) + dolguya düşen gölge + taban yüzü */}
       {COLUMNS.map((col) => {
         const x = col.x - col.w / 2;
         const isHl = col.id === highlight;
         const base = isHl ? '#F7D9C4' : CREAM;
+        const h = col.bottom - col.top;
         return (
           <g key={col.id}>
-            <rect x={x} y={col.top} width={col.w} height={col.bottom - col.top} fill={base} />
-            <rect x={x} y={col.top} width={col.w * 0.32} height={col.bottom - col.top} fill={shade(base, 0.14)} />
-            <rect x={x + col.w - 4} y={col.top} width={4} height={col.bottom - col.top} fill={tint(base, 0.4)} />
+            <rect x={x - 7} y={col.top} width={7} height={h} fill="#2A2420" opacity={0.22} />
+            <rect x={x} y={col.top} width={col.w} height={h} fill={base} />
+            <rect x={x} y={col.top} width={8} height={h} fill={shade(base, 0.18)} />
+            <rect x={x + col.w - 5} y={col.top} width={5} height={h} fill={tint(base, 0.5)} />
+            <rect x={x - 1} y={col.bottom - 5} width={col.w + 2} height={5} fill={shade(base, 0.26)} />
           </g>
         );
       })}
-      {/* kolon-kiriş düğümleri */}
+      {/* kolon-kiriş düğümleri: biraz daha geniş krem kare (kiriş içinden geçen kolon) */}
       {levels.map((y, k) =>
-        COL_X.map((x) => <rect key={`${y}-${x}`} x={x - 13} y={y + SLAB_T} width={26} height={(k === 0 ? BEAM_D : BEAM_D + 10) - SLAB_T} fill={CREAM} opacity={0.35} />),
+        COL_X.map((x) => {
+          const h = (k === 0 ? BEAM_D : BEAM_D + 10) - SLAB_T + 2;
+          return (
+            <g key={`${y}-${x}`}>
+              <rect x={x - 15} y={y + SLAB_T - 1} width={30} height={h} fill={CREAM} />
+              <rect x={x - 15} y={y + SLAB_T - 1} width={8} height={h} fill={shade(CREAM, 0.18)} />
+              <rect x={x + 10} y={y + SLAB_T - 1} width={5} height={h} fill={tint(CREAM, 0.5)} />
+              <rect x={x - 15} y={y + SLAB_T - 1 + h - 3} width={30} height={3} fill={shade(CREAM, 0.28)} />
+            </g>
+          );
+        }),
       )}
 
-      {/* vurgu */}
-      {hl && (
-        <g>
-          {(() => {
-            const seg = hl.free ?? {top: hl.top, bottom: hl.bottom};
-            const x = hl.x - hl.w / 2;
-            return (
-              <g>
-                <rect x={x - 6} y={seg.top - 4} width={hl.w + 12} height={seg.bottom - seg.top + 8} fill={WARN} opacity={0.75 * pulse} filter={`url(#${id('hlGlow')})`} />
-                <rect x={x} y={hl.top} width={hl.w} height={hl.bottom - hl.top} fill="none" stroke={WARN} strokeWidth={3} opacity={0.9} />
-                <rect x={x - 3} y={seg.top} width={hl.w + 6} height={seg.bottom - seg.top} fill={WARN} opacity={0.35 + 0.35 * pulse} />
-                {/* serbest boy ölçü çizgisi */}
-                <g stroke={CREAM} strokeWidth={2.4} strokeLinecap="round">
-                  <path d={`M${x + hl.w + 14} ${seg.top} L${x + hl.w + 14} ${seg.bottom}`} />
-                  <path d={`M${x + hl.w + 8} ${seg.top} L${x + hl.w + 20} ${seg.top}`} />
-                  <path d={`M${x + hl.w + 8} ${seg.bottom} L${x + hl.w + 20} ${seg.bottom}`} />
+      {/* vurgu: dış parıltı + nabız + ölçü çizgisi + etiket sekmesi */}
+      {hl &&
+        (() => {
+          const seg = hl.free ?? {top: hl.top, bottom: hl.bottom};
+          const x = hl.x - hl.w / 2;
+          const dimX = x - 16;
+          const tabW = 74;
+          const tabH = 38;
+          const tabX = hl.x - tabW / 2;
+          const tabY = seg.top - 70 - pulse * 4;
+          return (
+            <g>
+              <rect x={x - 14} y={seg.top - 10} width={hl.w + 28} height={seg.bottom - seg.top + 20} fill={WARN} opacity={0.6 * pulse} filter={`url(#${id('hlGlow')})`} />
+              <rect x={x - 3} y={hl.top - 3} width={hl.w + 6} height={hl.bottom - hl.top + 6} fill="none" stroke={WARN} strokeWidth={4} opacity={0.95} />
+              <rect x={x - 3} y={seg.top} width={hl.w + 6} height={seg.bottom - seg.top} fill={WARN} opacity={0.45 + 0.35 * pulse} />
+              {/* serbest boy ölçü çizgisi (koyu zeminli, oklu) */}
+              {hl.free && (
+                <g strokeLinecap="round" strokeLinejoin="round">
+                  <g stroke="#2A2420" strokeWidth={6} fill="none" opacity={0.75}>
+                    <path d={`M${dimX} ${seg.top} V${seg.bottom}`} />
+                    <path d={`M${dimX - 12} ${seg.top} H${dimX + 12} M${dimX - 12} ${seg.bottom} H${dimX + 12}`} />
+                  </g>
+                  <g stroke={CREAM} strokeWidth={2.6} fill="none">
+                    <path d={`M${dimX} ${seg.top + 2} V${seg.bottom - 2}`} />
+                    <path d={`M${dimX - 12} ${seg.top} H${dimX + 12} M${dimX - 12} ${seg.bottom} H${dimX + 12}`} />
+                  </g>
+                  <path d={`M${dimX} ${seg.top + 1} l-5 9 h10 Z M${dimX} ${seg.bottom - 1} l-5 -9 h10 Z`} fill={CREAM} stroke="#2A2420" strokeWidth={1} />
                 </g>
+              )}
+              {/* etiket sekmesi (kolon kimliği) */}
+              <g opacity={0.85 + 0.15 * pulse}>
+                <path d={`M${hl.x} ${tabY + tabH + 12} l-8 -12 h16 Z`} fill={WARN} />
+                <rect x={tabX} y={tabY} width={tabW} height={tabH} rx={9} fill={WARN} />
+                <rect x={tabX} y={tabY} width={tabW} height={4} rx={2} fill={tint(WARN, 0.35)} />
+                <text x={hl.x} y={tabY + 28} textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight={800} fontSize={24} fill="#FFFFFF">
+                  {hl.id}
+                </text>
               </g>
-            );
-          })()}
-        </g>
-      )}
+            </g>
+          );
+        })()}
       {/* bant pencere hizası kesikli kılavuz (kısa kolon bölgesi) */}
       <path d={`M${BX0} ${BAND_HEAD} H${BX1}`} stroke={GLASS} strokeWidth={1.2} strokeDasharray="6 6" opacity={0.35} />
 

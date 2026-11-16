@@ -22,6 +22,7 @@ export const SHEET_W = 3600;
 export const SHEET_H = 2800;
 
 const S = ENTRANCE.spots;
+type FgPreset = keyof typeof ENTRANCE.fgPresets;
 type Cast = 'none' | 'talk' | 'all' | 'door' | 'layers' | 'stairs' | 'nermin';
 type Layout = 'h' | 'v';
 
@@ -44,7 +45,7 @@ const castSpots = (cast: Cast, layout: Layout): (string | Spot)[] => {
     case 'all':
       return [...talk, 'elifDoor', 'stariBoard'];
     case 'door':
-      return [talk[0], 'elifDoor'];
+      return [layout === 'v' ? 'nerminDoorV' : talk[0], 'elifDoor'];
     case 'layers':
       return ['hasanStairs', ELIF_FG];
     case 'stairs':
@@ -59,7 +60,7 @@ const castSpots = (cast: Cast, layout: Layout): (string | Spot)[] => {
 /** Karakterleri spotlarına yerleştirir (sahne koordinatında) */
 const Characters: React.FC<{time: TimeOfDay; cast: Cast; acting?: boolean; layout?: Layout}> = ({time, cast, acting, layout = 'h'}) => {
   if (cast === 'none') return null;
-  const nk = layout === 'v' ? 'nerminV' : 'nermin';
+  const nk = layout === 'v' ? (cast === 'door' ? 'nerminDoorV' : 'nerminV') : 'nermin';
   const hk = layout === 'v' ? 'hasanV' : 'hasan';
   const n = S[nk];
   const h = S[hk];
@@ -85,7 +86,8 @@ const Characters: React.FC<{time: TimeOfDay; cast: Cast; acting?: boolean; layou
           expr={acting ? 'worried' : 'neutral'}
           arms={acting ? 'hands-mouth' : 'rest'}
           armsExt={acting ? undefined : 'clasp'}
-          lookX={0.6}
+          flip={n.facing === 'left'}
+          lookX={n.facing === 'left' ? -0.6 : 0.6}
           lookY={acting ? -0.2 : 0}
           headTilt={acting ? 4 : 0}
           seed={3}
@@ -129,13 +131,14 @@ const SetView: React.FC<{
   doorOpen?: number;
   railFront?: boolean;
   crack?: number;
+  fg?: FgPreset;
   children?: React.ReactNode;
-}> = ({x, y, w, h, vb, time, layers = 'both', cast = 'none', layout = 'h', acting, frames, highlight = 0, doorOpen = 0, railFront = false, crack = 0, children}) => (
+}> = ({x, y, w, h, vb, time, layers = 'both', cast = 'none', layout = 'h', acting, frames, highlight = 0, doorOpen = 0, railFront = false, crack = 0, fg = 'wide', children}) => (
   <svg x={x} y={y} width={w} height={h} viewBox={vb} preserveAspectRatio="xMidYMid slice" overflow="hidden">
     <rect x={-500} y={-500} width={3400} height={3400} fill={BG} />
     <Entrance layer="back" time={time} seed={1} noticeHighlight={highlight} doorOpen={doorOpen} railFront={railFront} crack={crack} shadows={castSpots(cast, layout)} />
     <Characters time={time} cast={cast} acting={acting} layout={layout} />
-    {layers === 'both' && <Entrance layer="front" time={time} seed={1} railFront={railFront} />}
+    {layers === 'both' && <Entrance layer="front" time={time} seed={1} railFront={railFront} fgPreset={fg} />}
     {frames && <FrameOutlines />}
     {children}
   </svg>
@@ -275,7 +278,7 @@ export const EntranceSheet: React.FC = () => {
         <Card x={30} y={cY - 10} w={SHEET_W - 60} h={SHEET_H - cY - 10} />
         {[
           {f: hz.wide, t: '16:9 geniş', time: 'morning' as TimeOfDay, cast: 'talk' as Cast},
-          {f: hz.twoShot, t: '16:9 ikili (akşam)', time: 'evening' as TimeOfDay, acting: true, cast: 'talk' as Cast},
+          {f: hz.twoShot, t: '16:9 ikili (akşam)', time: 'evening' as TimeOfDay, acting: true, cast: 'talk' as Cast, fg: 'twoShot16' as FgPreset},
           {f: hz.boardClose, t: '16:9 pano yakın · vurgu (akşam)', time: 'evening' as TimeOfDay, hl: 1, cast: 'none' as Cast},
           {f: hz.doorArrival, t: '16:9 kapıda karşılama (akşam)', time: 'evening' as TimeOfDay, door: 0.85, cast: 'door' as Cast},
           {f: layerFrame, t: 'Katman testi — korkuluk ve ön plan önünde', sub: 'railFront: Hasan korkuluk arkasında · Elif bulanık yaprağın arkasında', time: 'morning' as TimeOfDay, cast: 'layers' as Cast, rail: true},
@@ -300,6 +303,7 @@ export const EntranceSheet: React.FC = () => {
                 doorOpen={c.door ?? 0}
                 railFront={c.rail ?? false}
                 crack={c.crack ?? 0}
+                fg={c.fg ?? 'wide'}
               />
               <rect x={x0} y={y0} width={cW} height={cH} fill="none" stroke={H_COL} strokeWidth={4} />
               <Label x={x0 + 4} y={y0 + cH + 34} t={c.t} sub={c.sub ?? `x ${c.f.x} · y ${c.f.y} · zoom ${c.f.zoom}`} size={25} />
@@ -308,13 +312,26 @@ export const EntranceSheet: React.FC = () => {
         })}
         {[
           {f: vt.wide, t: '9:16 geniş', time: 'morning' as TimeOfDay, hl: 0, acting: false, cast: 'talk' as Cast},
-          {f: vt.twoShot, t: '9:16 ikili (nerminV/hasanV)', time: 'morning' as TimeOfDay, hl: 0, acting: true, cast: 'talk' as Cast},
-          {f: vt.boardClose, t: '9:16 pano yakın (akşam)', time: 'evening' as TimeOfDay, hl: 1, acting: false, cast: 'none' as Cast},
+          {f: vt.twoShot, t: '9:16 ikili (nerminV/hasanV)', time: 'morning' as TimeOfDay, hl: 0, acting: true, cast: 'talk' as Cast, fg: 'twoShot9' as FgPreset, door: 0},
+          {f: vt.doorArrival, t: '9:16 kapıda karşılama (akşam)', time: 'evening' as TimeOfDay, hl: 0, acting: false, cast: 'door' as Cast, fg: 'wide' as FgPreset, door: 0.85},
         ].map((c, i) => {
           const x0 = 50 + 4 * (cW + 18) + 14 + i * (vW + 18);
           return (
             <g key={i}>
-              <SetView x={x0} y={cY + 10} w={vW} h={vH} vb={entranceViewBox(c.f, 1080, 1920)} time={c.time} cast={c.cast} layout="v" acting={c.acting} highlight={c.hl} />
+              <SetView
+                x={x0}
+                y={cY + 10}
+                w={vW}
+                h={vH}
+                vb={entranceViewBox(c.f, 1080, 1920)}
+                time={c.time}
+                cast={c.cast}
+                layout="v"
+                acting={c.acting}
+                highlight={c.hl}
+                fg={c.fg ?? 'wide'}
+                doorOpen={c.door ?? 0}
+              />
               <SafeZone x={x0} y={cY + 10} w={vW} h={vH} />
               <rect x={x0} y={cY + 10} width={vW} height={vH} fill="none" stroke={V_COL} strokeWidth={4} />
               <Label x={x0 + 4} y={cY + vH + 46} t={c.t} sub={`x ${c.f.x} · y ${c.f.y} · zoom ${c.f.zoom}`} size={24} />
@@ -325,7 +342,7 @@ export const EntranceSheet: React.FC = () => {
           Kritik obje: İLAN PANOSU ve boş yuva (ENTRANCE.noticeSlot) iki karakterin arasında, yüzlerin dışında.
         </text>
         <text x={50 + 4 * (cW + 18) + 14} y={cY + vH + 150} fill={INK_SOFT} fontFamily={FONT} fontSize={22}>
-          Kırmızı bant: 9:16 arayüz alanı (sağ %12, alt %20). Dikey konuşma: nerminV / hasanV.
+          Kırmızı bant: 9:16 arayüz alanı (sağ %12, alt %20). Dikey: nerminV / hasanV · kapıda nerminDoorV.
         </text>
       </svg>
     </AbsoluteFill>
@@ -350,19 +367,24 @@ const FilmLayer: React.FC<{w: number; h: number}> = ({w, h}) => (
   </svg>
 );
 
-const HeroScene: React.FC<{f: CameraFrame; w: number; h: number; time?: TimeOfDay; layout?: Layout}> = ({f, w, h, time = 'morning', layout = 'h'}) => {
+const HeroScene: React.FC<{f: CameraFrame; w: number; h: number; time?: TimeOfDay; layout?: Layout; fg: FgPreset}> = ({f, w, h, time = 'morning', layout = 'h', fg}) => {
   ensureFonts();
   return (
     <AbsoluteFill style={{backgroundColor: BG}}>
       <svg width={w} height={h} viewBox={entranceViewBox(f, w, h)}>
         <Entrance layer="back" time={time} seed={1} shadows={castSpots('talk', layout)} />
         <Characters time={time} cast="talk" acting layout={layout} />
-        <Entrance layer="front" time={time} seed={1} />
+        <Entrance layer="front" time={time} seed={1} fgPreset={fg} />
       </svg>
       <FilmLayer w={w} h={h} />
     </AbsoluteFill>
   );
 };
 
-export const EntranceHero: React.FC = () => <HeroScene f={ENTRANCE.frames.horizontal.twoShot} w={1920} h={1080} />;
-export const EntranceHero9x16: React.FC = () => <HeroScene f={ENTRANCE.frames.vertical.twoShot} w={1080} h={1920} layout="v" />;
+/** Kahraman kareleri; --props='{"time":"evening"}' ile akşam sürümü de alınabilir */
+export const EntranceHero: React.FC<{time?: TimeOfDay}> = ({time = 'morning'}) => (
+  <HeroScene f={ENTRANCE.frames.horizontal.twoShot} w={1920} h={1080} fg="twoShot16" time={time} />
+);
+export const EntranceHero9x16: React.FC<{time?: TimeOfDay}> = ({time = 'morning'}) => (
+  <HeroScene f={ENTRANCE.frames.vertical.twoShot} w={1080} h={1920} layout="v" fg="twoShot9" time={time} />
+);

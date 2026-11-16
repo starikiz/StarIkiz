@@ -6,23 +6,26 @@ import {hash01, wob, type Ctx} from './ctx';
 import {StariParapet} from './Building';
 import {Bollard, TreeTrunk} from './Props';
 
-/** Güneş hüzmeleri — ARKA katmanda (binanın önünde, karakterlerin arkasında) çizilir, yüzleri yıkamaz */
+/** Güneş hüzmeleri — ARKA katmanda; yalnız gökyüzü ve üst cephede (y < 1300), zemine inmez, kontrastı korur (etkin opaklık ≤ 0.08) */
 export const SunBeams: React.FC<{c: Ctx}> = ({c}) => {
   if (!c.sunny) return null;
   const f = c.frame;
+  const yEnd = 1300;
   return (
     <g style={{mixBlendMode: 'screen'}}>
       <defs>
-        <linearGradient id={c.id('beamB')} x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFF0C8" stopOpacity={0.55} />
+        <linearGradient id={c.id('beamB')} x1="0" y1={EX.y0} x2="0" y2={yEnd} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFF0C8" stopOpacity={1} />
+          <stop offset="0.55" stopColor="#FFF0C8" stopOpacity={0.6} />
           <stop offset="1" stopColor="#FFF0C8" stopOpacity={0} />
         </linearGradient>
       </defs>
       {[0, 1, 2, 3].map((k) => {
         const x0 = 1500 + k * 330;
         const w = 120 + hash01(k * 3) * 140;
-        const op = (0.2 + 0.08 * wob(f, k * 1.7 + c.seed, 0.5)) * (k === 1 ? 1.2 : 1);
-        return <path key={k} d={`M${x0} ${EX.y0} L${x0 + w} ${EX.y0} L${x0 + w - 1500} ${2100} L${x0 - 1500 - w * 0.6} ${2100} Z`} fill={`url(#${c.id('beamB')})`} opacity={op} />;
+        const op = 0.065 + 0.015 * wob(f, k * 1.7 + c.seed, 0.5);
+        const dx = ((yEnd - EX.y0) / 2520) * 1500; // eğim: eski hüzmelerle aynı açı
+        return <path key={k} d={`M${x0} ${EX.y0} L${x0 + w} ${EX.y0} L${x0 + w - dx} ${yEnd} L${x0 - dx - w * 0.4} ${yEnd} Z`} fill={`url(#${c.id('beamB')})`} opacity={op} />;
       })}
     </g>
   );
@@ -31,7 +34,8 @@ export const SunBeams: React.FC<{c: Ctx}> = ({c}) => {
 export const Foreground: React.FC<{c: Ctx; xray: number}> = ({c, xray}) => {
   const id = c.id;
   const f = c.frame;
-  const leaf = {d: c.g(BASE.leafDark), b: c.g(BASE.leaf), l: c.g(BASE.leafLight)};
+  // ön plan: değer olarak koyu ve doygun (derinlik), gölge tonu serin
+  const leaf = {d: c.g('#2C3A2A'), b: c.g('#3E5A34'), l: c.g('#62853E')};
   return (
     <g>
       <defs>
@@ -54,9 +58,15 @@ export const Foreground: React.FC<{c: Ctx; xray: number}> = ({c, xray}) => {
           <feGaussianBlur stdDeviation="16" />
         </filter>
         <linearGradient id={id('cone')} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={LIGHT.lamp} stopOpacity={0.28} />
-          <stop offset="1" stopColor={LIGHT.lamp} stopOpacity={0} />
+          <stop offset="0" stopColor={LIGHT.lamp} stopOpacity={0.34} />
+          <stop offset="0.7" stopColor={LIGHT.lamp} stopOpacity={0.12} />
+          <stop offset="1" stopColor={LIGHT.lamp} stopOpacity={0.02} />
         </linearGradient>
+        <radialGradient id={id('bokeh')}>
+          <stop offset="0" stopColor="#FFF4D8" stopOpacity={0.9} />
+          <stop offset="0.75" stopColor="#FFF4D8" stopOpacity={0.7} />
+          <stop offset="1" stopColor="#FFF4D8" stopOpacity={0} />
+        </radialGradient>
       </defs>
 
       {/* Stari balkonu parapeti (Stari bunun arkasından çıkar) — kesit silme çizgisi geçince kaybolur */}
@@ -72,17 +82,22 @@ export const Foreground: React.FC<{c: Ctx; xray: number}> = ({c, xray}) => {
       {/* çınar gövdesi: karakter çizgisinden (FLOOR_Y) yakın → ön katman; arkasından geçen karakteri örter */}
       <TreeTrunk c={c} />
 
-      {/* gündüz: ön katmanda tek, çok soluk hüzme (derinlik için; karakter noktalarının dışından geçer) */}
-      {c.sunny && (
-        <g style={{mixBlendMode: 'screen'}}>
-          <path d={`M2560 ${EX.y0} L2760 ${EX.y0} L1160 2820 L860 2820 Z`} fill={`url(#${id('beam')})`} opacity={0.1 + 0.03 * wob(f, c.seed + 3, 0.5)} />
-        </g>
-      )}
-
       {/* akşam: lamba haleleri + ışık konisi */}
       {c.lit && (
         <g opacity={c.glow} style={{mixBlendMode: 'screen'}}>
-          <path d={`M${NEAR_LAMP.headX - 90} ${NEAR_LAMP.headY + 12} L${NEAR_LAMP.headX + 50} ${NEAR_LAMP.headY + 12} L${NEAR_LAMP.headX + 380} ${NEAR_LAMP.baseY + 60} L${NEAR_LAMP.headX - 480} ${NEAR_LAMP.baseY + 60} Z`} fill={`url(#${id('cone')})`} filter={`url(#${id('coneBlur')})`} />
+          {/* ışık konileri (hafif titreşim 0.92–1.0) */}
+          <path
+            d={`M${NEAR_LAMP.headX - 90} ${NEAR_LAMP.headY + 12} L${NEAR_LAMP.headX + 50} ${NEAR_LAMP.headY + 12} L${NEAR_LAMP.headX + 380} ${NEAR_LAMP.baseY + 60} L${NEAR_LAMP.headX - 480} ${NEAR_LAMP.baseY + 60} Z`}
+            fill={`url(#${id('cone')})`}
+            filter={`url(#${id('coneBlur')})`}
+            opacity={0.96 + 0.04 * Math.sin(f * 1.7 + 1) * Math.sin(f * 0.23 + 1)}
+          />
+          <path
+            d={`M${FAR_LAMP.headX - 26} ${FAR_LAMP.headY + 4} L${FAR_LAMP.headX + 14} ${FAR_LAMP.headY + 4} L${FAR_LAMP.headX + 110} ${FAR_LAMP.baseY + 10} L${FAR_LAMP.headX - 150} ${FAR_LAMP.baseY + 10} Z`}
+            fill={`url(#${id('cone')})`}
+            filter={`url(#${id('fgBlur2')})`}
+            opacity={0.96 + 0.04 * Math.sin(f * 1.7 + 2) * Math.sin(f * 0.23 + 2)}
+          />
           <circle cx={NEAR_LAMP.headX - 20} cy={NEAR_LAMP.headY + 14} r={260} fill={`url(#${id('halo')})`} />
           <circle cx={FAR_LAMP.headX - 6} cy={FAR_LAMP.headY + 4} r={90} fill={`url(#${id('halo')})`} />
           <circle cx={ENTRANCE.x + 52} cy={1418} r={46} fill={`url(#${id('halo')})`} />
@@ -140,6 +155,39 @@ export const Foreground: React.FC<{c: Ctx; xray: number}> = ({c, xray}) => {
             <circle cx={x + r * 0.4} cy={y - r * 0.4} r={r * 0.3} fill={leaf.l} opacity={0.8} />
           </g>
         ))}
+        {/* yaprak arasından sızan güneş: bokeh diskleri */}
+        {c.sunny &&
+          [
+            [120, -60, 46],
+            [-120, 300, 34],
+            [380, -120, 58],
+          ].map(([x, y, r], k) => <circle key={k} cx={x} cy={y} r={r} fill={`url(#${id('bokeh')})`} opacity={0.15 + 0.04 * wob(f, k + c.seed, 0.8)} />)}
+      </g>
+      {/* bulanık sarkan çınar dalı: sol üstten 16:9 orta/kahraman ve 9:16 ikili kadrajlarına girer (baş hizasının çok üstünde, y ≤ 1150) */}
+      <g filter={`url(#${id('fgBlur2')})`} transform={`rotate(${wob(f, c.seed + 8, 0.5) * 0.8} -420 520)`}>
+        <path d="M-440 520 C-120 640 200 760 420 900 C560 990 660 1050 760 1090" stroke={c.g('#3A2E26')} strokeWidth={30} fill="none" strokeLinecap="round" />
+        <path d="M-440 510 C-120 630 200 750 420 890" stroke={c.g('#6E5A48')} strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.7} />
+        {[
+          [-200, 600, 120],
+          [60, 700, 110],
+          [260, 820, 100],
+          [440, 930, 90],
+          [600, 1020, 74],
+          [720, 1080, 56],
+          [150, 900, 80],
+          [380, 1060, 64],
+          [-60, 820, 90],
+        ].map(([x, y, r], k) => {
+          const sw = wob(f, k * 0.7 + c.seed + 2, 0.9) * 3;
+          return (
+            <g key={k} transform={`translate(${sw} ${sw * 0.5})`}>
+              <circle cx={x} cy={y} r={r} fill={leaf.d} />
+              <circle cx={x + r * 0.22} cy={y - r * 0.22} r={r * 0.68} fill={leaf.b} />
+              <circle cx={x + r * 0.42} cy={y - r * 0.42} r={r * 0.3} fill={leaf.l} opacity={c.sunny ? 0.85 : 0.5} />
+            </g>
+          );
+        })}
+        {c.sunny && <circle cx={500} cy={900} r={40} fill={`url(#${id('bokeh')})`} opacity={0.15} />}
       </g>
       {/* bulanık ön plan: sol alt köşede saksıda çalı (yatay kadrajda ön plan) */}
       <g filter={`url(#${id('fgBlur')})`}>
@@ -171,10 +219,33 @@ export const Foreground: React.FC<{c: Ctx; xray: number}> = ({c, xray}) => {
           );
         })}
       </g>
+      {/* bulanık ön plan: sağ altta beton saksı + çalı (16:9 orta/kahraman kadrajının sağ alt köşesine girer) */}
+      <g filter={`url(#${id('fgBlur')})`}>
+        <path d="M1900 2820 L1930 2190 L2820 2190 L2820 2820 Z" fill={c.g('#6E6458')} />
+        <path d="M1930 2190 L2000 2190 L1975 2820 L1900 2820 Z" fill={c.g('#4E463E')} />
+        <path d="M1914 2150 L2820 2150 L2820 2196 L1910 2196 Z" fill={c.g('#BDB09A')} />
+        {[
+          [1990, 1900, 90],
+          [2150, 1860, 120],
+          [2330, 1890, 130],
+          [2520, 1850, 140],
+          [2080, 2050, 110],
+          [2300, 2060, 120],
+          [2600, 2040, 130],
+        ].map(([x, y, r], k) => {
+          const sw = wob(f, k * 0.9 + c.seed + 4, 0.7) * 4;
+          return (
+            <g key={k} transform={`translate(${sw} 0)`}>
+              <circle cx={x} cy={y} r={r} fill={c.g('#2C3A2A')} />
+              <circle cx={x + r * 0.25} cy={y - r * 0.25} r={r * 0.65} fill={c.g('#3E5A34')} />
+              <circle cx={x + r * 0.45} cy={y - r * 0.45} r={r * 0.28} fill={c.g('#6E9444')} opacity={0.85} />
+            </g>
+          );
+        })}
+      </g>
       {/* bulanık ön plan: dubalar (alt köşeler) */}
       <g filter={`url(#${id('fgBlur2')})`}>
         <Bollard c={c} x={470} baseY={2660} />
-        <Bollard c={c} x={1960} baseY={2720} />
       </g>
     </g>
   );

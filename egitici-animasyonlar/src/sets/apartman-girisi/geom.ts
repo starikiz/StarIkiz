@@ -38,7 +38,8 @@ export const DOOR_LEAF = {hinge: 114, w: 284, top: 1062, bottom: WALL_BASE - 4};
 export const DOOR_FIXED = {x: 402, w: 134};
 
 // ---- Posta kutuları ----
-export const MAILBOX = {x: 640, y: 1190, w: 240, h: 232, cols: 3, rows: 4};
+// w 204: sağ kenar (kasa dahil) 850 → 9:16 ikili kadrajın sol kenarının (864) dışında kalır, kenara teğet dilim oluşmaz
+export const MAILBOX = {x: 640, y: 1190, w: 204, h: 232, cols: 3, rows: 4};
 
 // ---- İlan panosu ----
 export const BOARD = {x: 1160, y: 1100, w: 360, h: 300};
@@ -84,7 +85,10 @@ export const SWITCH = {x: 598, y: 1376};
 export const INTERCOM = {x: 598, y: 1248};
 
 // ---- Sabah güneş hüzmesi: pencereden zemine düşen ışık lekesi ----
-// Güneş arkadan-sağdan; 1 m düşüşte 1/1.1 m öne, 0.95 m sola ilerler.
+// Güneş arkadan-sağdan, alçak sabah güneşi: 1 m düşüşte SUN_FWD m öne, SUN_SIDE m sola ilerler
+// (leke zemine uzun düşer → 9:16 kadrajın alt boş zeminini de ışık taşır).
+export const SUN_FWD = 1.15;
+export const SUN_SIDE = 0.8;
 const sunPatch = () => {
   const toPlaneM = (x: number) => (VPX + (x - VPX) / K_WALL - VPX) / PX_PER_M; // duvardaki x → metre (VP'den)
   const hOf = (y: number) => (WALL_BASE - y) / M_WALL;
@@ -92,8 +96,8 @@ const sunPatch = () => {
   const zw = z1 / K_WALL;
   const hit = (wx: number, wy: number) => {
     const h = hOf(wy);
-    const fwd = h / 1.1;
-    const xm = toPlaneM(wx) - h * 0.95;
+    const fwd = h * SUN_FWD;
+    const xm = toPlaneM(wx) - h * SUN_SIDE;
     const k = z1 / (zw - fwd);
     return {x: VPX + xm * PX_PER_M * k, y: kToY(k)};
   };
@@ -116,7 +120,7 @@ export const BEAM = {
 };
 
 // ---- Elektrik sayaç panosu (sac dolap, posta kutularının sağ üstü; boş krem duvarı doldurur) ----
-export const METER = {x: 905, y: 948, w: 176, h: 164};
+export const METER = {x: 925, y: 948, w: 176, h: 164}; // sol yan yüz 911: 9:16 ikili kadrajda ~47 px payla tam içeride
 
 // ---- Kıl çatlak (opsiyonel `crack` prop'u): tavan–duvar birleşiminden panonun sağ üstüne iner ----
 // Ana hat + iki dal; sahne kodu ENTRANCE.crack.tip ile "çatlağa zoom" yapabilir.

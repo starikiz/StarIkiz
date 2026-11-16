@@ -8,7 +8,7 @@ import {LAMP, LAMP_POOL, L, R, SUN_PATCH, WINDOW} from './geom';
 export const FrontDefs: React.FC<PartProps> = ({p, id}) => (
   <defs>
     <filter id={`${id}-fgBlur`} x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation={7} />
+      <feGaussianBlur stdDeviation={11} />
     </filter>
     <filter id={`${id}-beamBlur`} x="-20%" y="-20%" width="140%" height="140%">
       <feGaussianBlur stdDeviation={26} />
@@ -154,41 +154,53 @@ export const LampCone: React.FC<PartProps> = ({p, id, frame, seed, glow}) => {
   );
 };
 
-/** Ön plan: sol alt köşede kameraya çok yakın (k ≈ 1.4) bulanık kauçuk yaprakları.
- *  Koyu ama sahnenin ortam rengine kaymış; pencereye bakan kenarda ışık çizgisi. Yalnız bir yaprağın ucu ikili çekime girer. */
-export const ForegroundPlant: React.FC<PartProps> = ({p, id, frame, seed}) => {
-  const cA = mix(p.leafDark, p.ambient, 0.35);
-  const cB = mix(p.leaf, p.ambient, 0.3);
+/** Ön plan yerleşimi: bitki ve korkuluk, kadraja göre kaydırılır (kameraya çok yakın objeler kırpmalar arasında "hile"lenir).
+ *  plant/rail: set px ötelemesi (+ bitki için derece cinsinden dönüş); rail null → korkuluk çizilmez. */
+export type FgOffset = {plant?: {x: number; y: number; rot?: number}; rail?: {x: number; y: number} | null};
+
+/** Ön plan: kameraya çok yakın (k ≈ 1.4) bulanık kauçuk bitkisi. Koyu ama sahnenin ortam rengine kaymış;
+ *  pencereye bakan kenarda ışık çizgisi. Varsayılan konum tüm sette sol alt köşe; kırpmalar için ENTRANCE.fgPresets. */
+export const ForegroundPlant: React.FC<PartProps & {off?: FgOffset['plant']}> = ({p, id, frame, seed, off}) => {
+  const cA = mix(p.leafDark, p.ambient, 0.32);
+  const cB = mix(p.leaf, p.ambient, 0.26);
   const rimC = tint(p.beam, 0.2);
-  const rimO = p.sun > 0 ? 0.35 : p.lamp > 0 ? 0.22 : 0.18;
+  const rimO = p.sun > 0 ? 0.5 : p.lamp > 0 ? 0.3 : 0.2;
   const sway = 1.4 * seeded(frame, seed + 31, 0.55);
-  // [kök x, kök y, açı, boy]
+  const dx = off?.x ?? 0;
+  const dy = off?.y ?? 0;
+  const rot = off?.rot ?? 0;
+  // [kök x, kök y, açı, boy] — sap tabanı (60, 2760)
   const leaves: [number, number, number, number][] = [
     [-140, 2330, -6, 420],
-    [-40, 2470, 12, 520],
     [40, 2600, 62, 520],
-    [170, 2420, 37, 580], // ucu ikili çekimin sol alt köşesine girer (≈ 520, 1957)
+    [-40, 2470, 12, 520],
+    [120, 2500, 50, 560],
+    [170, 2420, 34, 600], // en uzun yaprak: kırpmalara giren asıl siluet
+    [150, 2330, 14, 470],
   ];
   return (
-    <g filter={`url(#${id}-fgBlur)`} opacity={0.92}>
-      <g transform={`rotate(${sway} 0 2600)`}>
-        {/* sap */}
-        <path d="M60 2760 C70 2600 110 2500 170 2420" stroke={shade(cA, 0.2)} strokeWidth={22} fill="none" strokeLinecap="round" />
-        {leaves.map(([x, y, a, l], i) => {
-          const cc = i % 2 ? cA : cB;
-          const w = 0.34 * l;
-          const out = `M0 0 C${w * 0.9} ${-l * 0.12} ${w * 1.05} ${-l * 0.68} 0 ${-l} C${-w * 1.05} ${-l * 0.68} ${-w * 0.9} ${-l * 0.12} 0 0 Z`;
-          const half = `M0 0 C${-w * 0.9} ${-l * 0.12} ${-w * 1.05} ${-l * 0.68} 0 ${-l} Z`;
-          const edge = `M${w * 0.15} ${-l * 0.06} C${w * 0.9} ${-l * 0.16} ${w * 1.02} ${-l * 0.66} ${w * 0.05} ${-l * 0.97}`;
-          return (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${a + 1.1 * seeded(frame, seed + i, 0.8)})`}>
-              <path d={out} fill={cc} />
-              <path d={half} fill={shade(cc, 0.22)} />
-              <path d={`M0 ${-l * 0.02} L0 ${-l * 0.94}`} stroke={tint(cc, 0.22)} strokeWidth={9} opacity={0.6} />
-              <path d={edge} stroke={rimC} strokeWidth={12} fill="none" opacity={rimO} strokeLinecap="round" />
-            </g>
-          );
-        })}
+    <g transform={`translate(${dx} ${dy}) rotate(${rot} 60 2760)`}>
+      <g filter={`url(#${id}-fgBlur)`} opacity={0.95}>
+        <g transform={`rotate(${sway} 60 2760)`}>
+          {/* saplar */}
+          <path d="M60 2760 C70 2600 110 2500 170 2420" stroke={shade(cA, 0.2)} strokeWidth={24} fill="none" strokeLinecap="round" />
+          <path d="M80 2700 C100 2560 130 2440 150 2330" stroke={shade(cA, 0.2)} strokeWidth={18} fill="none" strokeLinecap="round" />
+          {leaves.map(([x, y, a, l], i) => {
+            const cc = i % 2 ? cA : cB;
+            const w = 0.34 * l;
+            const out = `M0 0 C${w * 0.9} ${-l * 0.12} ${w * 1.05} ${-l * 0.68} 0 ${-l} C${-w * 1.05} ${-l * 0.68} ${-w * 0.9} ${-l * 0.12} 0 0 Z`;
+            const half = `M0 0 C${-w * 0.9} ${-l * 0.12} ${-w * 1.05} ${-l * 0.68} 0 ${-l} Z`;
+            const edge = `M${w * 0.15} ${-l * 0.06} C${w * 0.9} ${-l * 0.16} ${w * 1.02} ${-l * 0.66} ${w * 0.05} ${-l * 0.97}`;
+            return (
+              <g key={i} transform={`translate(${x} ${y}) rotate(${a + 1.1 * seeded(frame, seed + i, 0.8)})`}>
+                <path d={out} fill={cc} />
+                <path d={half} fill={shade(cc, 0.25)} />
+                <path d={`M0 ${-l * 0.02} L0 ${-l * 0.94}`} stroke={tint(cc, 0.25)} strokeWidth={10} opacity={0.6} />
+                <path d={edge} stroke={rimC} strokeWidth={16} fill="none" opacity={rimO} strokeLinecap="round" />
+              </g>
+            );
+          })}
+        </g>
       </g>
     </g>
   );
@@ -196,15 +208,18 @@ export const ForegroundPlant: React.FC<PartProps> = ({p, id, frame, seed}) => {
 
 export const FG_RAIL_X = 2330;
 /** Ön plan: sağ alt köşede bodrum merdiveninin bulanık korkuluk babası ve küpeştesi */
-export const ForegroundRail: React.FC<PartProps> = ({p, id}) => {
+export const ForegroundRail: React.FC<PartProps & {off?: FgOffset['rail']}> = ({p, id, off}) => {
+  if (off === null) return null;
   const ir = shade(p.iron, 0.2);
   const hr = shade(p.handrail, 0.25);
-  const X = FG_RAIL_X;
+  const X = FG_RAIL_X + (off?.x ?? 0);
+  const Y = off?.y ?? 0;
   return (
-    <g filter={`url(#${id}-fgBlur)`}>
+    <g filter={`url(#${id}-fgBlur)`} transform={Y ? `translate(0 ${Y})` : undefined}>
       <rect x={X} y={1600} width={76} height={1300} fill={ir} />
       <rect x={X + 50} y={1600} width={18} height={1300} fill={tint(ir, 0.25)} />
       <ellipse cx={X + 38} cy={1596} rx={52} ry={36} fill={hr} />
+      <ellipse cx={X + 50} cy={1586} rx={22} ry={12} fill={tint(hr, 0.35)} />
       <polygon points={poly([{x: X + 30, y: 1610}, {x: X + 700, y: 2060}, {x: X + 700, y: 2116}, {x: X + 30, y: 1664}])} fill={hr} />
       <polygon points={poly([{x: X + 30, y: 1610}, {x: X + 700, y: 2060}, {x: X + 700, y: 2074}, {x: X + 30, y: 1624}])} fill={tint(hr, 0.3)} />
       {[160, 320, 480].map((dx, i) => (
@@ -222,7 +237,7 @@ export const FrontGrade: React.FC<PartProps> = ({p, id, glow}) => {
     <g pointerEvents="none">
       {lampOnly && (
         <>
-          <rect x={L} y={-420} width={R - L} height={3240} fill={p.time === 'night' ? '#C9BFD6' : '#E8C49A'} opacity={0.28} style={{mixBlendMode: 'multiply'}} />
+          <rect x={L} y={-420} width={R - L} height={3240} fill={p.time === 'night' ? '#C9BFD6' : '#E8C49A'} opacity={p.time === 'night' ? 0.28 : 0.15} style={{mixBlendMode: 'multiply'}} />
           <rect x={L} y={-420} width={R - L} height={3240} fill={`url(#${id}-poolWarm)`} opacity={0.18 * p.lamp * glow} style={{mixBlendMode: 'screen'}} />
         </>
       )}

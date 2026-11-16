@@ -62,6 +62,26 @@ export const hash = (n: number) => {
 
 export type PartProps = {p: EntrancePalette; id: string; frame: number; seed: number; glow: number};
 
+/** Zemin mozaik bantları: sınırlar pirinç derz çizgileri (z adımı 0,6 m) → desen dikişleri çıtanın altında kalır.
+ *  Her bantta taneler derinliğe göre büyür (s ∝ k), dikey basıklık da yakında azalır. */
+const FLOOR_BOTTOM = 2400 + 420;
+const floorBands = () => {
+  const z1 = 7.6;
+  const zw = z1 / K_WALL;
+  const lines: number[] = [];
+  for (let z = zw - 0.6; z > 3.6; z -= 0.6) lines.push(kToY(z1 / z));
+  const ys = [WALL_BASE, ...lines.filter((y) => y > kToY(0.89) + 6), FLOOR_BOTTOM];
+  return {
+    lines,
+    bands: ys.slice(0, -1).map((y0, i) => {
+      const y1 = ys[i + 1];
+      const k = ((y0 + y1) / 2 - HORIZON) / (FLOOR_Y - HORIZON);
+      return {y0, y1, s: 0.64 * k, sy: Math.min(0.62, 0.36 + 0.13 * k)};
+    }),
+  };
+};
+const FLOOR_BANDS = floorBands();
+
 // ---------------------------------------------------------------- defs
 export const BackDefs: React.FC<PartProps> = ({p, id}) => {
   const chips = (pid: string, s: number, sy: number) => (
@@ -77,33 +97,72 @@ export const BackDefs: React.FC<PartProps> = ({p, id}) => {
   );
   return (
     <defs>
-      {chips('chipFar', 0.55, 0.45)}
-      {chips('chipMid', 0.8, 0.5)}
-      {chips('chipNear', 1.15, 0.55)}
+      {FLOOR_BANDS.bands.map((b, i) => (
+        <React.Fragment key={i}>{chips(`chip${i}`, b.s, b.sy)}</React.Fragment>
+      ))}
       <pattern id={`${id}-chipStair`} width={90} height={90} patternUnits="userSpaceOnUse" patternTransform="scale(0.6 0.6)">
         <rect width={90} height={90} fill={p.tread} />
         {Array.from({length: 26}, (_, i) => (
           <circle key={i} cx={hash(i * 4.1) * 90} cy={hash(i * 6.3) * 90} r={1.4 + hash(i * 2.2) * 2.6} fill={[p.chipA, p.chipB, p.chipC, p.chipD][i % 4]} opacity={0.6} />
         ))}
       </pattern>
-      {/* sıva dokusu: ince, düzensiz mala izleri + çok küçük noktalar (lekeli görünmesin) */}
-      <pattern id={`${id}-plaster`} width={340} height={300} patternUnits="userSpaceOnUse">
-        {Array.from({length: 26}, (_, i) => {
-          const cx = hash(i * 9.1) * 340;
-          const cy = hash(i * 3.7) * 300;
-          const w = 30 + hash(i * 2.3) * 70;
-          return <path key={i} d={`M${cx} ${cy} q${w * 0.5} ${-4 - hash(i) * 6} ${w} 0`} stroke={i % 3 === 0 ? '#FFFFFF' : '#5A4A3A'} strokeWidth={2 + hash(i * 4.4) * 3} strokeLinecap="round" fill="none" opacity={i % 3 === 0 ? 0.05 : 0.035} />;
+      {/* sıva dokusu: büyük (620×540) karo, seyrek ve boyu/opaklığı değişken mala izleri + çok küçük noktalar.
+          Büyük düşük kontrastlı lekeler karo dışında, Wall içinde (tekrar görünmesin). */}
+      <pattern id={`${id}-plaster`} width={620} height={540} patternUnits="userSpaceOnUse">
+        {Array.from({length: 11}, (_, i) => {
+          const cx = hash(i * 9.1) * 620;
+          const cy = hash(i * 3.7) * 540;
+          const w = 20 + hash(i * 2.3) * 70;
+          const light = hash(i * 6.6) > 0.55;
+          return (
+            <path
+              key={i}
+              d={`M${cx} ${cy} q${w * 0.5} ${-3 - hash(i) * 5} ${w} ${hash(i * 8.8) * 4 - 2}`}
+              stroke={light ? '#FFFFFF' : '#5A4A3A'}
+              strokeWidth={1.5 + hash(i * 4.4) * 2.5}
+              strokeLinecap="round"
+              fill="none"
+              opacity={(light ? 0.03 : 0.02) + hash(i * 5.5) * 0.03}
+            />
+          );
         })}
-        {Array.from({length: 30}, (_, i) => (
-          <circle key={`d${i}`} cx={hash(i * 13.3) * 340} cy={hash(i * 17.9) * 300} r={0.8 + hash(i) * 1.1} fill="#4A3B2E" opacity={0.07} />
+        {Array.from({length: 46}, (_, i) => (
+          <circle key={`d${i}`} cx={hash(i * 13.3) * 620} cy={hash(i * 17.9) * 540} r={0.7 + hash(i) * 1.2} fill="#4A3B2E" opacity={0.04 + hash(i * 2.7) * 0.05} />
         ))}
       </pattern>
-      {/* yağlı boya alt bant: pürüzsüz, yalnızca ince fırça izleri */}
-      <pattern id={`${id}-paint`} width={300} height={120} patternUnits="userSpaceOnUse">
-        {Array.from({length: 12}, (_, i) => (
-          <rect key={i} x={hash(i * 5.1) * 300} y={hash(i * 7.3) * 120} width={40 + hash(i * 2.1) * 90} height={1.6} rx={0.8} fill={i % 2 ? '#FFFFFF' : '#1E2A30'} opacity={i % 2 ? 0.05 : 0.05} />
+      {/* yağlı boya alt bant: dikey rulo izleri (~20 cm genişlik, boya bandı yüksekliğinde) + seyrek ince fırça çizgisi */}
+      <pattern id={`${id}-paint`} width={560} height={420} patternUnits="userSpaceOnUse">
+        {Array.from({length: 7}, (_, i) => {
+          const x = hash(i * 5.1 + 0.3) * 560;
+          const w = 50 + hash(i * 2.1) * 30;
+          const light = i % 2 === 0;
+          return <rect key={i} x={x} y={-10} width={w} height={440} fill={light ? '#FFFFFF' : '#1E2A30'} opacity={0.018 + hash(i * 3.9) * 0.02} />;
+        })}
+        {Array.from({length: 4}, (_, i) => (
+          <rect key={`b${i}`} x={hash(i * 7.7) * 560} y={hash(i * 4.3) * 420} width={1.6} height={30 + hash(i * 1.9) * 60} rx={0.8} fill={i % 2 ? '#FFFFFF' : '#1E2A30'} opacity={0.035} />
         ))}
       </pattern>
+      {/* düşük kontrastlı sıva/boya lekeleri (Wall içinde serpiştirilir) */}
+      <radialGradient id={`${id}-blotL`} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#FFFFFF" stopOpacity={1} />
+        <stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+      </radialGradient>
+      <radialGradient id={`${id}-blotD`} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#3A2C20" stopOpacity={1} />
+        <stop offset="1" stopColor="#3A2C20" stopOpacity={0} />
+      </radialGradient>
+      {/* duvar yatay ışık eğimi: pencere/merdiven tarafı açık, kapı tarafı koyu */}
+      <linearGradient id={`${id}-wallX`} x1={L} y1="0" x2={R} y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#1E1712" stopOpacity={0.1} />
+        <stop offset="0.45" stopColor="#1E1712" stopOpacity={0.03} />
+        <stop offset="0.62" stopColor="#FFFFFF" stopOpacity={0} />
+        <stop offset="1" stopColor="#FFFFFF" stopOpacity={0.07} />
+      </linearGradient>
+      {/* süpürgelik üstü ortam kapanması (alt bant) */}
+      <linearGradient id={`${id}-wallAO`} x1="0" y1={WALL_BASE - 30 * K_WALL - 64} x2="0" y2={WALL_BASE - 30 * K_WALL} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#1A120C" stopOpacity={0} />
+        <stop offset="1" stopColor="#1A120C" stopOpacity={0.22} />
+      </linearGradient>
       <pattern id={`${id}-cork`} width={60} height={60} patternUnits="userSpaceOnUse">
         <rect width={60} height={60} fill={p.cork} />
         {Array.from({length: 40}, (_, i) => (
@@ -157,10 +216,23 @@ export const BackDefs: React.FC<PartProps> = ({p, id}) => {
         <stop offset="1" stopColor={shade(p.ceiling, 0.16)} />
       </linearGradient>
       <linearGradient id={`${id}-floorV`} x1="0" y1={WALL_BASE} x2="0" y2={2400} gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor="#2B2018" stopOpacity={0.28} />
-        <stop offset="0.07" stopColor="#2B2018" stopOpacity={0.05} />
-        <stop offset="0.45" stopColor="#2B2018" stopOpacity={0} />
-        <stop offset="1" stopColor="#2B2018" stopOpacity={0.3} />
+        <stop offset="0" stopColor="#2B2018" stopOpacity={0.12} />
+        <stop offset="0.07" stopColor="#2B2018" stopOpacity={0.03} />
+        <stop offset="0.3" stopColor="#2B2018" stopOpacity={0} />
+        <stop offset="0.62" stopColor="#2B2018" stopOpacity={0.14} />
+        <stop offset="1" stopColor="#2B2018" stopOpacity={0.32} />
+      </linearGradient>
+      {/* duvar dibi ortam kapanması (zemin, ~120 px) */}
+      <linearGradient id={`${id}-floorAO`} x1="0" y1={WALL_BASE} x2="0" y2={WALL_BASE + 120} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor={shade(p.floor, 0.55)} stopOpacity={0.35} />
+        <stop offset="1" stopColor={shade(p.floor, 0.55)} stopOpacity={0} />
+      </linearGradient>
+      {/* zemin yatay eğim: pencere/merdiven tarafı (sağ) aydınlık, kapı tarafı (sol) koyu */}
+      <linearGradient id={`${id}-floorX`} x1={L} y1="0" x2={R} y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#1E1712" stopOpacity={0.14} />
+        <stop offset="0.5" stopColor="#1E1712" stopOpacity={0.03} />
+        <stop offset="0.7" stopColor="#FFFFFF" stopOpacity={0} />
+        <stop offset="1" stopColor="#FFFFFF" stopOpacity={0.06} />
       </linearGradient>
       <linearGradient id={`${id}-ambX`} x1={L} y1="0" x2={R} y2="0" gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={p.ambient} stopOpacity={1} />
@@ -170,6 +242,26 @@ export const BackDefs: React.FC<PartProps> = ({p, id}) => {
       <radialGradient id={`${id}-vig`} cx={LAMP.x} cy={1350} r={1700} gradientUnits="userSpaceOnUse">
         <stop offset="0.25" stopColor={p.ambient} stopOpacity={0} />
         <stop offset="1" stopColor={p.ambient} stopOpacity={1} />
+      </radialGradient>
+      {/* akşam: lambadan uzaklaştıkça serin-mor düşüş (havuzun ~600 px içi temiz, kenarlar ambient) */}
+      <radialGradient
+        id={`${id}-eveFall`}
+        cx={LAMP.x}
+        cy={1420}
+        r={1500}
+        gradientUnits="userSpaceOnUse"
+        gradientTransform={`translate(${LAMP.x} 1420) scale(1.3 0.8) translate(${-LAMP.x} -1420)`}
+      >
+        <stop offset="0" stopColor={p.ambient} stopOpacity={0} />
+        <stop offset="0.3" stopColor={p.ambient} stopOpacity={0} />
+        <stop offset="0.66" stopColor={p.ambient} stopOpacity={0.6} />
+        <stop offset="1" stopColor={p.ambient} stopOpacity={1} />
+      </radialGradient>
+      {/* akşam: tavan — lambanın üstü aydınlık, kenarlara doğru kararır */}
+      <radialGradient id={`${id}-ceilGlow`} cx={LAMP.x} cy={LAMP.mountY} r={1100} gradientUnits="userSpaceOnUse" gradientTransform={`translate(${LAMP.x} ${LAMP.mountY}) scale(1.2 0.55) translate(${-LAMP.x} ${-LAMP.mountY})`}>
+        <stop offset="0" stopColor={p.lampLight} stopOpacity={0.9} />
+        <stop offset="0.35" stopColor={p.lampLight} stopOpacity={0.35} />
+        <stop offset="1" stopColor={p.lampLight} stopOpacity={0} />
       </radialGradient>
       <radialGradient id={`${id}-lampWall`} cx={LAMP.x} cy={LAMP.y + 60} r={900} gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={p.lampLight} stopOpacity={0.85} />
@@ -254,22 +346,60 @@ export const Wall: React.FC<PartProps> = ({p, id}) => {
   }
   const skLast = skPts[skPts.length - 1];
   const skPath = `M${poly(skPts).replace(/ /g, ' L')} L${skLast.x} ${WALL_BASE} L${L} ${WALL_BASE} Z`;
-  // alt banttaki aşınma izleri (sandalye/çanta sürtmesi)
-  const scuffs = [
-    [1080, 1700, 120],
-    [1640, 1716, 90],
+  // büyük, düşük kontrastlı lekeler (2 katman: açık + koyu), tohumlu; karo tekrarını kırar
+  const blots = Array.from({length: 34}, (_, i) => {
+    const x = L + hash(i * 3.17 + 0.4) * (R - L);
+    const y = CEIL_Y + 30 + hash(i * 5.71 + 0.9) * (WALL_BASE - CEIL_Y - 60);
+    const r = 80 + hash(i * 7.3) * 220;
+    return {x, y, rx: r, ry: r * (0.45 + hash(i * 2.2) * 0.4), light: i % 2 === 0, o: 0.03 + hash(i * 9.9) * 0.035};
+  });
+  // aşınma: kalça hizasında (≈ 0,95 m) kapı ve posta kutuları önünde yoğun; birkaç alçak sandalye/çanta izi
+  const hip = WALL_BASE - 0.95 * M_WALL;
+  const scuffs: [number, number, number, number][] = [
+    [600, hip + 10, 70, 0.16],
+    [700, hip + 40, 110, 0.13],
+    [820, hip - 6, 60, 0.12],
+    [640, hip + 110, 50, 0.1],
+    [1080, 1700, 110, 0.1],
+    [1640, 1716, 80, 0.09],
   ];
+  // ince sürtme çizikleri (çanta tokası, alışveriş arabası)
+  const scratches = Array.from({length: 9}, (_, i) => ({
+    x: 560 + hash(i * 4.1) * 360,
+    y: hip - 30 + hash(i * 6.7) * 130,
+    w: 14 + hash(i * 2.9) * 40,
+    a: -8 + hash(i * 1.3) * 16,
+    o: 0.08 + hash(i * 8.1) * 0.12,
+  }));
   return (
     <g>
       <rect x={L} y={CEIL_Y} width={R - L} height={WALL_BASE - CEIL_Y} fill={`url(#${id}-wallV)`} />
       <rect x={L} y={CEIL_Y} width={R - L} height={WALL_BASE - CEIL_Y} fill={`url(#${id}-plaster)`} />
       <path d={lowPath} fill={`url(#${id}-lowV)`} />
       <path d={lowPath} fill={`url(#${id}-paint)`} />
+      {/* lekeler */}
+      {blots.map((b, i) => (
+        <ellipse key={`bl${i}`} cx={b.x} cy={b.y} rx={b.rx} ry={b.ry} fill={`url(#${id}-${b.light ? 'blotL' : 'blotD'})`} opacity={b.o} />
+      ))}
       {/* yağlı boyanın hafif parlaklığı (pencere tarafı) */}
       <path d={lowPath} fill={`url(#${id}-lowSheen)`} />
-      {scuffs.map(([x, y, w], i) =>
-        w ? <ellipse key={i} cx={x} cy={y} rx={w} ry={10 + (i % 2) * 6} fill={shade(p.wallLow, 0.3)} opacity={0.12} filter={`url(#${id}-soft)`} /> : null,
-      )}
+      {scuffs.map(([x, y, w, o], i) => (
+        <ellipse key={i} cx={x} cy={y} rx={w} ry={8 + (i % 3) * 5} fill={shade(y < DADO_Y ? p.wallUp : p.wallLow, 0.4)} opacity={o} filter={`url(#${id}-soft)`} />
+      ))}
+      {scratches.map((c, i) => (
+        <path
+          key={`sc${i}`}
+          d={`M${c.x} ${c.y} l${c.w} ${Math.tan((c.a * Math.PI) / 180) * c.w}`}
+          stroke={c.y < DADO_Y ? shade(p.wallUp, 0.4) : tint(p.wallLow, 0.3)}
+          strokeWidth={1.4}
+          strokeLinecap="round"
+          opacity={c.o}
+        />
+      ))}
+      {/* süpürgelik üstü ortam kapanması */}
+      <path d={lowPath} fill={`url(#${id}-wallAO)`} />
+      {/* yatay ışık eğimi (tüm duvar) */}
+      <rect x={L} y={CEIL_Y} width={R - L} height={WALL_BASE - CEIL_Y} fill={`url(#${id}-wallX)`} />
       <path d={stripe} fill={p.dado} />
       <path d={`M${L} ${DADO_Y - 6} L${knee} ${DADO_Y - 6} L${R} ${lowTop(R) - 6}`} stroke={tint(p.dado, 0.35)} strokeWidth={2} fill="none" />
       <path d={skPath} fill={p.skirt} />
@@ -777,6 +907,13 @@ export const Lamp: React.FC<PartProps> = ({p, id, frame, seed, glow}) => {
       <path d={`M${x - 36} ${mountY + 19} H${x + 36} C${x + 36} ${mountY + 62} ${x + 16} ${mountY + 74} ${x} ${mountY + 74} C${x - 16} ${mountY + 74} ${x - 36} ${mountY + 62} ${x - 36} ${mountY + 19} Z`} fill={lit} />
       <path d={`M${x - 36} ${mountY + 19} H${x - 18} C${x - 18} ${mountY + 58} ${x - 8} ${mountY + 72} ${x} ${mountY + 74} C${x - 16} ${mountY + 74} ${x - 36} ${mountY + 62} ${x - 36} ${mountY + 19} Z`} fill={shade(lit, on > 0.3 ? 0.06 : 0.18)} />
       <path d={`M${x + 14} ${mountY + 24} C${x + 22} ${mountY + 40} ${x + 22} ${mountY + 52} ${x + 16} ${mountY + 62}`} stroke={tint(lit, 0.5)} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />
+      {/* sabah: kapalı lambanın opal camına pencereden sıcak yansıma (siyah-beyaz kesik gibi durmasın) */}
+      {on <= 0.01 && p.sun > 0 && (
+        <g style={{mixBlendMode: 'screen'}}>
+          <path d={`M${x + 4} ${mountY + 22} H${x + 36} C${x + 36} ${mountY + 62} ${x + 16} ${mountY + 74} ${x + 4} ${mountY + 74} Z`} fill={p.beam} opacity={0.22 * p.sun} />
+          <ellipse cx={x + 10} cy={mountY + 46} rx={70} ry={50} fill={p.beam} opacity={0.15 * p.sun} filter={`url(#${id}-soft20)`} />
+        </g>
+      )}
       {on > 0.01 && (
         <g style={{mixBlendMode: 'screen'}}>
           <circle cx={x} cy={mountY + 50} r={120} fill={`url(#${id}-glowDot)`} opacity={0.55 * on} />
@@ -789,22 +926,19 @@ export const Lamp: React.FC<PartProps> = ({p, id, frame, seed, glow}) => {
 
 // ---------------------------------------------------------------- zemin (mozaik)
 export const Floor: React.FC<PartProps> = ({p, id}) => {
-  const bottom = 2400 + 420;
+  const bottom = FLOOR_BOTTOM;
   const yBorder = kToY(0.875);
   const yBorder2 = kToY(0.89);
   // derz çıtaları: derinlik (yatay) ve kaçış (radyal)
-  const z1 = 7.6;
-  const zw = z1 / K_WALL;
-  const depthLines: number[] = [];
-  for (let z = zw - 0.6; z > 3.6; z -= 0.6) depthLines.push(kToY(z1 / z));
+  const depthLines = FLOOR_BANDS.lines;
   const radial: number[] = [];
   for (let i = -8; i <= 9; i++) radial.push(VPX + i * 0.6 * PX_PER_M + 90);
   const kBottom = (bottom - HORIZON) / (FLOOR_Y - HORIZON);
   return (
     <g>
-      <rect x={L} y={WALL_BASE} width={R - L} height={1880 - WALL_BASE} fill={`url(#${id}-chipFar)`} />
-      <rect x={L} y={1880} width={R - L} height={2060 - 1880} fill={`url(#${id}-chipMid)`} />
-      <rect x={L} y={2060} width={R - L} height={bottom - 2060} fill={`url(#${id}-chipNear)`} />
+      {FLOOR_BANDS.bands.map((b, i) => (
+        <rect key={`fb${i}`} x={L} y={b.y0} width={R - L} height={b.y1 - b.y0 + 0.5} fill={`url(#${id}-chip${i})`} />
+      ))}
       {/* bordür şeridi */}
       <rect x={L} y={yBorder} width={R - L} height={yBorder2 - yBorder} fill={p.floorBorder} />
       <rect x={L} y={yBorder} width={R - L} height={2} fill={shade(p.floorBorder, 0.3)} />
@@ -819,8 +953,10 @@ export const Floor: React.FC<PartProps> = ({p, id}) => {
         const b = {x: VPX + (X - VPX) * kBottom, y: bottom};
         return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={p.divider} strokeWidth={2} opacity={0.7} />;
       })}
-      {/* cila: genel ton + duvar dibinde ambiyans gölgesi */}
+      {/* cila: genel ton + duvar dibinde ambiyans gölgesi + yakın kenar kararması + pencere→kapı eğimi */}
       <rect x={L} y={WALL_BASE} width={R - L} height={bottom - WALL_BASE} fill={`url(#${id}-floorV)`} />
+      <rect x={L} y={WALL_BASE} width={R - L} height={120} fill={`url(#${id}-floorAO)`} />
+      <rect x={L} y={WALL_BASE} width={R - L} height={bottom - WALL_BASE} fill={`url(#${id}-floorX)`} />
     </g>
   );
 };
@@ -1075,13 +1211,20 @@ export const SunPatch: React.FC<PartProps> = ({p, id, glow}) => {
 export const LampPool: React.FC<PartProps> = ({p, id, frame, seed, glow}) => {
   if (p.lamp <= 0) return null;
   const on = p.lamp * glow * (1 + 0.025 * seeded(frame, seed + 5, 9));
+  const eve = p.time === 'evening';
   return (
     <g style={{mixBlendMode: 'screen'}}>
-      <rect x={L} y={CEIL_Y - 400} width={R - L} height={WALL_BASE - CEIL_Y + 400} fill={`url(#${id}-lampWall)`} opacity={0.9 * on} />
+      <rect x={L} y={CEIL_Y - 400} width={R - L} height={WALL_BASE - CEIL_Y + 400} fill={`url(#${id}-lampWall)`} opacity={(eve ? 0.55 : 0.9) * on} />
+      {/* tavan: lambanın üstü ve kiriş alt yüzü aydınlanır; ön tavana (kirişin önü) zayıf yansıma */}
+      <rect x={L} y={-420} width={R - L} height={CEIL_Y + 420} fill={`url(#${id}-ceilGlow)`} opacity={(eve ? 0.75 : 0.45) * on} />
+      {/* lambanın üstünde duvara vuran sıcak hale */}
+      <ellipse cx={LAMP.x} cy={LAMP.y + 120} rx={520} ry={300} fill={p.lampLight} opacity={(eve ? 0.26 : 0.16) * on} filter={`url(#${id}-soft20)`} />
       {/* havuz alt banda (karakterlerin arkasındaki dadoya) taşar */}
-      <ellipse cx={LAMP_POOL.x} cy={1610} rx={780} ry={250} fill={p.lampLight} opacity={0.16 * on} filter={`url(#${id}-soft20)`} />
-      <ellipse cx={LAMP_POOL.x} cy={LAMP_POOL.y} rx={LAMP_POOL.rx} ry={LAMP_POOL.ry} fill={`url(#${id}-pool)`} opacity={0.85 * on} />
-      <ellipse cx={LAMP_POOL.x} cy={LAMP_POOL.y} rx={LAMP_POOL.rx * 0.45} ry={LAMP_POOL.ry * 0.5} fill={`url(#${id}-pool)`} opacity={0.5 * on} />
+      <ellipse cx={LAMP_POOL.x} cy={1610} rx={760} ry={250} fill={p.lampLight} opacity={(eve ? 0.2 : 0.16) * on} filter={`url(#${id}-soft20)`} />
+      {/* zemindeki ışık havuzu: doygun, belirgin */}
+      <ellipse cx={LAMP_POOL.x} cy={LAMP_POOL.y} rx={LAMP_POOL.rx} ry={LAMP_POOL.ry * 1.25} fill={`url(#${id}-pool)`} opacity={0.55 * on} />
+      <ellipse cx={LAMP_POOL.x} cy={LAMP_POOL.y} rx={520} ry={LAMP_POOL.ry * 0.95} fill="#FFC97A" opacity={(eve ? 0.5 : 0.35) * on} filter={`url(#${id}-soft20)`} />
+      <ellipse cx={LAMP_POOL.x} cy={LAMP_POOL.y} rx={260} ry={LAMP_POOL.ry * 0.5} fill="#FFE2B0" opacity={0.3 * on} filter={`url(#${id}-soft20)`} />
     </g>
   );
 };
@@ -1094,6 +1237,8 @@ export const BackGrade: React.FC<PartProps> = ({p, id}) => (
         <rect x={L} y={-420} width={R - L} height={2400 + 840} fill={p.ambient} opacity={p.ambientAlpha * 0.9} />
         <rect x={L} y={-420} width={R - L} height={2400 + 840} fill={`url(#${id}-ambX)`} opacity={p.ambientAlpha * 1.6} />
       </>
+    ) : p.time === 'evening' ? (
+      <rect x={L} y={-420} width={R - L} height={2400 + 840} fill={`url(#${id}-eveFall)`} opacity={p.ambientAlpha} />
     ) : (
       <rect x={L} y={-420} width={R - L} height={2400 + 840} fill={`url(#${id}-vig)`} opacity={p.ambientAlpha} />
     )}

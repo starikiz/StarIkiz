@@ -95,13 +95,13 @@ const mapAll = (f: (c: string) => string) => {
 
 export const palette = (time: TimeOfDay = 'day'): EntrancePalette => {
   if (time === 'evening') {
-    // Genel: sıcak kahve-beje (ön katmandaki karakter tonlaması da hafifçe çarptığı için 0.66).
-    const base = mapAll((c) => mul(mix(c, '#B9946E', 0.1), '#EAC8A0', 0.66));
-    // Mavi aile (alt bant, ayırıcı şerit, merdiven yan yüzü): aynı çarpma maviyi öldürüp zeytin-griye çeviriyordu.
-    // Önce sıcak umbraya %40 çekilir, sonra daha az mavi kesen bir ışıkla çarpılır → sıcak umbra-petrol (#5A5447 civarı).
-    const warmCool = (c: string, k = 0.86) => mul(mix(c, '#6E5544', 0.4), '#F2D2B4', k);
+    // Genel: yüzeyler ~0.8 parlaklıkta, hafif sıcak. Asıl karanlık, lambadan uzaklaştıkça artan serin-mor
+    // radyal düşüşten (BackGrade 'evening') gelir → havuz içi sıcak, kenarlar serin; değer aralığı korunur.
+    const base = mapAll((c) => mul(mix(c, '#B9946E', 0.08), '#F2D6B4', 0.82));
+    // Mavi aile (alt bant, ayırıcı şerit, merdiven yan yüzü): maviyi koru (gölgede serin okunur), havuzda ısınır.
+    const warmCool = (c: string, k = 0.9) => mul(mix(c, '#6E5544', 0.25), '#E8DCCF', k);
     // Kâğıtlar lamba havuzunun dışında kalsa da mantardan en az 3:1 ayrışsın.
-    const paperLift = (c: string) => tint(c, 0.12);
+    const paperLift = (c: string) => tint(c, 0.1);
     return {
       ...base,
       wallLow: warmCool(BASE.wallLow),
@@ -111,14 +111,14 @@ export const palette = (time: TimeOfDay = 'day'): EntrancePalette => {
       paperB: paperLift(base.paperB),
       paperP: paperLift(base.paperP),
       headerInk: tint(base.headerInk, 0.2),
-      cork: mul(base.cork, '#FFFFFF', 0.86), // mantar biraz koyu: kâğıtlarla kontrast
+      cork: mul(base.cork, '#FFFFFF', 0.84), // mantar biraz koyu: kâğıtlarla kontrast
       time,
       sun: 0,
       lamp: 1,
       beam: '#FFD08A',
-      lampLight: '#FFD08A',
-      ambient: '#3A281E',
-      ambientAlpha: 0.5,
+      lampLight: '#FFC97A',
+      ambient: '#2E2632', // serin-mor düşüş (lamba havuzunun dışı)
+      ambientAlpha: 0.55,
       sky: ['#1E2648', '#3D3F6E', '#B0706A'],
       facade: '#3B3A4F',
       facadeWin: '#262B42',

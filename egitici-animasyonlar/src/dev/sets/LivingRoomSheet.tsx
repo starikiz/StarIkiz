@@ -1,7 +1,7 @@
 // Oturma odası — geliştirme sayfası (contact sheet) ve kahraman görselleri.
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {LivingRoom, LIVING_ROOM, LivingRoomCharacterGrade, LivingRoomGroundShadow, NerminOnSofa, frameRect, frameViewBox} from '../../sets/LivingRoom';
+import {LivingRoom, LIVING_ROOM, LivingRoomCharacterGrade, LivingRoomGroundShadow, NERMIN_CHAIR_GROUPS, NERMIN_CHAIR_SELECTOR, NerminOnSofa, frameRect, frameViewBox} from '../../sets/LivingRoom';
 import type {Spot} from '../../sets/contracts';
 import type {LivingRoomProps} from '../../sets/LivingRoom';
 import type {CameraFrame, TimeOfDay} from '../../sets/contracts';
@@ -214,6 +214,39 @@ const CrackMarks: React.FC = () => {
   );
 };
 
+/**
+ * NerminOnSofa sandalye gizleme denetimi: her `[data-lr-sit]` sarmalayıcısında seçicinin tam 3 grubu
+ * (arkalık, oturak, ön ayaklar) yakalayıp gizlediğini doğrular; yakalamıyorsa sayfanın üstüne kırmızı uyarı çizer.
+ */
+const SitCheck: React.FC<{x: number; y: number}> = ({x, y}) => {
+  const [msg, setMsg] = React.useState<string | null>(null);
+  React.useLayoutEffect(() => {
+    const roots = Array.from(document.querySelectorAll('[data-lr-sit]'));
+    const bad: string[] = [];
+    roots.forEach((r, i) => {
+      const hit = Array.from(r.querySelectorAll(NERMIN_CHAIR_SELECTOR.replace('[data-lr-sit] ', ':scope ')));
+      const hidden = hit.filter((e) => getComputedStyle(e).display === 'none').length;
+      if (hit.length !== NERMIN_CHAIR_GROUPS || hidden !== NERMIN_CHAIR_GROUPS) bad.push(`#${i + 1}: ${hit.length} grup, ${hidden} gizli`);
+    });
+    setMsg(roots.length && !bad.length ? null : bad.length ? bad.join(' · ') : null);
+  }, []);
+  if (!msg) {
+    return (
+      <text x={x} y={y} fill="#4CC38A" fontFamily={FONT} fontSize={22} fontWeight={600}>
+        Kanepe denetimi: Nermin'in sandalyesi gizli (3/3 grup, seçici doğrulandı)
+      </text>
+    );
+  }
+  return (
+    <g fontFamily={FONT}>
+      <rect x={x - 16} y={y - 40} width={1500} height={60} rx={8} fill="#B3261E" />
+      <text x={x} y={y} fill="#fff" fontSize={26} fontWeight={800}>
+        {`UYARI: NerminOnSofa sandalye seçicisi tutmuyor (Nermin.tsx yapısı değişti?) — ${msg}`}
+      </text>
+    </g>
+  );
+};
+
 const DIAG = {kind: 'diagonal-structural' as const, progress: 1};
 const HAIR = {kind: 'hairline-plaster' as const, progress: 1};
 
@@ -266,6 +299,7 @@ export const LivingRoomSheet: React.FC = () => {
         <text x={70} y={140} fill={INK_SOFT} fontFamily={FONT} fontSize={28}>
           {`Set 2400×2400 · zemin y=${LR.floorY} · karakter ölçeği ${LR.characterScale} (perspektif: scaleAt(y)) · ufuk y=${LR.horizonY} · ışık sağdan (gündüz pencere, akşam abajur)`}
         </text>
+        <SitCheck x={2050} y={92} />
         {/* 1. satır: zamanlar ve katmanlar */}
         <Cell x={col(0)} y={r1} s={s} label="Gündüz (day)" sub="arka + ön katman · diyagonal çatlak">
           <RoomScene time="day" crack={DIAG} />
@@ -303,9 +337,9 @@ export const LivingRoomSheet: React.FC = () => {
           <text x={infoX + 36} y={r1 + 56} fill={ACCENT} fontSize={34} fontWeight={700}>Palet (gündüz)</text>
           {pal.map(([c, n], i) => (
             <g key={c}>
-              <rect x={infoX + 36 + (i % 2) * 270} y={r1 + 86 + Math.floor(i / 2) * 76} width={56} height={56} rx={10} fill={c} />
-              <text x={infoX + 106 + (i % 2) * 270} y={r1 + 112 + Math.floor(i / 2) * 76} fill={INK} fontSize={26} fontWeight={600}>{n}</text>
-              <text x={infoX + 106 + (i % 2) * 270} y={r1 + 138 + Math.floor(i / 2) * 76} fill={INK_SOFT} fontSize={20}>{c}</text>
+              <rect x={infoX + 36 + (i % 2) * 270} y={r1 + 86 + Math.floor(i / 2) * 68} width={56} height={56} rx={10} fill={c} />
+              <text x={infoX + 106 + (i % 2) * 270} y={r1 + 112 + Math.floor(i / 2) * 68} fill={INK} fontSize={26} fontWeight={600}>{n}</text>
+              <text x={infoX + 106 + (i % 2) * 270} y={r1 + 138 + Math.floor(i / 2) * 68} fill={INK_SOFT} fontSize={20}>{c}</text>
             </g>
           ))}
           <text x={infoX + 36} y={r1 + 336} fill={ACCENT} fontSize={34} fontWeight={700}>Durma noktaları</text>
@@ -363,9 +397,9 @@ export const LivingRoomSheet: React.FC = () => {
   );
 };
 
-/** 16:9 kahraman görseli */
-/** x 0–2400, y 610–1960: kiriş bandı + birleşim üstte, ayaklar ≈955 px, halı madalyonu görünür */
-const HERO_H: CameraFrame = {x: 1200, y: 1285, zoom: 0.8};
+/** 16:9 kahraman görseli: belgelenmiş sabit kuruluş karesi (frames.horizontal.hero) */
+const HERO_H: CameraFrame = LR.frames.horizontal.hero;
+/** 9:16 kahraman: bölümde kullanılan iki kişilik duvar çekimi (frames.vertical.twoShotWall) */
 const HERO_V: CameraFrame = LR.frames.vertical.twoShotWall;
 const HeroCast: React.FC = () => {
   const frame = useCurrentFrame();

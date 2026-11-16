@@ -5,7 +5,8 @@ import {
   pxPerMeterAt,
 } from './geometry';
 import {BASE, LIGHT, mix} from './palette';
-import {hash01, type Ctx} from './ctx';
+import {shade, tint} from '../../characters/shared';
+import {hash01, wob, type Ctx} from './ctx';
 
 const F = 2061;
 const scaleAtY = (y: number) => (y - HORIZON_Y) / 350; // f · kamera yüksekliği (px·m): y = HORIZON_Y + F / d
@@ -49,6 +50,15 @@ export const Ground: React.FC<{c: Ctx}> = ({c}) => {
         </radialGradient>
         <filter id={id('soft')} x="-20%" y="-50%" width="140%" height="200%">
           <feGaussianBlur stdDeviation="14" />
+        </filter>
+        <linearGradient id={id('paveDepth')} x1="0" y1={NEAR_PAVE_Y} x2="0" y2={yB} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={c.lit ? '#FFD9A0' : '#FFF6E0'} stopOpacity={c.lit ? 0.04 : 0.12} />
+          <stop offset="0.28" stopColor="#FFF6E0" stopOpacity={0} />
+          <stop offset="0.55" stopColor={c.lit ? '#1C1530' : '#3E4060'} stopOpacity={0.1} />
+          <stop offset="1" stopColor={c.lit ? '#1C1530' : '#3E4060'} stopOpacity={0.42} />
+        </linearGradient>
+        <filter id={id('softEdge')} x="-10%" y="-30%" width="120%" height="160%">
+          <feGaussianBlur stdDeviation="22" />
         </filter>
         <linearGradient id={id('spill')} x1="0" y1={PAVE_Y} x2="0" y2={ROAD_BOTTOM} gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor={LIGHT.shop} stopOpacity={0.5} />
@@ -117,17 +127,15 @@ export const Ground: React.FC<{c: Ctx}> = ({c}) => {
         const y1 = rows[r + 1];
         return cols.slice(0, -1).map((xb, k) => {
           const h = hash01(r * 37 + k * 11);
-          if (h < 0.55) return null;
+          const h2 = hash01(r * 53 + k * 17 + 5);
           const xb1 = cols[k + 1];
-          const tone = h > 0.85 ? pave.l : BASE.pavementB;
-          return (
-            <path
-              key={`${r}-${k}`}
-              d={`M${rayX(xb, yB, y0)} ${y0} L${rayX(xb1, yB, y0)} ${y0} L${rayX(xb1, yB, y1)} ${y1} L${rayX(xb, yB, y1)} ${y1} Z`}
-              fill={h > 0.85 ? tone : c.g(tone)}
-              opacity={0.6}
-            />
-          );
+          const d = `M${rayX(xb, yB, y0)} ${y0} L${rayX(xb1, yB, y0)} ${y0} L${rayX(xb1, yB, y1)} ${y1} L${rayX(xb, yB, y1)} ${y1} Z`;
+          // değiştirilmiş (yeni, daha koyu-serin) karo
+          if (h2 > 0.965) return <path key={`${r}-${k}`} d={d} fill={c.g('#A39A90')} opacity={0.9} />;
+          if (h < 0.3) return null;
+          // ±%4 değer oynaması (tohumlu)
+          const tone = h > 0.88 ? BASE.pavementB : h > 0.6 ? tint(BASE.pavement, 0.05) : shade(BASE.pavement, 0.05);
+          return <path key={`${r}-${k}`} d={d} fill={c.g(tone)} opacity={h > 0.88 ? 0.6 : 0.85} />;
         });
       })}
       {rows.map((y, r) => (
@@ -136,6 +144,13 @@ export const Ground: React.FC<{c: Ctx}> = ({c}) => {
       {cols.map((xb, k) => (
         <path key={k} d={`M${rayX(xb, yB, NEAR_PAVE_Y)} ${NEAR_PAVE_Y} L${xb} ${yB}`} stroke={pave.s} strokeWidth={2.2} opacity={0.6} />
       ))}
+      {/* çatlak karolar (birkaç tane) */}
+      <g stroke={c.g(shade(BASE.pavement, 0.32))} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.75}>
+        <path d="M1310 1934 L1336 1952 L1352 1948 L1380 1972" />
+        <path d="M560 2140 L600 2170 L596 2196 L640 2230" />
+        <path d="M2010 2290 L2060 2320 L2090 2316" />
+        <path d="M150 1860 L172 1872 L190 1868" />
+      </g>
       {/* sarı hissedilebilir yüzey şeridi */}
       {(() => {
         const y0 = TACTILE_Y;
@@ -185,10 +200,80 @@ export const Ground: React.FC<{c: Ctx}> = ({c}) => {
         );
       })()}
 
+      {/* ağaç çukuru yanında ıslak leke (sulama): koyu, gökyüzü yansımalı */}
+      <ellipse cx={470} cy={1985} rx={150} ry={24} fill={c.g('#5E5862')} opacity={0.22} />
+      <ellipse cx={500} cy={1980} rx={70} ry={8} fill={c.lit ? '#FFD08A' : c.g('#CFE0EA')} opacity={c.lit ? 0.12 : 0.2} />
+      {/* yağmur suyu ızgarası (bordür dibinde) */}
+      {(() => {
+        const y0 = 1792;
+        const y1 = 1812;
+        const x0 = 1070;
+        const x1 = 1180;
+        return (
+          <g>
+            <path d={`M${x0 - 6} ${y0 - 3} L${x1 + 6} ${y0 - 3} L${x1 + 8} ${y1 + 3} L${x0 - 8} ${y1 + 3} Z`} fill={c.g('#9A938A')} />
+            <path d={`M${x0} ${y0} L${x1} ${y0} L${x1 + 2} ${y1} L${x0 - 2} ${y1} Z`} fill={c.g('#2E3036')} />
+            {Array.from({length: 10}, (_, i) => (
+              <rect key={i} x={x0 + 4 + i * 10.6} y={y0 + 2} width={4.6} height={y1 - y0 - 4} fill={c.g('#5A5D64')} />
+            ))}
+            <rect x={x0 - 6} y={y0 - 3} width={x1 - x0 + 12} height={2} fill={c.g('#C9C2B6')} />
+          </g>
+        );
+      })()}
+      {/* rögar kapağı (ön kaldırım, perspektifte basık) */}
+      {(() => {
+        const cx = 1240;
+        const cy = 2290;
+        const rx = 120;
+        const ry = 34;
+        return (
+          <g>
+            <ellipse cx={cx} cy={cy + 4} rx={rx + 14} ry={ry + 6} fill={c.g('#8E877C')} />
+            <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={c.g('#55585F')} />
+            <ellipse cx={cx + 6} cy={cy - 3} rx={rx - 10} ry={ry - 6} fill={c.g('#666A72')} />
+            {[0.72, 0.48, 0.24].map((t) => (
+              <ellipse key={t} cx={cx} cy={cy} rx={rx * t} ry={ry * t} fill="none" stroke={c.g('#45484E')} strokeWidth={2.4} />
+            ))}
+            <path d={`M${cx - rx * 0.7} ${cy} H${cx + rx * 0.7} M${cx} ${cy - ry * 0.7} V${cy + ry * 0.7}`} stroke={c.g('#45484E')} strokeWidth={2.4} />
+            <ellipse cx={cx + rx * 0.3} cy={cy - ry * 0.45} rx={rx * 0.35} ry={ry * 0.18} fill="#FFFFFF" opacity={c.lit ? 0.05 : 0.14} />
+          </g>
+        );
+      })()}
+      {/* çöp kutusu (beton kaide + metal gövde, yazısız) */}
+      {(() => {
+        const x = 1990;
+        const yb = 1796;
+        const k = pxPerMeterAt(yb);
+        const w = 0.38 * k;
+        const h = 0.8 * k;
+        const body = c.t('#4F7A52', 0.22, 0.16);
+        const base = c.t('#B5AC9E', 0.2, 0.12);
+        return (
+          <g>
+            <ellipse cx={x - w * 0.9} cy={yb + 2} rx={w * 1.3} ry={w * 0.18} fill={c.shadow} opacity={0.26} />
+            <rect x={x - w * 0.62} y={yb - 0.16 * k} width={w * 1.24} height={0.16 * k} fill={base.b} />
+            <rect x={x - w * 0.62} y={yb - 0.16 * k} width={w * 1.24} height={4} fill={base.l} />
+            <rect x={x - w * 0.62} y={yb - 0.16 * k} width={w * 0.28} height={0.16 * k} fill={base.s} />
+            <path d={`M${x - w / 2} ${yb - 0.16 * k} L${x - w * 0.54} ${yb - h} L${x + w * 0.54} ${yb - h} L${x + w / 2} ${yb - 0.16 * k} Z`} fill={body.b} />
+            <path d={`M${x - w / 2} ${yb - 0.16 * k} L${x - w * 0.54} ${yb - h} L${x - w * 0.24} ${yb - h} L${x - w * 0.22} ${yb - 0.16 * k} Z`} fill={body.s} />
+            <path d={`M${x + w * 0.3} ${yb - 0.16 * k} L${x + w * 0.32} ${yb - h} L${x + w * 0.54} ${yb - h} L${x + w / 2} ${yb - 0.16 * k} Z`} fill={body.l} />
+            {[0.35, 0.62].map((t) => (
+              <rect key={t} x={x - w * 0.52} y={yb - h * t - 3} width={w * 1.04} height={4} fill={body.d} opacity={0.6} />
+            ))}
+            <rect x={x - w * 0.62} y={yb - h - 10} width={w * 1.24} height={12} rx={4} fill={body.d} />
+            <rect x={x - w * 0.62} y={yb - h - 10} width={w * 1.24} height={3} rx={1.5} fill={body.l} />
+          </g>
+        );
+      })()}
       {/* gündüz: ağaç altı benekli gölge */}
       {c.sunny && (
         <g>
           <ellipse cx={360} cy={1880} rx={620} ry={110} fill={`url(#${id('dapple')})`} />
+          {/* yaprak gölgesi benekleri (rüzgârla ±3 px kayar) */}
+          {Array.from({length: 16}, (_, k) => {
+            const dx = Math.sin(c.frame * 0.02 + k * 1.3 + c.seed) * 3;
+            return <ellipse key={`s${k}`} cx={-80 + hash01(k * 7 + 2) * 960 + dx} cy={1790 + hash01(k * 11 + 4) * 260} rx={50 + hash01(k * 3) * 70} ry={10 + hash01(k * 5) * 14} fill="#4A4060" opacity={0.12} />;
+          })}
           {Array.from({length: 9}, (_, k) => (
             <ellipse key={k} cx={40 + hash01(k * 5) * 700} cy={1810 + hash01(k * 9) * 150} rx={40 + hash01(k) * 50} ry={9 + hash01(k * 2) * 10} fill={c.g('#FFF1D2')} opacity={0.22} />
           ))}
@@ -203,9 +288,10 @@ export const Ground: React.FC<{c: Ctx}> = ({c}) => {
         </g>
       )}
       {/* kaldırımda dökülmüş yapraklar (çınar: 5 loblu, perspektifte basık) */}
-      {Array.from({length: 12}, (_, k) => {
-        const lx = -100 + hash01(k * 17 + 3) * 2500;
-        const ly = NEAR_PAVE_Y + 60 + hash01(k * 29 + 5) * 600;
+      {Array.from({length: 30}, (_, k) => {
+        // 0-11 dağınık · 12-21 bordür dibinde kümelenmiş · 22-29 ağaç ızgarası çevresinde
+        const lx = k < 12 ? -100 + hash01(k * 17 + 3) * 2500 : k < 22 ? 380 + hash01(k * 17 + 3) * 1700 : 160 + hash01(k * 17 + 3) * 330;
+        const ly = k < 12 ? NEAR_PAVE_Y + 60 + hash01(k * 29 + 5) * 600 : k < 22 ? TACTILE_Y + 26 + hash01(k * 29 + 5) * 16 : 1950 + hash01(k * 29 + 5) * 70;
         const sc = scaleAtY(ly) * 0.9;
         const rot = hash01(k * 41) * 360;
         const col = c.g(k % 3 === 0 ? '#B8923A' : k % 3 === 1 ? '#C99A4A' : '#9AA04A');
@@ -216,10 +302,17 @@ export const Ground: React.FC<{c: Ctx}> = ({c}) => {
           </g>
         );
       })}
+      {/* ön kaldırım derinlik geçişi: altta koyu-serin, bordüre doğru açık → göz binaya çıkar */}
+      <rect x={EX.x0} y={NEAR_PAVE_Y} width={EX.x1 - EX.x0} height={yB - NEAR_PAVE_Y} fill={`url(#${id('paveDepth')})`} />
+      {/* gündüz: kamera arkasındaki (kadraj dışı) binanın kaldırıma düşen gölgesi — çapraz, yumuşak kenarlı (güneş sağ önden) */}
+      {c.sunny && (
+        <path d={`M${EX.x0} 2330 L900 2250 L2820 2120 L2820 2900 L${EX.x0} 2900 Z`} fill="#4A4060" opacity={0.2} filter={`url(#${id('softEdge')})`} />
+      )}
       {/* akşam: ışık havuzları + vitrin taşması */}
       {c.lit && (
         <g opacity={c.glow}>
           <path d={`M${SHOP.x0} ${PAVE_Y} L${SHOP.x1} ${PAVE_Y} L${SHOP.x1 + 120} ${ROAD_BOTTOM} L${SHOP.x0 - 120} ${ROAD_BOTTOM} Z`} fill={`url(#${id('spill')})`} filter={`url(#${id('soft')})`} />
+          <path d={`M${SHOP.x0 + 10} ${PAVE_Y + 1} L${SHOP.x1 - 10} ${PAVE_Y + 1} L${SHOP.x1 + 40} ${FAR_KERB_Y} L${SHOP.x0 - 40} ${FAR_KERB_Y} Z`} fill="#FFC27A" opacity={0.15 + 0.01 * wob(c.frame, 3, 0.4)} />
           <ellipse cx={NEAR_LAMP.headX - 20} cy={1860} rx={520} ry={120} fill={`url(#${id('pool')})`} />
           <ellipse cx={FAR_LAMP.headX} cy={1600} rx={200} ry={30} fill={`url(#${id('pool')})`} />
           <ellipse cx={1500} cy={1566} rx={110} ry={12} fill={`url(#${id('pool')})`} />

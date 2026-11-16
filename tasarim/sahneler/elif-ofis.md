@@ -13,24 +13,25 @@ Serinin "cevap" mekânı. Nermin Teyze ya da Hasan Bey soruyu getirir, Elif taht
 ## Kritik objeler (hikâye için)
 | Obje | Görevi | Konum (set px) |
 |---|---|---|
-| **Duvar ekranı / akıllı tahta** | Anlatım yüzeyi. Diyagram, madde listesi ve çizimler buraya çizilir (`board` prop'u) | iç alan `x 790, y 610, 820×500` (çerçeve 22 px) |
+| **Duvar ekranı / akıllı tahta** | Anlatım yüzeyi. Diyagram, madde listesi ve çizimler buraya çizilir (`board` prop'u) | iç alan `x 790, y 650, 820×500` (çerçeve 22 px, üstte açık gri ışık kenarı) |
 | **Karot numunesi** (ahşap ayak üstünde beton silindir) | "Karot testi" bölümleri için | alt raf, taban `(445, 867)` |
-| **Donatı tarayıcı** (el tipi, ekranında hiperbol izleri) | "Donatı tespiti" bölümleri için | alt raf, taban `(560, 867)` |
+| **Donatı tarayıcı** (sarı gövde, koyu kauçuk tampon, açılı tabanca kabzası, düz sensör tabanı + küçük makaralar, koyu çerçeveli ekranda yeşil hiperbol izleri) | "Donatı tespiti" bölümleri için | alt raf, taban `(548, 867)` |
 | **Beyaz baret** (turuncu reflektör bantlı) | Saha / denetim | alt raf, taban `(312, 867)` |
-| Rulo paftalar | Proje ve çizim | masada `(2162, 1353)`, sepette `(810, 1520)` |
-| Laptop (önden; ekranında genel kesit + çubuk grafik, marka yok) | Rapor / hesap | masada `(1976, 1332)` |
-| Mimar lambası | Sıcak ışık kaynağı | taban `(2253, 1326)` |
+| Rulo paftalar | Proje ve çizim | masanın sol ucunda (`OFFICE.blueprintsDesk`), sepette `(810, 1520)` |
+| Laptop (önden; ekranında genel kesit + çubuk grafik, marka yok; `deskInFront` ile arkadan, logosuz kapak) | Rapor / hesap | masada `OFFICE.laptop` ≈ `(2159, 1300)` |
+| Mimar lambası (her zaman yanan sıcak ampul) | Sıcak ışık kaynağı | taban `OFFICE.lamp` ≈ `(2288, 1286)` |
 | Pencere + şehir | Kentsel dönüşüm (vinç, 5-6 katlı apartmanlar, tepeler) | `x 1940, y 520, 360×680` |
-| Mantar pano, duvar saati (10:10, saniye ibresi her 30 karede bir tık), klima, çerçeveli bina görünüşü, keman yapraklı incir | Gerçekçi ama sade detay | `OFFICE.pinboard`, `OFFICE.clock`, `OFFICE.plant` |
+| Mantar pano, duvar saati (10:10, saniye ibresi her 30 karede bir tık; panonun üstünde), klima (pencerenin sağ üstünde, kadraj dışı), çerçeveli bina görünüşü (üst rafın üstünde, 16:9 kahraman karenin bilinçli olarak dışında), keman yapraklı incir, tahtanın sol alt köşesinden duvar prizine kısa kablo | Gerçekçi ama sade detay | `OFFICE.pinboard (1672,700)`, `OFFICE.clock (1782,580)`, `OFFICE.plant` |
 
 Tahtadaki ve objelerdeki yazılar generic'tir. Marka, logo ya da okunur adres yok. Sette sabit Türkçe yazı bulunmaz; yazıyı sahne `board` içinde verir.
 
 ## Işık kaynakları
-1. **Ana ışık: pencere (sağ arka, güneş).** Zemine sola-öne kayan iki cam lekesi düşer, havada yumuşak hüzmeler ve toz zerreleri görünür, pencere çevresindeki duvar ısınır. Karakterlerin varsayılan sağ üst sıcak rim'i (`#FFD08A`) bu yönle tutarlıdır.
-2. **Masa lambası (sıcak).** Masada ışık havuzu ve koni oluşturur. Akşam ve gece güçlenir.
-3. **Lineer tavan armatürü.** Gündüz neredeyse kapalıdır, akşam ve gece yanar.
-4. **Ekranlar** (tahta, laptop, tarayıcı) ışık yayar ve ortam derecelendirmesinden geçmez. Gece bile okunur kalırlar, tahtanın çevresinde soğuk bir hale oluşur.
-- Gölge yönü her objede sola-aşağıdır (raf altı, tahta, denizlik, masa altı, saksı). Her yüzeyde 3 ton var: sol kenar `shade`, sağ kenar `tint`.
+1. **Ana ışık: pencere (sağ arka, güneş).** Zemine sola-öne kayan iki altın (`#FFD9A0` karışımlı) cam lekesi, havada belirgin hüzmeler (`0.8 → 0.3 → 0`) ve 40 toz zerresi (r 2.5–5; her dördünden biri fark edilir hızda süzülür) görünür. Pencere çevresindeki duvar ve pencere altındaki lambri ısınır. Ön katmanda soldan hafif bir *multiply* kararma (`x 1600 → -200`, gündüz %16) pencere tarafının anahtar ışık olduğunu okutur. Karakterlerin varsayılan sağ üst sıcak rim'i (`#FFD08A`) bu yönle tutarlıdır.
+2. **Masa lambası (sıcak).** Ampul her zaman yanar (40 px parıltı). Masada ışık havuzu ve koni, arkadaki duvarda sıcak yıkama vardır. Akşam ve gece hepsi güçlenir (masa havuzu rx 220).
+3. **Lineer tavan armatürü** (`y 258`). Gündüz neredeyse kapalıdır. Akşam ve gece yanar: aşağı doğru koni ve zeminde/halıda sıcak bir havuz (`#FFE2B0`) bırakır.
+4. **Ekranlar** (tahta, laptop, tarayıcı) ışık yayar ve ortam derecelendirmesinden geçmez. Gece bile okunur kalırlar. Tahtanın çevresinde soğuk bir hale, önündeki zeminde camgöbeği bir yansıma oluşur.
+- Gölge yönü her objede sola-aşağıdır (raf altı, tahta, denizlik, masa altı, saksı). Karakterler için `occupied` prop'u dolu noktalara sola kayık (≈ 40·scale px), yumuşak ek bir temas gölgesi düşürür. Her yüzeyde 3 ton var: sol kenar `shade`, sağ kenar `tint`. Lambri panelleri dolgu + üst/sol iç gölge + alt/sağ ışık kenarıyla çizilir. Üst duvarda sıva lekeleri, dikey rulo izleri ve tavana/yanlara doğru %8–10'luk oda vinyeti vardır.
+- **Akşam/gece renk kurgusu:** soğuk ortam *multiply*'ının (gece `#C9CEE4`, akşam `#EFDCC9`) üstüne sıcak cepler eklenir: armatür havuzu, lamba havuzu ve duvar yıkaması. Tahtanın soğuk yansıması bunlara karşıt durur.
 
 ## Zamanlar (`time`)
 | Zaman | Kullanım | Not |
@@ -45,50 +46,59 @@ Akşam ve gecede ön katman, karakterleri de sahne tonuna çeken hafif bir *mult
 ## Kullanım
 ```tsx
 import {OFFICE, Office, officeViewBox} from '../sets/Office';
-const S = OFFICE.spots, cs = OFFICE.characterScale; // 0.85 → ayakta ≈ 697 px
+const S = OFFICE.spots; // her noktanın scale'i derinliğe göre hesaplıdır (0.85 × k / k(1650))
 <svg viewBox={officeViewBox(OFFICE.frames.horizontal.wide, 'horizontal')}>   {/* 9:16 için 'vertical' */}
-  <Office layer="back" time="day" board={<MyDiagram />} />                  {/* board: YEREL koordinat 0..820 × 0..500 */}
-  <Nermin {...S.visitorChair} scale={cs} pose="sit" lookX={0.7} lookY={-0.45} rim={OFFICE.rim.day} />
-  <Elif x={S.elifBoard.x} y={S.elifBoard.y} scale={cs} pose="stand" arms="point" flip rim={OFFICE.rim.day} />
+  <Office layer="back" time="day" board={<MyDiagram />} occupied={['visitorChair', 'elifBoard']} />  {/* board: YEREL 0..820 × 0..500 */}
+  <Nermin {...S.visitorChair} scale={S.visitorChair.scale} pose="sit" lookX={0.7} lookY={-0.45} rim={OFFICE.rim.day} />
+  <Elif x={S.elifBoard.x} y={S.elifBoard.y} scale={S.elifBoard.scale} pose="stand" arms="point" flip rim={OFFICE.rim.day} />
   <Stari {...S.stariShelf} pose="sit" scale={S.stariShelf.scale} />
   <Office layer="front" time="day" />
 </svg>
+// Elif masanın arkasında (laptopta çalışıyor):
+<Office layer="back" deskInFront occupied={['elifAtDesk']} />
+<Elif {...S.elifAtDesk} scale={S.elifAtDesk.scale} pose="stand" flip lookY={0.6} />
+<Office layer="front" deskInFront />
 ```
-- **Ek opsiyonel prop'lar** (`OfficeProps`, sözleşmeye ek): `board?: ReactNode` (tahtanın içine kırpılarak çizilir), `boardTone?: 'light' | 'dark'` (beyaz tahta / lacivert ekran; renkler `OFFICE.board.surface/ink`), `ambient?: boolean`.
+- **Ek opsiyonel prop'lar** (`OfficeProps`, sözleşmeye ek): `board?: ReactNode` (tahtanın içine kırpılarak çizilir), `boardTone?: 'light' | 'dark'` (beyaz tahta / lacivert ekran; renkler `OFFICE.board.surface/ink`), `ambient?: boolean`, `deskInFront?: boolean` (masa, laptop, kupa, paftalar ve lamba ön katmana geçer; iki katmana da aynı değeri verin), `occupied?: OfficeSpotName[]` (sola kayık ek temas gölgeleri).
 - `focus` (0..1) arka katmanı bulanıklaştırır (alan derinliği). `glow` lamba, güneş ve armatürü ölçekler. `seed` toz, yaprak ve saat fazını kaydırır. `width/height` seti ölçekler (sabitler 2400×2400 içindir).
-- **Tahta güvenli alanı:** `OFFICE.board.safe = {x 36, y 32, w 650, h 436}` (yerel). Elif `elifBoard` noktasında işaret ederken eli sağdaki ~130 px'e girer.
-- **Canlılık** (kare hiçbir zaman donmaz): toz zerreleri (tohumlu sinüs), incir ve ön plan yaprakları salınır, saniye ibresi ilerler, kupa buharı kıvrılır, tarayıcı ekranı nabız atar, laptop imleci yanıp söner, lamba çok hafif titrer, bulutlar kayar.
+- **Tahta güvenli alanı:** `OFFICE.board.safe = {x 36, y 32, w 650, h 436}` (yerel). Elif `elifBoard` noktasında işaret ederken parmak ucu tahtaya sağ alttan ~45 px girer: `OFFICE.board.pointAt ≈ (776, 456)`. Vurgulanacak maddeyi (ör. 3. adım) yerel y ≈ 420–470'e koyun, parmak onu gösterir.
+- **9:16'da `visitorChairV`:** oturan ziyaretçinin başı tahtanın sol alt çerçevesine biner. Tahtanın sol alt bölgesini (yerel x 120–340, y > 430) boş bırakın. Örnek `KarotBoard` buna uyar.
+- **Canlılık** (kare hiçbir zaman donmaz): toz zerreleri (tohumlu sinüs, bir kısmı hızlı), incir ve ön plan yaprakları salınır, saniye ibresi ilerler, kupa buharı kıvrılır, tarayıcı ekranı nabız atar, laptop imleci yanıp söner, lamba çok hafif titrer, bulutlar kayar.
 
 ### Sabitler (`OFFICE`)
-- `size 2400×2400`, `bleed 220` (her yönde taşkın çizim), `floorY 1650`, `wallBaseY 1500`, `vanishingPoint (1200, 1040)` (göz hizası), `characterScale 0.85`.
+- `size 2400×2400`, `bleed 220` (her yönde taşkın çizim), `floorY 1650`, `wallBaseY 1500`, `vanishingPoint (1200, 1040)` (göz hizası = Elif'in göz hizası), `characterScale 0.85` (duvar düzleminde ≈ 319 px/m), `cornerX 96` (sol yan duvarın köşesi).
 - **Durma noktaları (`spots`):**
 
-| Ad | x, y | Kim / nasıl |
+| Ad | x, y · scale | Kim / nasıl |
 |---|---|---|
-| `elifBoard` | 1770, 1650 | Elif tahtanın sağında: `arms="point" flip` (tahtaya döner) |
-| `center` | 1230, 1700 | Tahtanın önü (tahtayı kapatır; tahta boşken) |
-| `elifDesk` | 2080, 1660 | Pencere ve masa yanı |
-| `visitorChair` | 530, 1690 | Nermin ya da Hasan `pose="sit"`, sağa bakar. Sandalye karaktere aittir, zemin boştur |
-| `visitorStand` | 290, 1640 | Ayaktaki ziyaretçi (rafın altı, bitkinin önü) |
-| `stariShelf` | 668, 867 · scale 0.3 | Stari alt rafta `pose="sit"`. Rafın ön dudağı ön katmanda olduğu için "içine" oturur |
-| `stariSill` | 2190, 1206 · scale 0.3 | Stari pencere denizliğinde |
+| `elifBoard` | 1725, 1650 · 0.85 | Elif tahtanın sağında: `arms="point" flip`. Parmak tahtaya girer |
+| `center` | 1230, 1700 · 0.85 | Tahtanın önü (tahtayı kapatır; tahta boşken) |
+| `elifDesk` | 2185, 1660 · ≈0.86 | Masanın önü, pencere yanı. `stariSill` ile birlikte: Stari Elif'in sağ omzunun yanında |
+| `elifAtDesk` | 2095, 1516 · ≈0.66 | **`deskInFront` ile** masanın arkası. Masa bel hizasının altını örter, laptop arkadan görünür |
+| `visitorChair` | 530, 1690 · ≈0.91 | Nermin ya da Hasan `pose="sit"`, sağa bakar. Sandalye karaktere aittir, zemin boştur |
+| `visitorChairV` | 1010, 1880 · ≈1.17 | **Yalnız 9:16:** tahtanın önünde, kameraya yakın oturan ziyaretçi |
+| `visitorStand` | 385, 1640 · ≈0.84 | Ayaktaki ziyaretçi, alt rafın konsolları arasında (başın üstünde ~45 px boşluk) |
+| `stariShelf` | 650, 867 · 0.3 | Stari alt rafta `pose="sit"`. Rafın ön kenarı ön katmandadır, Stari rafın "içine" oturur |
+| `stariSill` | 1988, 1206 · 0.3 | Stari pencere denizliğinin sol ucunda. Lamba sağda, aralarında boşluk vardır |
 
-- **Kadrajlar (`frames`):** `CameraFrame = (x, y, zoom)`. Görünen alan dikeyde `1080/zoom × 1920/zoom`, yatayda `1920/zoom × 1080/zoom` boyutundadır. `officeViewBox(frame, 'vertical' | 'horizontal')` bunu viewBox'a çevirir.
-  - Dikey: `wide (1250,1150,0.82)`, `medium (1300,1180,0.86)` = Elif + tahta (alt ve üstte altyazı payı), `board (1200,880,1.2)`, `elif (1700,1200,1.5)`, `visitor (520,1250,1.2)`, `shelf (480,790,2.1)`, `desk (2120,1200,1.5)`.
-  - Yatay: `wide (1190,1100,0.86)` = kahraman kare, `medium (1200,1030,1.0)` = iki kişi + tahta, `board (1290,900,1.45)`, `visitor (640,1240,1.6)`, `shelf (480,800,2.4)`, `desk (2110,1230,1.9)`.
-- Diğer çapalar: `board`, `window`, `shelf`, `hardHat`, `coreSample`, `rebarScanner`, `desk`, `laptop`, `lamp`, `blueprintsDesk`, `blueprintBasket`, `plant`, `clock`, `pinboard`.
+- **Kadrajlar (`frames`):** `CameraFrame = (x, y, zoom)`. Görünen alan dikeyde `1080/zoom × 1920/zoom`, yatayda `1920/zoom × 1080/zoom` boyutundadır. `officeViewBox(frame, 'vertical' | 'horizontal')` bunu viewBox'a çevirir. Sayfada her kadraj, uygun kadroyla gerçek kırpma olarak gösterilir.
+  - Dikey: `wide (1330,1200,0.78)` ve `medium (1370,1260,0.86)` = 9:16 düzeni (tahta tam, Elif sağda ve yüzü sağ buton sütununun solunda, `visitorChairV` solda-önde). Diğerleri: `board (1210,900,1.2)`, `elif (1660,1200,1.5)`, `visitor (520,1250,1.2)`, `shelf (480,780,2.1)` (yalnız obje insert'i), `desk (2120,1220,1.5)`.
+  - Yatay: `wide (1215,1100,0.84)` = kahraman kare (raflar, saat ve pencere tam içeride; çerçeveli resim ve klima tam dışarıda; Nermin'in ayaklarının altında ~50 px pay), `medium (1150,860,1.0)` = iki kişi + tahta, uyluk hizasından, `board (1330,960,1.3)` = tahta + Elif'in başı/omuzları, `visitor (640,1200,1.6)`, `shelf (480,800,2.4)` (yalnız obje insert'i; `visitorStand` boşken), `desk (2110,1230,1.9)`.
+- Diğer çapalar: `board` (+ `safe`, `pointAt`), `window`, `shelf`, `hardHat`, `coreSample`, `rebarScanner`, `desk`, `laptop`, `lamp`, `blueprintsDesk`, `blueprintBasket`, `plant`, `clock`, `pinboard`, `cornerX`.
 - Objeler ayrı bileşenlerdir ve yakın plan insert'lerinde tek başına kullanılabilir (`src/sets/elif-ofis/objects.tsx`; çapa = taban ortası): `CoreSample`, `RebarScanner`, `HardHat`, `Laptop`, `DeskLamp`, `BlueprintRoll`, `StandingRoll`, `Mug`, `WallClock`, `Binder`, `FigPlant`, `WallAC`. Hepsi `g = makeGrade(time)` ister.
 
 ## Katman ayrımı (mekân ve karakter sınırı)
-- **Arka (`layer="back"`):** tavan, duvar, lambri, süpürgelik, parke, halı, güneş lekeleri, pencere ve şehir, klima, saat, pano, tablo, armatür, raflar ve objeleri, tahta ve içeriği, kablo kanalı, priz, pafta sepeti, incir, masa ve masa üstü, lamba ışık havuzu.
-- **Ön (`layer="front"`):** alt rafın ön dudağı (Stari için), güneş hüzmeleri ve toz, bulanık ön plan (sol altta yakın bir bitkinin yaprakları, sağ altta deve tabanı yaprakları, dikey kadrajların altında toplantı masası kenarı ile kupa ve paftalar), akşam/gece ortam katmanı, ışık parlamaları.
-- **Karaktere ait olanlar:** ziyaretçi sandalyesi (`sit` pozu), Elif'in tableti, Hasan'ın klasörü, zemin gölgeleri. Mekânda ziyaretçi sandalyesi ya da masa sandalyesi **yoktur**.
+- **Arka (`layer="back"`):** tavan, arka ve sol yan duvar, lambri, süpürgelik, parke, halı, güneş lekeleri, pencere ve şehir, klima, saat, pano, tablo, armatür, raflar ve objeleri, tahta ve içeriği, kısa kablo ve priz, pafta sepeti, incir, masa gölgesi, (varsayılan) masa ve masa üstü, lamba ışık havuzu ve duvar yıkaması, `occupied` temas gölgeleri.
+- **Ön (`layer="front"`):** alt rafın ön kenarı (Stari için), `deskInFront` ise masa ve masa üstü, sol taraf kararması, güneş hüzmeleri ve toz, bulanık ön plan (sol altta yakın bir bitkinin yaprakları, sağ altta deve tabanı yaprakları, dikey kadrajların altında 3 tonlu toplantı masası kenarı: açık üst yüzey, sıcak rim'li yakın kenar, koyu ön yüz; üstünde iki mavi çizgili katlı pafta ve kulplu kupa), akşam/gece ortam katmanı, sıcak ışık cepleri ve parlamalar.
+- **Karaktere ait olanlar:** ziyaretçi sandalyesi (`sit` pozu), Elif'in tableti, Hasan'ın klasörü, ana zemin gölgeleri. Mekânda ziyaretçi sandalyesi ya da masa sandalyesi **yoktur** (masa sandalyesi `elifAtDesk` noktasıyla çakışacağı için bilinçli olarak çizilmedi).
 
 ## Bilinen zayıflıklar
-- Arka duvar düzlemi karakterlere göre biraz büyük ölçeklidir: tahta ≈ 2,8 m, tavan ≈ 4 m. Bu, tahtanın 9:16'da okunması için bilinçli bir hiledir.
-- 9:16'da Elif ile tahta yan yana zor sığar. `vertical.medium` iki tarafta da ~40–90 px pay bırakır, ziyaretçi bu kadraja girmez. Dikeyde ziyaretçi için `vertical.visitor`'a kesin.
+- Arka duvar düzlemi karakterlere göre biraz büyük ölçeklidir: tahta ≈ 2,7 m'ye, tavan ≈ 4,2 m'ye kadar çıkar. Bu, tahtanın 9:16'da okunması için bilinçli bir hiledir. Pano (2,5 m'ye kadar), saat ve masa (0,75 m) gerçekçi yüksekliğe indirildi. Çerçeveli resim, kahraman karenin üst kenarına teğet düşmesin diye yüksekte bırakıldı (≈ 3,6 m).
+- `visitorChairV` ile oturan ziyaretçinin başı her derinlikte tahtanın alt kenarına denk gelir (tek kaçış noktası, göz hizası 1040). Bu yüzden tahtanın sol alt bölgesi 9:16'da boş bırakılmalıdır.
+- `elifAtDesk` ile `stariSill` birlikte kullanılabilir, ama Elif'in sol kolu Stari'ye çok yakındır. `elifDesk` ile `stariSill` daha rahattır.
+- Sol yan duvar 16:9 kahraman karenin hemen dışındadır. Odaya derinlik yalnızca geniş ve 9:16 ziyaretçi kadrajlarında ve tam sette okunur.
 - Tek (ön) kamera açısı vardır. Ters açı (Elif'in arkasından ziyaretçiye) arka planı çizilmedi.
-- Laptop masanın pencere tarafında ama ekranı kameraya dönük (okunurluk için hile).
+- Laptop masanın pencere tarafında ama ekranı kameraya dönük (okunurluk için hile). `deskInFront` modunda arkadan çizilir.
 
 ---
 
@@ -107,5 +117,5 @@ cd egitici-animasyonlar
 npx remotion still src/dev/sets/elif-ofis-entry.tsx OfficeSheet ../tasarim/sahne_gorselleri/3_elif-ofis_sayfa.png --frame=20 --scale=0.5
 npx remotion still src/dev/sets/elif-ofis-entry.tsx OfficeHero ../tasarim/sahne_gorselleri/3_elif-ofis.png --frame=20 --scale=1
 npx remotion still src/dev/sets/elif-ofis-entry.tsx OfficeHero9x16 ../tasarim/sahne_gorselleri/3_elif-ofis_dikey.png --frame=20 --scale=1
-# QC: diğer zamanlar → --props='{"time":"night"}' (OfficeHero)
+# QC: --props='{"time":"night","cast":"atDesk","vb":"1550 850 1000 562"}' (OfficeHero; cast: full|hero|vert|desk|atDesk|stari|none)
 ```

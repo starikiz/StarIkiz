@@ -2,7 +2,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import type {CameraFrame, TimeOfDay} from '../../sets/contracts';
-import {STREET, Street, StreetCharacterGrade, streetFrameRect} from '../../sets/Street';
+import {STREET, Street, StreetCharacterGrade, StreetContactShadow, streetFrameRect} from '../../sets/Street';
 import {Elif} from '../../characters/Elif';
 import {Hasan} from '../../characters/Hasan';
 import {Nermin} from '../../characters/Nermin';
@@ -29,8 +29,10 @@ type ViewProps = {
   vb?: {x: number; y: number; w: number; h: number};
   overlay?: React.ReactNode;
   heroPose?: boolean;
-  /** 9:16 kadrajı: Hasan hasanDikey spot'unda */
+  /** 9:16 kadrajı: Elif/Hasan elifDikey/hasanDikey spot'larında */
   vertical?: boolean;
+  /** Kahraman kare: elifHero/hasanHero spot'ları */
+  hero?: boolean;
 };
 
 /** Sayfada kullanıcıya görünen kadraj adları (Türkçe) */
@@ -45,19 +47,30 @@ const FRAME_NAMES: Record<string, string> = {
   bina: 'bina',
   onSol: 'ön sol',
   onSag: 'ön sağ',
+  hero: 'kahraman',
 };
 const frameName = (k: string) => FRAME_NAMES[k] ?? k;
 
 /** Seti (ve isteğe bağlı karakterleri) set koordinatında çizer: back → karakterler → front */
-const Stage: React.FC<ViewProps> = ({time = 'day', xray = 0, highlight, backOnly, cast = 'none', overlay, heroPose, vertical}) => {
+const Stage: React.FC<ViewProps> = ({time = 'day', xray = 0, highlight, backOnly, cast = 'none', overlay, heroPose, vertical, hero}) => {
   const S = STREET.spots;
   const rim = STREET.rim[time];
-  const hs = vertical ? S.hasanDikey : S.hasan;
+  const hs = hero ? S.hasanHero : vertical ? S.hasanDikey : S.hasan;
+  const es = hero ? S.elifHero : vertical ? S.elifDikey : S.elif;
+  const duo = cast === 'duo' || cast === 'all';
+  const shadows: {x: number; y: number; scale: number}[] = [];
+  if (duo) shadows.push(es, hs);
+  if (cast === 'all') shadows.push(S.binaOnu);
+  if (cast === 'trunk') shadows.push(S.agacArkasi);
+  if (cast === 'onSol') shadows.push(S.onSol);
   const sb = STREET.stariBalcony;
   const showStari = cast === 'all' && sb.visible(xray);
   return (
     <g>
       <Street layer="back" time={time} xray={xray} highlightColumn={highlight} />
+      {shadows.map((p, k) => (
+        <StreetContactShadow key={k} x={p.x} y={p.y} scale={p.scale} time={time} />
+      ))}
       {cast !== 'none' && (
         <StreetCharacterGrade time={time}>
           {showStari && (
@@ -76,9 +89,9 @@ const Stage: React.FC<ViewProps> = ({time = 'day', xray = 0, highlight, backOnly
           {(cast === 'duo' || cast === 'all') && (
             <>
               <Elif
-                x={S.elif.x}
-                y={S.elif.y}
-                scale={S.elif.scale}
+                x={es.x}
+                y={es.y}
+                scale={es.scale}
                 pose="stand"
                 expr="happy"
                 arms={heroPose ? 'point' : 'explain'}
@@ -132,7 +145,7 @@ const Label: React.FC<{x: number; y: number; children: React.ReactNode; size?: n
 const FrameOutlines: React.FC = () => {
   const items: {f: CameraFrame; o: 'vertical' | 'horizontal'; name: string}[] = [];
   (Object.entries(STREET.frames.horizontal) as [string, CameraFrame][]).forEach(([name, f]) => {
-    if (['genis', 'orta', 'kisaKolon', 'onSol'].includes(name)) items.push({f, o: 'horizontal', name});
+    if (['hero', 'orta', 'kisaKolon', 'onSol'].includes(name)) items.push({f, o: 'horizontal', name});
   });
   (Object.entries(STREET.frames.vertical) as [string, CameraFrame][]).forEach(([name, f]) => {
     if (['genis', 'ikili', 'kisaKolon'].includes(name)) items.push({f, o: 'vertical', name});
@@ -264,7 +277,7 @@ export const StreetSheet: React.FC = () => {
         })}
         {(
           [
-            ['16:9 geniş', hf.genis, {cast: 'duo' as Cast}],
+            ['16:9 kahraman (hero)', hf.hero, {cast: 'duo' as Cast, hero: true}],
             ['16:9 orta (ikili, akşam)', hf.orta, {cast: 'duo' as Cast, time: 'evening' as TimeOfDay}],
             ['16:9 bina (kesit, akşam, Z2)', hf.bina, {xray: 1, highlight: 'Z2', time: 'evening' as TimeOfDay}],
             ['16:9 Stari balkonda', hf.stariBalkon, {cast: 'all' as Cast}],
@@ -290,7 +303,7 @@ export const StreetSheet: React.FC = () => {
 
 // ------------------------------------------------------------------ kahraman kareler
 // Kahraman kareler belgelenmiş kadrajları kullanır (sahne kadrajlarını doğrular)
-const HERO_H: CameraFrame = STREET.frames.horizontal.orta;
+const HERO_H: CameraFrame = STREET.frames.horizontal.hero;
 const HERO_V: CameraFrame = STREET.frames.vertical.ikili;
 
 const Vignette: React.FC<{w: number; h: number}> = ({w, h}) => (
@@ -310,7 +323,7 @@ export const StreetHero: React.FC<{time?: TimeOfDay; xray?: number; highlight?: 
   return (
     <AbsoluteFill style={{backgroundColor: BG}}>
       <svg width={1920} height={1080} viewBox={`${r.x} ${r.y} ${r.w} ${r.h}`}>
-        <Stage time={time} cast="duo" heroPose xray={xray} highlight={highlight} />
+        <Stage time={time} cast="duo" heroPose hero xray={xray} highlight={highlight} />
       </svg>
       <Vignette w={1920} h={1080} />
     </AbsoluteFill>

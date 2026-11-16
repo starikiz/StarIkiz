@@ -30,8 +30,9 @@ const treeDims = () => {
 
 /** Çınar gövdesi + kök şişkinliği — ÖN katmanda (gövde tabanı y 1905 karakter çizgisinden yakın) */
 export const TreeTrunk: React.FC<{c: Ctx}> = ({c}) => {
-  const bark = c.t(BASE.bark);
-  const patch = c.t(BASE.barkPatch);
+  // ön plan düzlemi: kanopi/arka plandan belirgin koyu ve doygun (derinlik), sağda sıcak kenar ışığı
+  const bark = c.t('#6E5A48', 0.24, 0.3);
+  const patch = c.t('#9A8A6C', 0.2, 0.12);
   const {tw, x, yb, forkY} = treeDims();
   return (
     <g>
@@ -52,7 +53,7 @@ export const TreeTrunk: React.FC<{c: Ctx}> = ({c}) => {
       })}
       {/* gövde gölge (sol) + ışık (sağ) */}
       <path d={`M${x - tw / 2 - 10} ${yb} C${x - tw / 2} ${yb - 300} ${x - tw / 2 + 14} ${yb - 700} ${x - tw / 2 + 6} ${forkY + 60} L${x - tw / 2 + 36} ${forkY + 60} C${x - tw / 2 + 40} ${yb - 700} ${x - tw / 2 + 26} ${yb - 300} ${x - tw / 2 + 24} ${yb} Z`} fill={bark.d} opacity={0.55} />
-      <path d={`M${x + tw / 2 - 14} ${forkY + 60} L${x + tw / 2 - 2} ${forkY + 60} C${x + tw / 2 + 10} ${yb - 700} ${x + tw / 2 - 6} ${yb - 300} ${x + tw / 2 + 12} ${yb} L${x + tw / 2 - 6} ${yb} C${x + tw / 2 - 20} ${yb - 300} ${x + tw / 2 - 8} ${yb - 700} ${x + tw / 2 - 14} ${forkY + 60} Z`} fill={c.sunny ? '#FFE6B0' : bark.l} opacity={0.55} />
+      <path d={`M${x + tw / 2 - 14} ${forkY + 60} L${x + tw / 2 - 2} ${forkY + 60} C${x + tw / 2 + 10} ${yb - 700} ${x + tw / 2 - 6} ${yb - 300} ${x + tw / 2 + 12} ${yb} L${x + tw / 2 - 6} ${yb} C${x + tw / 2 - 20} ${yb - 300} ${x + tw / 2 - 8} ${yb - 700} ${x + tw / 2 - 14} ${forkY + 60} Z`} fill={c.sunny ? '#E8C890' : bark.l} opacity={c.sunny ? 0.7 : 0.5} />
       {/* kanopinin gövdeye düşen benekli gölgesi (üst kısım) */}
       <path d={`M${x - tw / 2 + 6} ${forkY + 60} L${x + tw / 2 - 2} ${forkY + 60} L${x + tw / 2 + 2} ${forkY + 260} Q${x} ${forkY + 200} ${x - tw / 2 + 8} ${forkY + 300} Z`} fill={c.shadow} opacity={0.22} />
       {/* kök şişkinliği */}
@@ -195,7 +196,9 @@ export const Bollard: React.FC<{c: Ctx; x: number; baseY: number; blur?: boolean
   const b = c.t('#3A3F47', 0.2, 0.2);
   return (
     <g>
-      <ellipse cx={x - w * 0.6} cy={baseY} rx={w * 1.2} ry={w * 0.22} fill={c.shadow} opacity={0.3} />
+      {/* temas gölgesi: yumuşak dış + keskin çekirdek, güneşten uzağa (sola) */}
+      <ellipse cx={x - w * 1.6} cy={baseY + w * 0.04} rx={w * 2.1} ry={w * 0.36} fill={c.shadow} opacity={0.16} />
+      <ellipse cx={x - w * 0.7} cy={baseY} rx={w * 1.05} ry={w * 0.2} fill={c.shadow} opacity={0.32} />
       <rect x={x - w / 2} y={baseY - h} width={w} height={h} rx={w * 0.2} fill={b.b} />
       <rect x={x - w / 2} y={baseY - h} width={w * 0.3} height={h} fill={b.s} />
       <rect x={x + w * 0.18} y={baseY - h} width={w * 0.22} height={h} fill={b.l} />

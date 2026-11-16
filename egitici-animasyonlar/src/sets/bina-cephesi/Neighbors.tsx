@@ -88,6 +88,11 @@ export const NeighborLeft: React.FC<{c: Ctx}> = ({c: c0}) => {
   return (
     <g>
       {/* yan cephe (güneşe bakar → açık) + çatının yan yüzü */}
+      {/* aralığın zemini (yan cephenin altında perspektifte kaçan kaldırım) */}
+      {(() => {
+        const a = persp(N.x1, PAVE_Y, SIDE_DEPTH_F);
+        return <path d={`M${N.x1} ${PAVE_Y + 2} L${a.x} ${a.y} L${a.x + 260} ${a.y} L${a.x + 260} ${PAVE_Y + 2} Z`} fill={c.t(BASE.pavement).s} />;
+      })()}
       <path d={sideFace(N.x1, N.eave, PAVE_Y)} fill={wall.l} />
       <path d={sideFace(N.x1, N.eave, N.eave + 18)} fill={c.g('#3A2E40')} opacity={0.25} />
       {(() => {
@@ -176,6 +181,10 @@ export const NeighborRight: React.FC<{c: Ctx}> = ({c: c0}) => {
   return (
     <g>
       {/* yan cephe (güneşe sırtı dönük → gölge) */}
+      {(() => {
+        const a = persp(N.x0, PAVE_Y, SIDE_DEPTH_F);
+        return <path d={`M${N.x0} ${PAVE_Y + 2} L${a.x} ${a.y} L${a.x - 260} ${a.y} L${a.x - 260} ${PAVE_Y + 2} Z`} fill={c.t(BASE.pavement).s} />;
+      })()}
       <path d={sideFace(N.x0, N.top, PAVE_Y)} fill={wall.s} />
       <path d={sideFace(N.x0, N.top, PAVE_Y)} fill={c.shadow} opacity={0.18} />
       {[1350, 1218, 1086, 954, 822, 690].map((y) => {
@@ -188,7 +197,7 @@ export const NeighborRight: React.FC<{c: Ctx}> = ({c: c0}) => {
         const b = persp(N.x0, y + 26, 0.93);
         const a2 = persp(N.x0, y, 0.89);
         const b2 = persp(N.x0, y + 26, 0.89);
-        return <path key={i} d={`M${a.x} ${a.y} L${a2.x} ${a2.y} L${b2.x} ${b2.y} L${b.x} ${b.y} Z`} fill={c.lit && i % 2 === 0 ? LIGHT.window : c.g('#6E7F96')} opacity={c.lit && i % 2 === 0 ? 0.7 * c.glow : 0.8} />;
+        return <path key={i} d={`M${a.x} ${a.y} L${a2.x} ${a2.y} L${b2.x} ${b2.y} L${b.x} ${b.y} Z`} fill={c.lit && i % 2 === 0 ? LIGHT.window : c.g('#6E7F96')} opacity={c.lit && i % 2 === 0 ? 0.4 * c.glow : 0.8} />;
       })}
       {/* ön cephe */}
       <rect x={N.x0} y={N.top} width={N.x1 - N.x0} height={PAVE_Y - N.top} fill={wall.b} />

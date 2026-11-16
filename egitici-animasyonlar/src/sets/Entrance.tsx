@@ -38,7 +38,7 @@ import {
   type CastShadow,
   type PartProps,
 } from './apartman-girisi/back';
-import {ForegroundPlant, ForegroundRail, FrontDefs, FrontGrade, LampCone, Motes, Shaft} from './apartman-girisi/front';
+import {ForegroundPlant, ForegroundRail, FrontDefs, FrontGrade, LampCone, Motes, Shaft, type FgOffset} from './apartman-girisi/front';
 import {
   BOARD,
   BOARD_HEADER,
@@ -79,7 +79,17 @@ export type EntranceProps = SetProps & {
   crack?: number; // 0..1 tavandan panonun sağ üstüne inen kıl çatlak; 0→1 animasyonla ilerleyerek çizilir (ENTRANCE.crack)
   /** Arka katmanda, ışıktan uzağa düşen yumuşak yön gölgeleri: spot adı (ENTRANCE.spots) ya da Spot. Bkz. ENTRANCE.shadowFor */
   shadows?: (string | Spot)[];
+  /** Ön plan bitki/korkuluk yerleşimi: hazır ad (ENTRANCE.fgPresets) ya da serbest öteleme. Varsayılan 'wide'. */
+  fgPreset?: keyof typeof FG_PRESETS;
+  fgOffset?: FgOffset;
 };
+
+/** Kadraja göre ön plan yerleşimleri (kameraya çok yakın objeler kırpmalar arasında kaydırılır) */
+const FG_PRESETS = {
+  wide: {plant: {x: 0, y: 0}, rail: {x: 0, y: 0}},
+  twoShot16: {plant: {x: 270, y: -120, rot: 4}, rail: {x: -130, y: 40}},
+  twoShot9: {plant: {x: 560, y: 50, rot: -4}, rail: null},
+} satisfies Record<string, FgOffset>;
 
 /** Perspektif ölçeği: y zemin çizgisinde duran karakterin ölçeği (FLOOR_Y'de = characterScale) */
 export const entranceScaleAt = (y: number) => (CHAR_SCALE * (y - HORIZON)) / (FLOOR_Y - HORIZON);
@@ -132,9 +142,10 @@ export const ENTRANCE = {
   spots: {
     nermin: spot(980, FLOOR_Y, 'right'), // karşılıklı konuşma: solda
     hasan: spot(1700, FLOOR_Y, 'left'), // karşılıklı konuşma: sağda (flip)
-    nerminV: spot(1070, FLOOR_Y, 'right'), // 9:16 konuşma (dikey ikili kadraja sığar)
-    hasanV: spot(1610, FLOOR_Y, 'left'), // 9:16 konuşma; gövde sol kenarı ≈ 1513, yuvanın sağ kenarı 1494'ün dışında
+    nerminV: spot(1080, FLOOR_Y, 'right'), // 9:16 konuşma: sol kenardan ~210 px nefes payı (gölge dahil kadrajda)
+    hasanV: spot(1605, FLOOR_Y, 'left'), // 9:16 konuşma; gövde sol kenarı ≈ 1508 (yuvanın sağ kenarı 1494'ün dışında), dosya kenarı ≈ 1710 (UI bandı 1728)
     elifDoor: spot(330, 1815, 'right'), // kapı eşiğinde, paspasın üstünde (doorOpen ile)
+    nerminDoorV: spot(720, 1905, 'left'), // 9:16 kapıda karşılama: saksı ile posta kutuları arasında, güvenli alanda, Elif'e dönük
     elifHall: spot(620, 1950, 'right'), // içeri girdikten sonra, öne-sola: üçlü çekim
     nerminMailbox: spot(760, 1860, 'left'), // posta kutusuna bakarken (stand-back de olur)
     nerminBoard: spot(1110, 1870, 'right'), // panoya yaklaşmış (panoyu kapatmamak için solunda)
@@ -187,17 +198,19 @@ export const ENTRANCE = {
       stairs: {x: 2000, y: 1330, zoom: 1.25},
     },
     vertical: {
-      wide: {x: 1340, y: 1300, zoom: 0.8}, // kirişten zemine: Nermin, pano, Hasan
-      twoShot: {x: 1390, y: 1490, zoom: 1.1}, // nerminV + hasanV ile: baş ≈ %34, ayak ≈ %73; sağ ~130 px ve alt %20 arayüze boş
+      wide: {x: 1280, y: 1440, zoom: 0.8}, // y 240–2640, x 605–1955: posta kutuları ~30 px payla içeride; ölü tavan yerine zemin (alt %20 arayüz bandı)
+      twoShot: {x: 1355, y: 1450, zoom: 1.1}, // nerminV + hasanV: x 864–1846 (posta kutuları dışarıda, sayaç panosu ~47 px payla içeride, merdiven babası dışarıda), UI bandı x ≥ 1728; alt boşluğu güneş lekesi + ön plan bitkisi doldurur
       boardClose: {x: 1340, y: 1250, zoom: 2.6}, // x 1132–1548: panonun çevresinde ~28 px pay; konuşma spotlarındaki karakterler kadraja girmez
       slotInsert: {x: NOTICE_SLOT.x + NOTICE_SLOT.w / 2, y: NOTICE_SLOT.y + NOTICE_SLOT.h / 2, zoom: 4.6},
-      doorArrival: {x: 480, y: 1400, zoom: 1.0},
+      doorArrival: {x: 480, y: 1400, zoom: 1.0}, // elifDoor + nerminDoorV; fgPreset 'wide': bulanık yapraklar alt arayüz bandında kalır
       nerminMedium: {x: 1010, y: 1450, zoom: 1.6},
       hasanMedium: {x: 1680, y: 1450, zoom: 1.6},
       stairs: {x: 1980, y: 1360, zoom: 1.1},
     },
   },
   floorYAtDepth: kToY,
+  /** Ön plan yerleşimleri: <Entrance layer="front" fgPreset="twoShot16" /> (ya da fgOffset ile serbest) */
+  fgPresets: FG_PRESETS,
 } satisfies SetConstants;
 
 export const Entrance: React.FC<EntranceProps> = ({
@@ -214,6 +227,8 @@ export const Entrance: React.FC<EntranceProps> = ({
   foreground = true,
   crack = 0,
   shadows = [],
+  fgPreset = 'wide',
+  fgOffset,
 }) => {
   const frame = useCurrentFrame();
   const id = 'ent' + useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -232,8 +247,8 @@ export const Entrance: React.FC<EntranceProps> = ({
         <Shaft {...pp} />
         <Motes {...pp} kind="sun" />
         <Motes {...pp} kind="lamp" />
-        {foreground && <ForegroundPlant {...pp} />}
-        {foreground && <ForegroundRail {...pp} />}
+        {foreground && <ForegroundPlant {...pp} off={(fgOffset ?? FG_PRESETS[fgPreset]).plant} />}
+        {foreground && <ForegroundRail {...pp} off={(fgOffset ?? FG_PRESETS[fgPreset]).rail} />}
         <FrontGrade {...pp} />
       </g>
     );

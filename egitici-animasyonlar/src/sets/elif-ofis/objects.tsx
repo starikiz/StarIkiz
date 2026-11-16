@@ -71,48 +71,75 @@ export const CoreSample: React.FC<ObjProps> = ({x, y, s = 1, g}) => {
   );
 };
 
-// ------------------------------------------------------------------ Donatı tarayıcı (el tipi cihaz, ekranında hiperbol izleri)
+// ------------------------------------------------------------------ Donatı tarayıcı (profesyonel el tipi cihaz: sarı gövde, kauçuk tampon, tabanca kabzası, küçük makaralar)
 export const RebarScanner: React.FC<ObjProps> = ({x, y, s = 1, g, frame = 0}) => {
-  const body = '#4A5563';
-  const acc = '#F2A93B';
+  const shell = '#F2B233';
+  const rubber = '#2E3540';
   const pulse = 0.65 + 0.35 * Math.sin(frame * 0.12);
   return (
     <g transform={T(x, y, s)}>
-      <ellipse cx={-4} cy={1} rx={66} ry={5} fill="#000" opacity={0.22} />
-      {/* tutamak */}
-      <path d="M-36 -58 C-36 -84 -26 -88 0 -88 C26 -88 36 -84 36 -58" fill="none" stroke={g.c('#2E3540')} strokeWidth={13} strokeLinecap="round" />
-      <path d="M8 -88 C26 -88 33 -84 34 -66" fill="none" stroke={g.ti('#2E3540', 0.3)} strokeWidth={3} strokeLinecap="round" />
-      {/* gövde */}
-      <rect x={-60} y={-62} width={120} height={50} rx={14} fill={g.c(body)} />
-      <path d="M-46 -62 L-30 -62 L-30 -12 L-46 -12 C-54 -12 -60 -18 -60 -26 L-60 -48 C-60 -56 -54 -62 -46 -62 Z" fill={g.sh(body)} />
-      <path d="M40 -62 L46 -62 C54 -62 60 -56 60 -48 L60 -26 C60 -18 54 -12 46 -12 L40 -12 Z" fill={g.ti(body, 0.25)} />
-      <rect x={-60} y={-28} width={120} height={14} rx={6} fill={g.c(acc)} />
-      <rect x={-60} y={-28} width={24} height={14} rx={6} fill={g.sh(acc)} />
-      {/* ekran (yayılan) */}
-      <rect x={-40} y={-56} width={58} height={24} rx={4} fill="#123238" />
-      <path d="M-36 -36 C-30 -50 -24 -50 -18 -36 M-20 -36 C-14 -50 -8 -50 -2 -36 M-4 -36 C2 -50 8 -50 14 -36" fill="none" stroke="#7DF0B0" strokeWidth={1.8} opacity={0.85} />
-      <circle cx={-27} cy={-46} r={2.6} fill="#CAF776" opacity={pulse} />
-      <circle cx={-11} cy={-46} r={2.6} fill="#CAF776" opacity={pulse} />
-      <circle cx={5} cy={-46} r={2.6} fill="#CAF776" opacity={pulse} />
-      {/* düğmeler */}
-      <circle cx={30} cy={-48} r={4} fill={g.c('#E5534B')} />
-      <circle cx={44} cy={-48} r={4} fill={g.c('#9AA6B4')} />
-      <circle cx={37} cy={-38} r={3.5} fill={g.c('#9AA6B4')} />
-      {/* tekerlekler */}
-      {[-40, 40].map((wx) => (
+      <ellipse cx={-6} cy={1} rx={70} ry={5} fill="#000" opacity={0.24} />
+      {/* açılı tabanca kabzası (gövdenin arkasında, sağa-yukarı) */}
+      <path d="M22 -50 L44 -104 C47 -111 56 -113 62 -108 L68 -102 C72 -98 72 -92 69 -87 L48 -46 Z" fill={g.c(rubber)} />
+      <path d="M22 -50 L44 -104 C46 -108 50 -110 54 -110 L34 -48 Z" fill={g.sh(rubber, 0.2)} />
+      <path d="M60 -106 L67 -99 C70 -96 70 -92 68 -89" fill="none" stroke={g.ti(rubber, 0.35)} strokeWidth={2.5} strokeLinecap="round" />
+      {[0, 1, 2].map((i) => (
+        <path key={i} d={`M${41 + i * 6} ${-86 + i * 12} L${55 + i * 6} ${-80 + i * 12}`} stroke={g.sh(rubber, 0.35)} strokeWidth={2} />
+      ))}
+      <rect x={48} y={-82} width={9} height={6} rx={2} fill={g.c('#E5534B')} transform="rotate(25 52 -79)" />
+      {/* düz sensör tabanı + gizli makaralar */}
+      <rect x={-66} y={-12} width={132} height={9} rx={3} fill={g.c(rubber)} />
+      {[-48, 48].map((wx) => (
         <g key={wx}>
-          <circle cx={wx} cy={-9} r={9} fill={g.c('#262B33')} />
-          <circle cx={wx + 2} cy={-10} r={3.5} fill={g.c('#8A94A2')} />
+          <rect x={wx - 7} y={-4} width={14} height={5} rx={2.5} fill={g.sh(rubber, 0.3)} />
+          <circle cx={wx} cy={-2} r={2} fill={g.c('#8A94A2')} />
         </g>
       ))}
+      {/* gövde kabuğu (sarı) */}
+      <path d="M-62 -14 L-58 -52 C-57 -58 -52 -62 -46 -62 L40 -62 C48 -62 54 -58 56 -52 L64 -14 Z" fill={g.c(shell)} />
+      <path d="M-62 -14 L-58 -52 C-57 -58 -52 -62 -46 -62 L-30 -62 L-36 -14 Z" fill={g.sh(shell, 0.16)} />
+      <path d="M40 -62 C48 -62 54 -58 56 -52 L64 -14 L52 -14 L46 -56 C45 -60 43 -62 40 -62 Z" fill={g.ti(shell, 0.35)} />
+      <path d="M-44 -61 L38 -61" stroke={g.ti(shell, 0.55)} strokeWidth={2.5} strokeLinecap="round" />
+      {/* kauçuk tampon (köşeler) */}
+      <path d="M-64 -14 L-60 -40 L-52 -40 L-54 -14 Z" fill={g.c(rubber)} />
+      <path d="M66 -14 L60 -40 L52 -40 L56 -14 Z" fill={g.c(rubber)} />
+      <rect x={-66} y={-20} width={132} height={8} rx={3} fill={g.sh(rubber, 0.05)} />
+      {/* ekran: koyu çerçeve + ışık kenarı + yeşil hiperbol izleri (yayılan) */}
+      <rect x={-40} y={-56} width={64} height={32} rx={4} fill={g.c('#20262E')} />
+      <path d="M-40 -52 C-40 -54 -38 -56 -36 -56 L20 -56 C22 -56 24 -54 24 -52" fill="none" stroke={g.ti('#20262E', 0.5)} strokeWidth={1.6} />
+      <rect x={-35} y={-51} width={54} height={22} rx={2} fill="#0F2A2E" />
+      <path d="M-33 -32 C-28 -46 -23 -46 -18 -32 M-17 -32 C-12 -46 -7 -46 -2 -32 M-1 -32 C4 -46 9 -46 14 -32" fill="none" stroke="#7DF0B0" strokeWidth={1.8} opacity={0.9} />
+      <circle cx={-25} cy={-43} r={2.4} fill="#CAF776" opacity={pulse} />
+      <circle cx={-9} cy={-43} r={2.4} fill="#CAF776" opacity={pulse} />
+      <circle cx={7} cy={-43} r={2.4} fill="#CAF776" opacity={pulse} />
+      {/* düğme takımı */}
+      <rect x={30} y={-54} width={18} height={26} rx={4} fill={g.sh(shell, 0.28)} />
+      <circle cx={39} cy={-47} r={3.4} fill={g.c('#3A404A')} />
+      <circle cx={39} cy={-36} r={3.4} fill={g.c('#3A404A')} />
+      {/* hizalama çentiği (merkez işareti) */}
+      <path d="M-4 -14 L4 -14 L0 -20 Z" fill={g.c(rubber)} />
     </g>
   );
 };
 
 // ------------------------------------------------------------------ Laptop (önden; ekranında genel bir kesit çizimi, marka yok)
-export const Laptop: React.FC<ObjProps> = ({x, y, s = 1, g, frame = 0}) => {
+export const Laptop: React.FC<ObjProps & {rear?: boolean}> = ({x, y, s = 1, g, frame = 0, rear = false}) => {
   const al = '#B4BCC6';
   const cur = Math.floor(frame / 15) % 2; // imleç yanıp söner
+  if (rear) {
+    // arkadan: düz alüminyum kapak (logo yok), kenarda ekran ışığı sızıntısı
+    return (
+      <g transform={T(x, y, s)}>
+        <ellipse cx={-8} cy={3} rx={98} ry={7} fill="#000" opacity={0.2} />
+        <path d="M-80 -2 L80 -2 L76 -14 L-76 -14 Z" fill={g.sh(al, 0.2)} />
+        <path d="M-76 -126 L76 -126 C79 -126 80 -124 80 -121 L80 -14 L-80 -14 L-80 -121 C-80 -124 -79 -126 -76 -126 Z" fill={g.c(al)} />
+        <path d="M-80 -14 L-80 -121 C-80 -124 -79 -126 -76 -126 L-58 -126 L-62 -14 Z" fill={g.sh(al, 0.14)} />
+        <path d="M58 -126 L76 -126 C79 -126 80 -124 80 -121 L80 -14 L62 -14 Z" fill={g.ti(al, 0.3)} />
+        <path d="M-76 -125 L76 -125" stroke="#CFE6FF" strokeWidth={2} opacity={g.time === 'night' ? 0.8 : 0.4} />
+        <rect x={-80} y={-18} width={160} height={4} fill={g.sh(al, 0.3)} />
+      </g>
+    );
+  }
   return (
     <g transform={T(x, y, s)}>
       <ellipse cx={-8} cy={3} rx={98} ry={7} fill="#000" opacity={0.2} />
@@ -148,7 +175,7 @@ export const Laptop: React.FC<ObjProps> = ({x, y, s = 1, g, frame = 0}) => {
 };
 
 // ------------------------------------------------------------------ Masa lambası (mimar lambası; başı sola-aşağı bakar)
-export const LAMP_HEAD = {dx: -112, dy: -178}; // taban çapasına göre lamba ağzının merkezi
+export const LAMP_HEAD = {dx: -84, dy: -161}; // taban çapasına göre lamba ağzının (ampulün) merkezi
 export const DeskLamp: React.FC<ObjProps & {on?: number}> = ({x, y, s = 1, g, on = 1}) => {
   const m = '#2C5F66';
   return (
