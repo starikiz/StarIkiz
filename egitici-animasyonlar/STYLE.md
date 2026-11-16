@@ -34,3 +34,16 @@ Kaynak: `KARAKTER_VE_SAHNE_TASARIM_REHBERI.md` (kullanıcının rehberi). Bütü
 - Ortak yardımcılar: `src/characters/shared.ts` (yalnızca ana oturum)
 - Karakter: `src/characters/<Ad>.tsx` · Geliştirme sayfası: `src/dev/<Ad>Sheet.tsx` · Ayrı giriş: `src/dev/<ad>-entry.tsx` (karakterin ajanı sahiplenir)
 - Teslim görselleri: `../tasarim/karakter_gorselleri/` · Karakter notu + İngilizce prompt: `../tasarim/karakterler/<ad>.md`
+
+## Mekânlar (setler)
+Rehber bölüm 8-9. Sözleşme: `src/sets/contracts.ts`. Her set: `src/sets/<Ad>.tsx` (layer back/front, time), sabitler (floorY, characterScale, spots, kamera frames), geliştirme sayfası `src/dev/sets/<Ad>Sheet.tsx`, teslim görselleri `../tasarim/sahne_gorselleri/`.
+
+| Set | Kullanım | Zamanlar |
+|---|---|---|
+| **Apartman girişi** | Nermin & Hasan karşılaşır; posta kutuları, ilan panosu, merdiven | sabah, akşam |
+| **Bina cephesi / sokak** | Balıkesir tipi 5-6 katlı apartman; zemin katta dükkân, bodrumda bant pencere; taşıyıcı sistem kesit açılımı | gündüz, akşam |
+| **Elif'in ofisi** | Çizim tahtası/ekran (diyagram alanı), masa, paftalar | gündüz |
+| **Bodrum / otopark** | Kolonda pas lekesi, beton kabuk atması; floresan ışık | gece-tipi yapay ışık |
+| **Oturma odası (Nermin'in evi)** | Duvarda çatlak, kanepe, pencere, tablet/telefon | gündüz, akşam |
+
+Işık paleti: gece `#141A2E/#232B47` + soğuk ekran mavisi; akşam `#B9946E` + lamba `#FFD08A`; şafak/sabah `#8FB3D9`→`#F6C27A`; gündüz yüksek parlaklık, sıcak dolgu.
