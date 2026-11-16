@@ -46,10 +46,10 @@ export const STREET = {
     elif: {x: 790, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
     hasan: {x: 1420, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
     // 9:16 ikili kadrajı (frames.vertical.ikili): ikisi de güvenli bölgede, sağdaki düğme sütunundan uzak
-    elifDikey: {x: 800, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
+    elifDikey: {x: 770, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'right'},
     hasanDikey: {x: 1400, y: FLOOR_Y, scale: CHAR_SCALE, facing: 'left'},
     // kahraman kare (frames.horizontal.hero): biraz geride (çatı + ayaklar aynı kadrajda), dükkân ve bant pencereler aralarında
-    elifHero: {x: 780, y: 1815, scale: scaleAt(1815), facing: 'right'},
+    elifHero: {x: 735, y: 1815, scale: scaleAt(1815), facing: 'right'},
     hasanHero: {x: 1425, y: 1815, scale: scaleAt(1815), facing: 'left'},
     nermin: {x: 1740, y: FLOOR_Y + 20, scale: scaleAt(FLOOR_Y + 20), facing: 'left'},
     // ön plana yakın (daha büyük) — tek kişilik orta plan / anlatım. Kadrajları: frames.*.onSol / frames.*.onSag

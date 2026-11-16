@@ -163,31 +163,30 @@ export const Foreground: React.FC<{c: Ctx; xray: number}> = ({c, xray}) => {
             [380, -120, 58],
           ].map(([x, y, r], k) => <circle key={k} cx={x} cy={y} r={r} fill={`url(#${id('bokeh')})`} opacity={0.15 + 0.04 * wob(f, k + c.seed, 0.8)} />)}
       </g>
-      {/* bulanık sarkan çınar dalı: sol üstten 16:9 orta/kahraman ve 9:16 ikili kadrajlarına girer (baş hizasının çok üstünde, y ≤ 1150) */}
-      <g filter={`url(#${id('fgBlur2')})`} transform={`rotate(${wob(f, c.seed + 8, 0.5) * 0.8} -420 520)`}>
-        <path d="M-440 520 C-120 640 200 760 420 900 C560 990 660 1050 760 1090" stroke={c.g('#3A2E26')} strokeWidth={30} fill="none" strokeLinecap="round" />
-        <path d="M-440 510 C-120 630 200 750 420 890" stroke={c.g('#6E5A48')} strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.7} />
-        {[
-          [-200, 600, 120],
-          [60, 700, 110],
-          [260, 820, 100],
-          [440, 930, 90],
-          [600, 1020, 74],
-          [720, 1080, 56],
-          [150, 900, 80],
-          [380, 1060, 64],
-          [-60, 820, 90],
-        ].map(([x, y, r], k) => {
-          const sw = wob(f, k * 0.7 + c.seed + 2, 0.9) * 3;
+      {/* bulanık sarkan çınar dalı: sol üstten iner; 16:9 kahraman kadrajının sol üst köşesine ve 9:16 ikili kadrajının sol üstüne girer
+          (yaprak kütlesi y ≤ 800 — tüm başların çok üstünde) */}
+      <g filter={`url(#${id('fgBlur')})`} transform={`rotate(${wob(f, c.seed + 8, 0.5) * 0.7} -440 720)`}>
+        <path d="M-460 730 C-100 650 300 540 830 400" stroke={c.g('#2E2620')} strokeWidth={26} fill="none" strokeLinecap="round" />
+        {Array.from({length: 18}, (_, k) => {
+          const x = -420 + k * 68;
+          const t = k / 17;
+          const yLine = 730 - (x + 460) * 0.255;
+          const r = 118 - t * 62 + hash01(k * 3 + 1) * 24;
+          const y = yLine + 30 + hash01(k * 5 + 2) * 50 + r * 0.25;
+          const sw = wob(f, k * 0.6 + c.seed + 2, 0.9) * 3;
           return (
-            <g key={k} transform={`translate(${sw} ${sw * 0.5})`}>
+            <g key={k} transform={`translate(${sw} ${sw * 0.4})`}>
               <circle cx={x} cy={y} r={r} fill={leaf.d} />
-              <circle cx={x + r * 0.22} cy={y - r * 0.22} r={r * 0.68} fill={leaf.b} />
-              <circle cx={x + r * 0.42} cy={y - r * 0.42} r={r * 0.3} fill={leaf.l} opacity={c.sunny ? 0.85 : 0.5} />
+              <circle cx={x + r * 0.18} cy={y - r * 0.22} r={r * 0.72} fill={leaf.b} />
+              {hash01(k * 7) > 0.35 && <circle cx={x + r * 0.4} cy={y - r * 0.42} r={r * 0.3} fill={leaf.l} opacity={c.sunny ? 0.8 : 0.45} />}
             </g>
           );
         })}
-        {c.sunny && <circle cx={500} cy={900} r={40} fill={`url(#${id('bokeh')})`} opacity={0.15} />}
+        {c.sunny &&
+          [
+            [60, 560, 44],
+            [420, 470, 36],
+          ].map(([x, y, r], k) => <circle key={k} cx={x} cy={y} r={r} fill={`url(#${id('bokeh')})`} opacity={0.16} />)}
       </g>
       {/* bulanık ön plan: sol alt köşede saksıda çalı (yatay kadrajda ön plan) */}
       <g filter={`url(#${id('fgBlur')})`}>

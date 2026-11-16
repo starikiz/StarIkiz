@@ -270,10 +270,12 @@ export const Ground: React.FC<{c: Ctx}> = ({c}) => {
         <g>
           <ellipse cx={360} cy={1880} rx={620} ry={110} fill={`url(#${id('dapple')})`} />
           {/* yaprak gölgesi benekleri (rüzgârla ±3 px kayar) */}
+          <g filter={`url(#${id('soft')})`}>
           {Array.from({length: 16}, (_, k) => {
             const dx = Math.sin(c.frame * 0.02 + k * 1.3 + c.seed) * 3;
-            return <ellipse key={`s${k}`} cx={-80 + hash01(k * 7 + 2) * 960 + dx} cy={1790 + hash01(k * 11 + 4) * 260} rx={50 + hash01(k * 3) * 70} ry={10 + hash01(k * 5) * 14} fill="#4A4060" opacity={0.12} />;
+            return <ellipse key={`s${k}`} cx={-80 + hash01(k * 7 + 2) * 960 + dx} cy={1790 + hash01(k * 11 + 4) * 260} rx={50 + hash01(k * 3) * 70} ry={10 + hash01(k * 5) * 14} fill="#4A4060" opacity={0.14} />;
           })}
+          </g>
           {Array.from({length: 9}, (_, k) => (
             <ellipse key={k} cx={40 + hash01(k * 5) * 700} cy={1810 + hash01(k * 9) * 150} rx={40 + hash01(k) * 50} ry={9 + hash01(k * 2) * 10} fill={c.g('#FFF1D2')} opacity={0.22} />
           ))}

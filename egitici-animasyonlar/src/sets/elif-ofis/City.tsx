@@ -3,6 +3,7 @@
 import React from 'react';
 import type {Grade} from './look';
 import {hash01, mix} from './look';
+import {shade} from '../../characters/shared';
 
 type Props = {x: number; y: number; w: number; h: number; g: Grade; frame: number; id: string; glow: number};
 
@@ -31,7 +32,7 @@ export const CityView: React.FC<Props> = ({x, y, w, h, g, frame, id, glow}) => {
           <stop offset="1" stopColor={L.sky[2]} />
         </linearGradient>
         <radialGradient id={id + 'sun'} cx="0.85" cy="0.1" r="0.6">
-          <stop offset="0" stopColor="#FFFBEA" stopOpacity={g.time === 'night' ? 0 : 0.9} />
+          <stop offset="0" stopColor="#FFFBEA" stopOpacity={g.time === 'night' ? 0 : 0.45} />
           <stop offset="1" stopColor="#FFFBEA" stopOpacity={0} />
         </radialGradient>
       </defs>
@@ -68,9 +69,9 @@ export const CityView: React.FC<Props> = ({x, y, w, h, g, frame, id, glow}) => {
         fill={mix(L.hills, L.far, 0.5)}
       />
       {/* vinç (kentsel dönüşüm) */}
-      <g stroke={g.c('#E3A23C')} fill="none" strokeWidth={3} opacity={g.time === 'night' ? 0.5 : 0.95}>
+      <g stroke={g.c('#D98A1E')} fill="none" strokeWidth={4} opacity={g.time === 'night' ? 0.5 : 1}>
         <path d={`M${x + 200} ${base} L${x + 200} ${y + 150} M${x + 212} ${base} L${x + 212} ${y + 150}`} />
-        <path d={Array.from({length: 14}, (_, i) => `M${x + 200} ${y + 160 + i * 34} L${x + 212} ${y + 177 + i * 34} L${x + 200} ${y + 194 + i * 34}`).join(' ')} strokeWidth={1.4} />
+        <path d={Array.from({length: 14}, (_, i) => `M${x + 200} ${y + 160 + i * 34} L${x + 212} ${y + 177 + i * 34} L${x + 200} ${y + 194 + i * 34}`).join(' ')} strokeWidth={2} />
         <path d={`M${x + 90} ${y + 150} L${x + w + 20} ${y + 150} M${x + 150} ${y + 160} L${x + w + 20} ${y + 160}`} />
         <path d={`M${x + 206} ${y + 112} L${x + 110} ${y + 150} M${x + 206} ${y + 112} L${x + 300} ${y + 150} M${x + 206} ${y + 112} L${x + 206} ${y + 150}`} strokeWidth={2} />
         <path d={`M${x + 140} ${y + 160} L${x + 140} ${y + 230}`} strokeWidth={1.2} />
@@ -82,16 +83,17 @@ export const CityView: React.FC<Props> = ({x, y, w, h, g, frame, id, glow}) => {
         const bx = x + b.x;
         const by = y + b.top + (b.far ? 40 : 0);
         const body = b.far ? L.far : L.near;
-        const side = mix(body, '#5A6478', g.time === 'night' ? 0.2 : 0.32);
+        const day = g.time === 'day' || g.time === 'morning';
+        const side = day ? shade(body, b.far ? 0.12 : 0.18) : mix(body, '#5A6478', g.time === 'night' ? 0.2 : 0.32);
         const rows = Math.floor((base - by - 20) / 30);
         const cols = Math.max(2, Math.floor(b.w / 22));
-        const win = g.time === 'night' || g.time === 'evening' ? mix(body, '#0E1430', 0.4) : mix(body, '#6E8296', 0.45);
+        const win = g.time === 'night' || g.time === 'evening' ? mix(body, '#0E1430', 0.4) : mix(body, '#3E5068', 0.7);
         const winRects: React.ReactNode[] = [];
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const lit = hash01(i * 97 + r * 13 + c, 5) < L.cityLit;
             winRects.push(
-              <rect key={`${r}-${c}`} x={bx + 8 + c * ((b.w - 16) / cols)} y={by + 16 + r * 30} width={(b.w - 16) / cols - 6} height={14} fill={lit ? '#FFD58A' : win} opacity={lit ? 0.6 + 0.4 * glow : b.far ? 0.55 : 0.8} />,
+              <rect key={`${r}-${c}`} x={bx + 8 + c * ((b.w - 16) / cols)} y={by + 16 + r * 30} width={(b.w - 16) / cols - 6} height={14} fill={lit ? '#FFD58A' : win} opacity={lit ? 0.6 + 0.4 * glow : day ? (b.far ? 0.3 : 0.38) : b.far ? 0.55 : 0.8} />,
             );
           }
         }
@@ -101,6 +103,8 @@ export const CityView: React.FC<Props> = ({x, y, w, h, g, frame, id, glow}) => {
             <rect x={bx} y={by} width={b.w * 0.28} height={base - by} fill={side} />
             <rect x={bx - 3} y={by - 6} width={b.w + 6} height={8} fill={mix(body, '#FFFFFF', 0.25)} />
             {winRects}
+            {/* sağ kenarda sıcak güneş rim'i (anahtar ışık sağdan) */}
+            {g.time !== 'night' && <rect x={bx + b.w - 4} y={by - 6} width={4} height={base - by + 6} fill={L.sunColor} opacity={g.time === 'evening' ? 0.4 : 0.6} />}
           </g>
         );
       })}

@@ -80,7 +80,7 @@ export const KarotBoard: React.FC = () => {
 
 // ------------------------------------------------------------------ sahne (set + karakterler)
 /** Kadroya göre yerleşim:
- *  full   = Hasan (ayakta), Nermin (sandalye), Stari (raf), Elif (tahta)
+ *  full   = Hasan (visitorStandBeside), Nermin (visitorChair), Stari (raf), Elif (tahta) — ikili ziyaretçi düzeni
  *  hero   = Nermin (sandalye) + Elif (tahta) — 16:9 kahraman
  *  vert   = Nermin (visitorChairV, kameraya yakın) + Elif (tahta) + Stari (raf) — 9:16 düzeni
  *  desk   = Elif masa önünde (elifDesk) + Stari pencerede (stariSill)
@@ -88,7 +88,7 @@ export const KarotBoard: React.FC = () => {
  *  stari  = yalnız Stari rafta (obje insert'leri) */
 export type Cast = 'full' | 'hero' | 'vert' | 'desk' | 'atDesk' | 'stari' | 'none';
 const OCC: Record<Cast, OfficeSpotName[]> = {
-  full: ['visitorStand', 'visitorChair', 'elifBoard'],
+  full: ['visitorStandBeside', 'visitorChair', 'elifBoard'],
   hero: ['visitorChair', 'elifBoard'],
   vert: ['visitorChairV', 'elifBoard'],
   desk: ['elifDesk'],
@@ -106,7 +106,7 @@ const Scene: React.FC<{time?: TimeOfDay; cast?: Cast; layers?: 'both' | 'back' |
       {layers !== 'front' && <Office layer="back" time={time} board={board} deskInFront={deskInFront} occupied={occupied} />}
       {cast !== 'none' && (
         <g>
-          {cast === 'full' && <Hasan x={S.visitorStand.x} y={S.visitorStand.y} scale={S.visitorStand.scale} pose="stand" expr="happy" arms="rest" seed={12} rim={rim} />}
+          {cast === 'full' && <Hasan x={S.visitorStandBeside.x} y={S.visitorStandBeside.y} scale={S.visitorStandBeside.scale} pose="stand" expr="happy" arms="rest" seed={12} rim={rim} />}
           {(cast === 'full' || cast === 'hero') && (
             <Nermin x={S.visitorChair.x} y={S.visitorChair.y} scale={S.visitorChair.scale} pose="sit" expr={cast === 'hero' ? 'surprised' : 'thinking'} lookX={0.7} lookY={-0.45} headTurn={0.75} seed={7} rim={rim} />
           )}
@@ -118,7 +118,7 @@ const Scene: React.FC<{time?: TimeOfDay; cast?: Cast; layers?: 'both' | 'back' |
           {(cast === 'full' || cast === 'hero' || cast === 'vert') && (
             <Elif x={S.elifBoard.x} y={S.elifBoard.y} scale={S.elifBoard.scale} pose="stand" arms="point" expr="happy" mouth={cast === 'full' ? undefined : 'C'} flip seed={10} rim={rim} pxScale={px} />
           )}
-          {cast === 'desk' && <Elif x={S.elifDesk.x} y={S.elifDesk.y} scale={S.elifDesk.scale} pose="stand" arms="hip" expr="happy" flip lookX={-0.6} seed={10} rim={rim} pxScale={px} />}
+          {cast === 'desk' && <Elif x={S.elifDesk.x} y={S.elifDesk.y} scale={S.elifDesk.scale} pose="stand" arms="hip" expr="happy" lookX={0.6} seed={10} rim={rim} pxScale={px} />}
           {cast === 'atDesk' && <Elif x={S.elifAtDesk.x} y={S.elifAtDesk.y} scale={S.elifAtDesk.scale} pose="stand" arms="rest" expr="thinking" flip lookX={-0.3} lookY={0.6} seed={10} rim={rim} pxScale={px} />}
         </g>
       )}
@@ -236,7 +236,7 @@ export const OfficeSheet: React.FC = () => {
         </Label>
 
         {/* A: büyük gündüz + karakterler + bütün kadraj çizgileri */}
-        <Tile x={A.x} y={A.y} w={A.s} h={A.s} vb={full} title="Gündüz · karakterler yerlerinde" sub="Hasan, Nermin (otur), Stari (raf), Elif (tahta)">
+        <Tile x={A.x} y={A.y} w={A.s} h={A.s} vb={full} title="Gündüz · karakterler yerlerinde" sub="Hasan (yanında ayakta), Nermin (otur), Stari (raf), Elif (tahta)">
           <Scene time="day" cast="full" board={<KarotBoard />} />
           {hEntries
             .filter(([k]) => k !== 'wide' && k !== 'medium')
@@ -253,6 +253,7 @@ export const OfficeSheet: React.FC = () => {
           <FrameOutline f={F.vertical.wide} o="vertical" color={LIME} label="9:16 geniş" dx={520} />
           <FrameOutline f={F.vertical.medium} o="vertical" color={LIME} label="9:16 orta" dash="10 12" bottom dx={20} />
           <SpotMark x={S.center.x} y={S.center.y} label="center" />
+          <SpotMark x={S.visitorStand.x} y={S.visitorStand.y + 60} label="visitorStand (tek)" />
           <SpotMark x={S.elifDesk.x} y={S.elifDesk.y} label="elifDesk" />
           <SpotMark x={S.elifAtDesk.x} y={S.elifAtDesk.y} label="elifAtDesk" />
           <SpotMark x={S.visitorChairV.x} y={S.visitorChairV.y} label="visitorChairV (9:16)" />

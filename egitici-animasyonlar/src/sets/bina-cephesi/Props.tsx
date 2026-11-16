@@ -34,8 +34,19 @@ export const TreeTrunk: React.FC<{c: Ctx}> = ({c}) => {
   const bark = c.t('#6E5A48', 0.24, 0.3);
   const patch = c.t('#9A8A6C', 0.2, 0.12);
   const {tw, x, yb, forkY} = treeDims();
+  const fadeId = c.id('trunkFade');
   return (
-    <g>
+    <g mask={`url(#${fadeId})`}>
+      {/* üst uç yumuşak biter: arka katmandaki dallar/kanopi devam eder (sert yatay kesik görünmez) */}
+      <defs>
+        <linearGradient id={`${fadeId}G`} x1="0" y1={forkY + 60} x2="0" y2={forkY + 220} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#000" />
+          <stop offset="1" stopColor="#FFF" />
+        </linearGradient>
+        <mask id={fadeId} maskUnits="userSpaceOnUse" x={x - 400} y={forkY} width={800} height={yb - forkY + 200}>
+          <rect x={x - 400} y={forkY} width={800} height={yb - forkY + 200} fill={`url(#${fadeId}G)`} />
+        </mask>
+      </defs>
       {/* gövde (hafif kıvrımlı) */}
       <path
         d={`M${x - tw / 2 - 10} ${yb} C${x - tw / 2} ${yb - 300} ${x - tw / 2 + 14} ${yb - 700} ${x - tw / 2 + 6} ${forkY + 60} L${x + tw / 2 - 2} ${forkY + 60} C${x + tw / 2 + 10} ${yb - 700} ${x + tw / 2 - 6} ${yb - 300} ${x + tw / 2 + 12} ${yb} Z`}
@@ -73,6 +84,19 @@ export const TreeCanopy: React.FC<{c: Ctx}> = ({c}) => {
   return (
     <g>
       <g transform={`rotate(${sway} ${x} ${forkY + 60})`}>
+        {/* gövdenin üst bölümü (arka katman): ön katmandaki gövde buraya yumuşakça geçer */}
+        {(() => {
+          const tb = c.t('#6E5A48', 0.24, 0.3);
+          const tw = TREE_TRUNK_W;
+          return (
+            <g>
+              <path d={`M${x - tw / 2 + 4} ${forkY + 320} C${x - tw / 2 + 10} ${forkY + 200} ${x - tw / 2 + 4} ${forkY + 100} ${x - tw / 2 + 14} ${forkY + 30} L${x + tw / 2 - 10} ${forkY + 30} C${x + tw / 2 + 2} ${forkY + 100} ${x + tw / 2 - 4} ${forkY + 200} ${x + tw / 2 - 2} ${forkY + 320} Z`} fill={tb.b} />
+              <path d={`M${x - tw / 2 + 4} ${forkY + 320} C${x - tw / 2 + 10} ${forkY + 200} ${x - tw / 2 + 4} ${forkY + 100} ${x - tw / 2 + 14} ${forkY + 30} L${x - tw / 2 + 40} ${forkY + 30} L${x - tw / 2 + 34} ${forkY + 320} Z`} fill={tb.d} opacity={0.55} />
+              <path d={`M${x + tw / 2 - 14} ${forkY + 30} L${x + tw / 2 - 10} ${forkY + 30} C${x + tw / 2 + 2} ${forkY + 100} ${x + tw / 2 - 4} ${forkY + 200} ${x + tw / 2 - 2} ${forkY + 320} L${x + tw / 2 - 18} ${forkY + 320} Z`} fill={c.sunny ? '#E8C890' : tb.l} opacity={c.sunny ? 0.55 : 0.4} />
+              <path d={`M${x - tw / 2 + 14} ${forkY + 30} L${x + tw / 2 - 10} ${forkY + 30} L${x + tw / 2} ${forkY + 260} Q${x} ${forkY + 200} ${x - tw / 2 + 8} ${forkY + 300} Z`} fill={c.shadow} opacity={0.22} />
+            </g>
+          );
+        })()}
         {/* dallar */}
         <g stroke={bark.s} strokeLinecap="round" fill="none">
           <path d={`M${x} ${forkY + 80} C${x - 40} ${forkY - 60} ${x - 160} ${forkY - 160} ${x - 300} ${forkY - 260}`} strokeWidth={46} />
