@@ -25,9 +25,10 @@ Kaynak: `KARAKTER_VE_SAHNE_TASARIM_REHBERI.md` (kullanıcının rehberi). Bütü
 | **Elif** | Mühendis anlatıcı | 32, kadın | güven veren, net, sıcak | sarı baret · reflektör şeritli turuncu iş yeleği · at kuyruğu saç | turuncu `#F2A93B` |
 | **Nermin Teyze** | Kat maliki (soruyu soran) | 64, kadın | meraklı, sıcakkanlı, biraz endişeli | gümüş topuz saç · zincirli yuvarlak gözlük · erik moru hırka | erik `#8E4A7A` |
 | **Hasan Bey** | Apartman yöneticisi | 55, erkek | pratik, titiz, iyi niyetli | kır bıyık + kısa kır saç · zeytin yeşili kazak-yelek · koltuk altında mavi klasör | zeytin `#6E7F3A` |
-| **Stari** | Maskot | — | — | Star İkiz logosundan türetilir (A harfi, İ noktaları, şerit motifi; konsept jüriyle seçilir) | logo yeşili `#CAF776` + lila `#DCB7FA` |
 
 İmza renkleri birbirinden ve lacivert zeminden ayrışır: turuncu, erik ve zeytin.
+
+> Maskot (Stari) kullanıcı kararıyla kadrodan çıkarıldı (16.11.2026).
 
 ## Dosya düzeni ve sahiplik
 - Sözleşme: `src/characters/contracts.ts` (yalnızca ana oturum düzenler; yeni **opsiyonel** prop eklenebilir, mevcut prop silinmez veya değiştirilmez)
