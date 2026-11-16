@@ -67,9 +67,10 @@
     "by": "elif",
     "text": "Mevcut bina incelemesinde de kısa kolonlar plana işlenir.",
     "file": "audio/s2/S2B05-Kisa-Kolon/09-elif.mp3",
-    "sec": 3.422,
-    "transcript": "Mevcut bina incelemesinde de kısa kolonlar plana işlenir",
-    "flag": null
+    "sec": 3.944,
+    "transcript": "Mevcut bina incelemesinde de kısa kolonlar planı işlenir",
+    "flag": "transcript differs from line (similarity 0.982)",
+    "model": "eleven_v4"
   },
   {
     "by": "hasan",
@@ -83,8 +84,9 @@
     "by": "elif",
     "text": "Binanızda böyle bir durum var mı? Birlikte bakalım.",
     "file": "audio/s2/S2B05-Kisa-Kolon/11-elif.mp3",
-    "sec": 3.135,
+    "sec": 3.239,
     "transcript": "Binanızda böyle bir durum var mı? Birlikte bakalım",
-    "flag": null
+    "flag": null,
+    "model": "eleven_v4"
   }
 ]
