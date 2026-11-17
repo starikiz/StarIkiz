@@ -45,7 +45,7 @@ export const s2b05: Episode2 = {
   number: 5,
   series: 'Yapı Güvenliği 101',
   topic: 'Kısa kolon nedir?',
-  status: 'taslak',
+  status: 'onaylandı',
   scenes: [
     // ── 1) SOKAK · bant pencereler → kesit → kısa kolon ───────────────────────────────────────────────────────────────
     // L1 kanca (soru, olgusal iddia yok).

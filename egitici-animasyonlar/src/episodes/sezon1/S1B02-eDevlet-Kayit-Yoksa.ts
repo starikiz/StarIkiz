@@ -37,7 +37,7 @@ export const s2b02: Episode2 = {
   number: 2,
   series: 'Yapı Güvenliği 101',
   topic: "e-Devlet'te kayıt yoksa binam sağlam mı?",
-  status: 'taslak',
+  status: 'onaylandı',
   scenes: [
     // 1) KANCA · oturma odası. Nermin kanepede, tablete dönük (sağa bakar), gözlüğünü tutar; sevinçle "kayıt çıkmadı" der.
     //    Kamera Nermin'e yakın başlar, satır bitince yavaşça tablete iner (eşleşme kesmesi → sorgu ekranı).

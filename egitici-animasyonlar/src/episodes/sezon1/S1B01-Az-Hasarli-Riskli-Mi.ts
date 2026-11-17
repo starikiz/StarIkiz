@@ -30,7 +30,7 @@ export const s2b01: Episode2 = {
   number: 1,
   series: 'Yapı Güvenliği 101',
   topic: '"Az hasarlı" dendi: binam riskli değil mi?',
-  status: 'taslak',
+  status: 'onaylandı',
   scenes: [
     // ── 1) KANCA · apartman girişi (sabah) ─────────────────────────────────────────────────────────────────────
     // Kaynak: olgusal iddia yok. "Az hasarlı" hasar tespitinde kullanılan resmî derece adıdır

@@ -28,7 +28,7 @@ export const s2b04: Episode2 = {
   number: 4,
   series: 'Yapı Güvenliği 101',
   topic: 'Duvarımda çatlak var: binam riskli mi?',
-  status: 'taslak',
+  status: 'onaylandı',
   scenes: [
     // ── 1) KANCA · oturma odası, gündüz ─────────────────────────────────────────────────────────────
     // Nermin duvardaki ince çatlağı gösterir; Elif yürüyerek gelir. Kamera geniş → ikili, çatlak L1'de belirginleşir.

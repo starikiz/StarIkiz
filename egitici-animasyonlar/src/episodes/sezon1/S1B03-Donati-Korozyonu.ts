@@ -60,7 +60,7 @@ export const s2b03: Episode2 = {
   number: 3,
   series: 'Yapı Güvenliği 101',
   topic: 'Donatı korozyonu ne anlatır?',
-  status: 'taslak',
+  status: 'onaylandı',
   scenes: [
     // ── 1) KANCA + ANLATIM · bodrum / otopark (gece, floresan + sıcak çalışma lambası) ────────────────────────────
     // L1 (Hasan) soru — olgusal iddia yok.
