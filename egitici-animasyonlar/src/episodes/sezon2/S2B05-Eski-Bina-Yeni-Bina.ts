@@ -57,7 +57,7 @@ export const s2e05: Episode2 = {
     // L3 "Yaş bir ipucu, ama tek başına hüküm değil." → [IMO] s.3 (eski binalarda düşük beton kalitesi yaygın → ipucu; yeni
     //    yönetmelikle tasarlanmış bazı yeni binalarda da ağır hasar → hüküm değil); [EK2] Ek-A A.1.1 (dışarıdan basitleştirilmiş
     //    değerlendirme bile tekil bina için kullanılamaz).
-    // L4 "Yenisi de, eskisi de ancak ölçerek anlaşılır." → [TBDY] §15.2.1.1 (gözlem, ölçüm, malzeme deneyleri); [EK2] (karot, donatı
+    // L4 "Yenisi de, eskisi de yerinde incelenerek anlaşılır." (bağımsız denetim: "ancak ölçerek" mutlaktı; proje, rölöve, gözlem de bilgi kaynağı) → [TBDY] §15.2.1.1 (gözlem, ölçüm, malzeme deneyleri); [EK2] (karot, donatı
     //    tespiti, zemin etüdü). "Yeni bina" için de geçerli: [IMO] "detaylı teknik inceleme yapılmadan… söylemek mümkün değil".
     {
       type: 'set-dialog',
@@ -94,10 +94,10 @@ export const s2e05: Episode2 = {
         {at: 0.6, frame: {v: {x: 960, y: 1450, zoom: 1.15}, h: 'sofaTwoShot'}, move: 'slow', dur: 3},
       ],
       lines: [
-        {by: 'nermin', text: 'Elif Hanım, yeni bina sağlamdır, değil mi?', to: 'elif', arms: 'explain', bubble: 'Sağlamdır?'},
+        {by: 'nermin', text: 'Elif Hanım, yeni bina sağlamdır, değil mi?', to: 'elif', arms: 'explain', bubble: 'Sağlam mı?'},
         {by: 'nermin', text: 'Kızımın dairesi yepyeni. Bizim bina kırk yaşında.', arms: 'prop'},
         {by: 'elif', text: 'Yaş bir ipucu, ama tek başına hüküm değil.', arms: 'explain'},
-        {by: 'elif', text: 'Yenisi de, eskisi de ancak ölçerek anlaşılır.'},
+        {by: 'elif', text: 'Yenisi de, eskisi de yerinde incelenerek anlaşılır.'},
       ],
       tail: 0.5,
     },
@@ -185,7 +185,7 @@ export const s2e05: Episode2 = {
   caption:
     'Eski bina riskli, yeni bina sağlam mı? Binanın yaşı bir ipucudur ama tek başına hüküm değildir. ' +
     'Bir binanın gerçek durumunu betonunun dayanımı, donatısı, taşıyıcı sistemi, oturduğu zemin ve yapım işçiliği belirler. ' +
-    'Bunlar dışarıdan bakarak görülmez; yerinde ölçüm, numune ve inceleme gerekir. Yeni de olsa eski de olsa, ' +
+    'Bunların çoğu dışarıdan bakarak görülmez; yerinde ölçüm, numune ve inceleme gerekir. Yeni de olsa eski de olsa, ' +
     'binanızın durumunu yerinde yapılan mühendislik incelemesi gösterir. Görseller temsilîdir.',
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#RiskliYapı', '#Betonarme', '#KentselDönüşüm'],
   sources: [

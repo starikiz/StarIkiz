@@ -3,7 +3,7 @@
 > Bu dosya `npm run texts` ile `src/episodes/sezon1/` içinden otomatik üretilir. Elle düzenlemeyin.
 > **Hiçbir bölüm onaysız yayınlanmaz.** Teknik ifadeler Gürkan Bey, görsel kararlar Özlem Hanım onayından geçer. Kaynağı “doğrulanmalı” olan iddia ekrana çıkamaz.
 
-## Bölüm 1: "Az hasarlı" dendi: binam riskli değil mi? (45.5 sn) — durum: **taslak**
+## Bölüm 1: "Az hasarlı" dendi: binam riskli değil mi? (45.5 sn) — durum: **onaylandı**
 
 Dosyalar: `out/S1B01-Az-Hasarli-Riskli-Mi-dikey.mp4` (9:16) · `out/S1B01-Az-Hasarli-Riskli-Mi-yatay.mp4` (16:9)
 
@@ -30,7 +30,7 @@ Dosyalar: `out/S1B01-Az-Hasarli-Riskli-Mi-dikey.mp4` (9:16) · `out/S1B01-Az-Has
 
 ---
 
-## Bölüm 2: e-Devlet'te kayıt yoksa binam sağlam mı? (44.4 sn) — durum: **taslak**
+## Bölüm 2: e-Devlet'te kayıt yoksa binam sağlam mı? (44.4 sn) — durum: **onaylandı**
 
 Dosyalar: `out/S1B02-eDevlet-Kayit-Yoksa-dikey.mp4` (9:16) · `out/S1B02-eDevlet-Kayit-Yoksa-yatay.mp4` (16:9)
 
@@ -58,7 +58,7 @@ Dosyalar: `out/S1B02-eDevlet-Kayit-Yoksa-dikey.mp4` (9:16) · `out/S1B02-eDevlet
 
 ---
 
-## Bölüm 3: Donatı korozyonu ne anlatır? (44.7 sn) — durum: **taslak**
+## Bölüm 3: Donatı korozyonu ne anlatır? (44.7 sn) — durum: **onaylandı**
 
 Dosyalar: `out/S1B03-Donati-Korozyonu-dikey.mp4` (9:16) · `out/S1B03-Donati-Korozyonu-yatay.mp4` (16:9)
 
@@ -85,7 +85,7 @@ Dosyalar: `out/S1B03-Donati-Korozyonu-dikey.mp4` (9:16) · `out/S1B03-Donati-Kor
 
 ---
 
-## Bölüm 4: Duvarımda çatlak var: binam riskli mi? (44.7 sn) — durum: **taslak**
+## Bölüm 4: Duvarımda çatlak var: binam riskli mi? (44.7 sn) — durum: **onaylandı**
 
 Dosyalar: `out/S1B04-Duvarda-Catlak-dikey.mp4` (9:16) · `out/S1B04-Duvarda-Catlak-yatay.mp4` (16:9)
 
@@ -115,7 +115,7 @@ Dosyalar: `out/S1B04-Duvarda-Catlak-dikey.mp4` (9:16) · `out/S1B04-Duvarda-Catl
 
 ---
 
-## Bölüm 5: Kısa kolon nedir? (47.9 sn) — durum: **taslak**
+## Bölüm 5: Kısa kolon nedir? (47.9 sn) — durum: **onaylandı**
 
 Dosyalar: `out/S1B05-Kisa-Kolon-dikey.mp4` (9:16) · `out/S1B05-Kisa-Kolon-yatay.mp4` (16:9)
 
@@ -146,6 +146,11 @@ Dosyalar: `out/S1B05-Kisa-Kolon-dikey.mp4` (9:16) · `out/S1B05-Kisa-Kolon-yatay
 ## Denetim uyarıları
 
 - S1B01-Az-Hasarli-Riskli-Mi: süre 45.5 sn (> 45 sn)
+- S1B01-Az-Hasarli-Riskli-Mi: 'onaylandı' ama doğrulanmamış kaynak var
+- S1B02-eDevlet-Kayit-Yoksa: 'onaylandı' ama doğrulanmamış kaynak var
+- S1B03-Donati-Korozyonu: 'onaylandı' ama doğrulanmamış kaynak var
+- S1B04-Duvarda-Catlak: 'onaylandı' ama doğrulanmamış kaynak var
 - S1B05-Kisa-Kolon: süre 47.9 sn (> 45 sn)
+- S1B05-Kisa-Kolon: 'onaylandı' ama doğrulanmamış kaynak var
 
 _Okuma hızı varsayımı: 15 karakter/sn (rehber 14–16)._

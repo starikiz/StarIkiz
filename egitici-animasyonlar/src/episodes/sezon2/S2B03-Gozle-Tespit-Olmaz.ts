@@ -1,10 +1,10 @@
 // Sezon 2 · Bölüm 3 — '"Gözle tespit" olmaz'  (öneri: SEZON1-ONERILER.md → "Diğer öneriler" 7=. "Gözle tespit" olmaz)
 //
-// TEK MESAJ: Bir binanın riskli olup olmadığına dışarıdan bakarak karar verilmez; lisanslı tespit, binada yerinde ölçülen
+// TEK MESAJ: Riskli yapı tespiti dışarıdan bakarak yapılmaz; lisanslı tespit, binada yerinde ölçülen
 // verilere (rölöve, karot, donatı tespiti) ve bunlarla yapılan analize dayanır.
 //
 // HİKÂYE: Apartman girişinde Nermin Teyze, komşusunun "bu bina sağlam" dediğini anlatır (kanca) → Elif sakin: dışarıdan bakarak
-// karar verilmez → Nermin: "Ya 'çürük' deseydi?" → "O da bir görüş olur, tespit değil." → ofiste tahtada tespitin dayandığı veriler
+// tespit yapılmaz → Nermin: "Ya 'çürük' deseydi?" → "O da bir görüş olur, tespit değil." → ofiste tahtada tespitin dayandığı veriler
 // → Nermin'in çıkarımı → kapanış.
 // TON (jüri notu): "bu sözleri duyarsanız durun" kalıbı YOK; usta/mühendis/rakip hedef alınmaz (sözü söyleyen bir komşu, iyi niyetli);
 // "sağlam" ve "çürük" yorumlarına eşit mesafe; korku dili yok.
@@ -47,7 +47,7 @@ export const s2e03: Episode2 = {
   scenes: [
     // ── 1) KANCA · apartman girişi (sabah) ────────────────────────────────────────────────────────────────────────────
     // L1 Nermin aktarır (iddia yok; kurgusal komşu yorumu).
-    // L2 "Riskli olup olmadığına dışarıdan bakarak karar verilmez." → [K2d] (ilmî ve teknik verilere dayanılarak tespit),
+    // L2 "Riskli yapı tespiti dışarıdan bakarak yapılmaz." (bağımsız denetim 02.12.2026: eski "riskli olup olmadığına … karar verilmez" 6306 md. 6/A-2'deki hasarlı bina "riskli yapı kabulü" ile çelişiyordu) → [K2d] (ilmî ve teknik verilere dayanılarak tespit),
     //    [Y7] + [RYT] (Ek-2 esasları: rölöve, malzeme, donatı, analiz), [RYT] Ek-A A.1.1, [K3/8] (b)(3).
     // L3 Nermin'in karşı sorusu (iddia yok). L4 "O da bir görüş olur, tespit değil." → L2'nin simetriği; yeni dayanak gerekmez.
     {
@@ -88,7 +88,7 @@ export const s2e03: Episode2 = {
       ],
       lines: [
         {by: 'nermin', text: 'Elif Hanım, komşumuz "bu bina sağlam" dedi. Rahat mıyız?', to: 'elif', bubble: 'Sağlam mı?'},
-        {by: 'elif', text: 'Riskli olup olmadığına dışarıdan bakarak karar verilmez.'},
+        {by: 'elif', text: 'Riskli yapı tespiti dışarıdan bakarak yapılmaz.'},
         {by: 'nermin', text: 'Ya biri "çürük" deseydi?'},
         {by: 'elif', text: 'O da bir görüş olur, tespit değil.'},
       ],
@@ -131,7 +131,7 @@ export const s2e03: Episode2 = {
         {by: 'elif', text: 'Betonarme binada betondan karot numunesi alınıp test edilir.'},
         {by: 'elif', text: 'Kolonlardaki donatı da tespit edilir.'},
         {by: 'elif', text: 'Sonra bu verilerle bina analiz edilir.'},
-        {by: 'nermin', text: 'Demek karar, bakışla değil ölçümle veriliyor.', to: 'elif'},
+        {by: 'nermin', text: 'Demek tespit, bakışla değil ölçümle yapılıyor.', to: 'elif'},
       ],
       tail: 0.9,
     },
@@ -153,7 +153,7 @@ export const s2e03: Episode2 = {
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#RiskliYapıTespiti', '#Karot', '#KentselDönüşüm'],
   sources: [
     {
-      claim: 'Bir binanın riskli olup olmadığına dışarıdan bakarak karar verilmez; riskli yapı ilmî ve teknik verilere dayanılarak tespit edilir.',
+      claim: 'Riskli yapı tespiti dışarıdan bakarak yapılmaz; riskli yapı ilmî ve teknik verilere dayanılarak tespit edilir.',
       source:
         '6306 sayılı Kanun md. 2/1-(d) (mevzuat.gov.tr konsolide PDF, yerel kopya 16.11.2026); 6306 Uyg. Yön. md. 7/1 (RG 21/5/2024-32552; 4/2/2026 konsolide, ayna alomaliye.com); ' +
         'RYTEİE-2019 Ek-A A.1.1 (gözleme dayalı basitleştirilmiş yöntemler "tekil binada risk değerlendirme amaçlı olarak kullanılamaz"); 6306 md. 3/8-(b)(3) (teknik inceleme yapılmadan rapor hazırlanması cezai fiildir).',

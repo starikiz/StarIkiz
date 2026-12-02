@@ -2,14 +2,16 @@
 //
 // TEK MESAJ: Riskli yapı tespiti için imza atmadan önce, kuruluşun lisansı resmî listeden (güncel olarak) doğrulanır.
 //
-// HİKÂYE: Apartman girişinde, ilan panosunun önünde Hasan Bey klasöründeki teklife bakar, Elif'e "maliklere imzalatalım mı?" diye sorar
+// HİKÂYE: Apartman girişinde, ilan panosunun önünde Hasan Bey klasöründeki teklife bakar, Elif'e "teklif geldi, ne dersiniz?" diye sorar
 // (kanca) → Elif "önce lisansa bakalım" der; Hasan "broşürde yazıyor" → "yazması yetmez" → ofiste tahtada 3 adım →
 // lisans iptal edilebilir: güncel listeye imzadan hemen önce bakılır → Hasan toplantıdan önce kontrol edecek → nötr kapanış.
 //
 // MARKA/İÇERİK KURALLARI (jüri notları): firma beyanı yok ("lisansımızı ilk görüşmede paylaşırız" KULLANILMADI); bakanlık
 // amblemi, logo, lisans numarası, gerçek liste ekranı YOK (teklif yalnız Hasan Bey'in klasöründe, içeriği okunmaz);
 // rakip adı/ima yok — broşürdeki "lisanslı" yazısı sahte diye gösterilmez, yalnız "yazı, doğrulama değildir" denir.
-// Yönetici kendisi imza atmaz: 6306 md. 3/1 tespiti "malikler veya kanuni temsilcileri" yaptırır → Hasan "maliklere imzalatalım mı" der.
+// Yönetici kendisi imza atmaz: 6306 md. 3/1 tespiti "malikler veya kanuni temsilcileri" yaptırır → eski kanca "maliklere imzalatalım mı?" bağımsız denetimde (02.12.2026)
+// "Ne dersiniz?" oldu: "bütün malikler imzalamalı" diye okunmasın (talep e-sistemden yapılır, Yön. md. 7/2-a; Kanun 3/8-a-2 "yapı maliki"nin
+// talebinden söz eder — tek malikin yeterliliği uygulamada yaygın kabul, burada iddia edilmiyor).
 //
 // KAYNAKLAR (02.12.2026'da bu bölüm için okundu):
 //  [K3/1]  6306 sayılı Kanun md. 3/1 (Değişik: 7/11/2023-7471/7): "Riskli yapıların tespiti, … öncelikle yapı malikleri veya kanuni
@@ -88,7 +90,7 @@ export const s2e02: Episode2 = {
         {at: 'L1+1.6', frame: 'twoShot', move: 'ease', dur: 1.4},
       ],
       lines: [
-        {by: 'hasan', text: 'Elif Hanım, tespit için teklif geldi. Maliklere imzalatalım mı?', to: 'elif'},
+        {by: 'hasan', text: 'Elif Hanım, tespit için teklif geldi. Ne dersiniz?', to: 'elif'},
         {by: 'elif', text: 'Önce şuna bakalım: kuruluşun lisansı var mı?'},
         {by: 'hasan', text: 'Broşürde lisanslı yazıyor. Yetmez mi?', bubble: 'Yetmez mi?'},
         {by: 'elif', text: 'Yazması yetmez. Resmî listeden doğrulanır.'},

@@ -139,7 +139,7 @@ export const s2e04: Episode2 = {
     //    "LP tabakasının kolonların çevresine… sarılması ve yapıştırılması ile sargılama sağlanır"); [EK2] "lifli polimer sargılı kolonlar".
     //    NOT: TBDY LP sargıyı kirişler (§15.10.3.2) ve dolgu duvarlar (Ek 15C) için de tanımlar; burada yalnız kolon örneği verildi.
     // L4 (Hasan) soru — iddia yok.
-    // L5 "Önce bina incelenir, zayıf noktası bulunur." (edilgen: firmanın güçlendirme işini üstleneceği ima edilmesin — Pilot B04 çıkar çatışması notu) → [TBDY] §15.2 (bilgi toplama: yapısal sistem, malzeme, eleman detayları),
+    // L5 "Önce bina incelenir, zayıf noktaları belirlenir." (bağımsız denetim: tekil "noktası" tek kusur ima ediyordu; TBDY §15.9.3 eleman/sistem düzeyi) (edilgen: firmanın güçlendirme işini üstleneceği ima edilmesin — Pilot B04 çıkar çatışması notu) → [TBDY] §15.2 (bilgi toplama: yapısal sistem, malzeme, eleman detayları),
     //    §15.9.3 (yetersizlik eleman düzeyinde mi sistem düzeyinde mi); [ESEN] (seçim binanın yetersizliklerine göre).
     // L6 / madde 4 "Hangi yöntemin uygun olduğuna mühendislik analizi karar verir." → [TBDY] §15.1.1, §15.9.1 (güçlendirilen binanın
     //    güvenliği Bölüm 15 hesap yöntemleriyle belirlenir); [EK2] Kapsam (riskli yapı tespiti yöntemleri güçlendirme amacıyla
@@ -176,7 +176,7 @@ export const s2e04: Episode2 = {
         {by: 'elif', text: 'Perde eklemede, temelden başlayan betonarme bir duvar yapılır.'},
         {by: 'elif', text: 'Lifli polimer sargıda kolon, lifli bir tabakayla sarılır.'},
         {by: 'hasan', text: 'Peki bizim binaya hangisi?', to: 'elif', bubble: 'Hangisi?'},
-        {by: 'elif', text: 'Önce bina incelenir, zayıf noktası bulunur.', to: 'hasan'},
+        {by: 'elif', text: 'Önce bina incelenir, zayıf noktaları belirlenir.', to: 'hasan'},
         {by: 'elif', text: 'Hangi yöntemin uygun olduğuna mühendislik analizi karar verir.', to: 'camera'},
       ],
       tail: 0.7,
@@ -228,7 +228,7 @@ export const s2e04: Episode2 = {
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Önce bina incelenip zayıf noktası (yetersizliği) bulunur; hangi yöntemin uygun olduğuna mühendislik analizi karar verir.',
+      claim: 'Önce bina incelenip zayıf noktaları (yetersizlikleri) belirlenir; hangi yöntemin uygun olduğuna mühendislik analizi karar verir.',
       source:
         'TBDY-2018 §15.1.1, §15.2 (bilgi toplama), §15.9.1 (güçlendirilen binanın güvenliği Bölüm 15 hesap yöntemleriyle); ' +
         'RYTEİE-2019 Kapsam: "Bu Esaslarda verilen yöntemler, bina deprem performans değerlendirmesi ve güçlendirmesi amacıyla kullanılamaz." (ÇŞB ek-2 kopyası); ' +

@@ -124,16 +124,16 @@ export const s2e01: Episode2 = {
     },
 
     // ── 2) OFİS · tahta: adı, incelemede ne yapılır, gerekirse ne olur ─────────────────────────────────────────────────
-    // L1 / madde 1 "Fark belirginse, yönetmelik buna yumuşak kat der." → [TBDY] Tablo 3.6 B2 ("Komşu Katlar Arası Rijitlik
+    // L1 / madde 1 "Katlar arası belirgin rijitlik farkına yumuşak kat denir." (bağımsız denetim 02.12.2026; eski: "Fark belirginse, yönetmelik buna yumuşak kat der." — B2'nin adıyla birebir genel tanım; dükkânlı binayı kendiliğinden B2'ye eşitlemez; "yönetmelik" sözü süre için paylaşım metnine taşındı) → [TBDY] Tablo 3.6 B2 ("Komşu Katlar Arası Rijitlik
     //    Düzensizliği (Yumuşak Kat)"; eşik ηki > 2,0 = belirgin fark); "belirgin rijitlik farkı" ifadesi [RYT] Ek-A'dan.
-    //    "Fark belirginse" bilinçli: açık zemin kat kendiliğinden B2 değildir, hesapla belirlenir.
+    //    "Belirgin" bilinçli: açık zemin kat kendiliğinden B2 değildir, hesapla belirlenir.
     // L2 / madde 2 "Tespitte duvarların yeri ve kat yükseklikleri kaydedilir." ("her kattaki" bilinçli çıkarıldı: az katlı binada
     //    rölöve yalnız inceleme katı + bodrumlarda alınır; kat yükseklikleri ise tümü ölçülür) → [RYT] §4.1.2 / §5.1.1 (dolgu duvar
     //    yerleşimi ve kalınlıkları, tüm kat yükseklikleri rölövede); [TBDY] §15.2.4.1 (bölme duvarlarının her kattaki yeri).
     // L3 / madde 3 "Gerekirse bu fark, güçlendirmeyle giderilebilir." ("-ebilir": riskli bulunan binada güçlendirme tek yol değildir;
     //    karar analize ve maliklere bağlıdır — bağımsız denetimde yumuşatıldı) → [TBDY] §15.9 (güçlendirme: kusurların giderilmesi, yeni
     //    eleman eklenmesi); [KU] s.75 ("gerekli analizler yapılarak önlemleri alınmalıdır"). Yöntem adı verilmez.
-    // L4 Hasan'ın çıkarımı ("dükkân var diye bina kötü değil; incelemek gerek") → jüri notu; yeni iddia yok
+    // L4 Hasan'ın çıkarımı ("dükkân var diye bina kötü sayılmaz; incelemek gerek" — bağımsız denetimde "değil" → "sayılmaz": binanın iyi olduğu güvencesi gibi okunmasın) → jüri notu; yeni iddia yok
     //    (L1'deki "belirginse" ve L2'nin sade tekrarı).
     {
       type: 'board',
@@ -159,10 +159,10 @@ export const s2e01: Episode2 = {
         ],
       },
       lines: [
-        {by: 'elif', text: 'Fark belirginse, yönetmelik buna yumuşak kat der.'},
+        {by: 'elif', text: 'Katlar arası belirgin rijitlik farkına yumuşak kat denir.'},
         {by: 'elif', text: 'Tespitte duvarların yeri ve kat yükseklikleri kaydedilir.'},
         {by: 'elif', text: 'Gerekirse bu fark, güçlendirmeyle giderilebilir.'},
-        {by: 'hasan', text: 'Demek dükkân var diye bina kötü değil; incelemek gerek.', to: 'elif'},
+        {by: 'hasan', text: 'Demek dükkân var diye bina kötü sayılmaz; incelemek gerek.', to: 'elif'},
       ],
       tail: 0.9,
     },
@@ -178,7 +178,7 @@ export const s2e01: Episode2 = {
   caption:
     'Zemin katı dükkân ya da otopark olan, üst katları duvarlı binalarda katlar arasında rijitlik farkı oluşabilir. ' +
     'Üst katlarda kolonların arasını tuğla dolgu duvarlar doldurur; zemin katta ise çoğu zaman yalnız vitrin camı vardır. ' +
-    'Depremde zorlanma bu açık katta toplanabilir. Fark belirginse deprem yönetmeliği buna "yumuşak kat" düzensizliği der. ' +
+    'Depremde zorlanma bu açık katta toplanabilir. Deprem yönetmeliği, katlar arası belirgin rijitlik farkına "yumuşak kat" düzensizliği der. ' +
     'Riskli yapı tespitinde dolgu duvarların yeri ve kat yükseklikleri rölöveye işlenir; gerekirse bu fark güçlendirmeyle giderilebilir. ' +
     'Dükkânlı her bina riskli değildir: durumu yerinde inceleme ve analiz gösterir. Görseller temsilîdir.',
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#YumuşakKat', '#Betonarme', '#DepremYönetmeliği', '#KentselDönüşüm'],
