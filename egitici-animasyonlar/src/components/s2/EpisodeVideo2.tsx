@@ -35,7 +35,7 @@ export const EpisodeVideo2: React.FC<{episode: Episode2; chrome?: boolean}> = ({
           </Sequence>
         );
       })}
-      {chrome && <Chrome2 series={episode.series} number={episode.number} topic={episode.topic} />}
+      {chrome && <Chrome2 series={episode.series} number={episode.number} topic={episode.topic} season={episode.season} />}
       {episode.status !== 'onaylandı' && <DraftMark />}
       <FilmLayer />
     </AbsoluteFill>

@@ -2,7 +2,9 @@
 import React from 'react';
 import {Composition, registerRoot} from 'remotion';
 import {episode2Frames} from '../components/s2/plan';
-import {episodes2} from '../episodes/sezon1';
+import {episodes2 as s1} from '../episodes/sezon1';
+import {episodesS2} from '../episodes/sezon2';
+const episodes2 = [...s1, ...episodesS2];
 import {FPS} from '../theme';
 import {hasVoice, withVoice} from './voice';
 import {VoicedEpisode} from './VoicedEpisode';

@@ -197,6 +197,7 @@ export type Source2 = {claim: string; source: string; status: 'doğrulanmalı' |
 export type Episode2 = {
   id: string; // composition id kökü: <id>-dikey, <id>-yatay
   number: number;
+  season?: number; // ekrandaki rozet: S<season>·<number> (varsayılan 1)
   series: string;
   topic: string;
   status: 'taslak' | 'onay-bekliyor' | 'onaylandı'; // 'onaylandı' değilse ekranda TASLAK filigranı

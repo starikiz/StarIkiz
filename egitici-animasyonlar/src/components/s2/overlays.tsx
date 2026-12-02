@@ -235,12 +235,12 @@ export const CalloutView: React.FC<{p: Pt; text: string; start: number; end: num
  *  9:16: platform arayüzü üst 220 px'i örttüğü için bant güvenli alanın HEMEN altında, tek satır (rozet · konu · marka) ve
  *  koyu yarı saydam zemin üstünde durur: açık duvarlı setlerde (ofis) de okunur. Seri adı dikeyde yazılmaz (yer darlığı).
  *  16:9: seri + konu iki satır, üst kenarda (16:9'da üst güvenli alan sınırı yok; yazılar alt %12'den uzak). */
-export const Chrome2: React.FC<{series: string; number: number; topic: string}> = ({series, number, topic}) => {
+export const Chrome2: React.FC<{series: string; number: number; topic: string; season?: number}> = ({series, number, topic, season = 1}) => {
   const f = useCurrentFrame();
   const {durationInFrames, width, height} = useVideoConfig();
   const v = height > width;
   const progress = Math.min(1, (f + 1) / durationInFrames);
-  const badge = `S1·${String(number).padStart(2, '0')}`;
+  const badge = `S${season}·${String(number).padStart(2, '0')}`;
   const wordmark = brand.name.toLocaleUpperCase('tr-TR');
   if (v) {
     const S = safe2.vertical;
