@@ -1,6 +1,6 @@
 # İçerik Onay Listesi — Sezon 2 (Yapı Güvenliği 101), Bölüm 1–5
 
-Kural: Teknik doğruluk onayı **Gürkan Bey**, görsel/mimari kararlar **Özlem Hanım**. Hiçbir video onaysız paylaşılmaz; paylaşımı ekip kendisi yapar. Beş bölüm de **taslak** durumunda: TASLAK filigranı açık, bütün kaynaklar "doğrulanmalı" olarak işaretli. Sezon 2 için henüz seslendirme ve video render'ı yok; yalnız kontrol kareleri alındı.
+Kural: Teknik doğruluk onayı **Gürkan Bey**, görsel/mimari kararlar **Özlem Hanım**. Hiçbir video onaysız paylaşılmaz; paylaşımı ekip kendisi yapar. Beş bölüm de **taslak** durumunda: TASLAK filigranı açık, bütün kaynaklar "doğrulanmalı" olarak işaretli. Seslendirme ve sesli taslak videolar 04.12.2026'da üretildi (bkz. "Seslendirme ve videolar").
 
 Bu dosya, beş yazım notunun (`signoff-1.md` … `signoff-5.md`) ve 02.12.2026 tarihli **bağımsız denetimin** birleştirilmiş hâlidir. Denetim her konuşma satırını, tahta/ekran yazısını ve paylaşım metnini iki açıdan okudu: (a) mevzuat ve mühendislik doğruluğu (6306 Kanun ve Uygulama Yönetmeliği, TBDY-2018 Bölüm 15, RYTEİE-2019 / Ek-2), (b) kamuya iletişim (mutlak dil, örtük güvence, kat malikinin yanlış anlayabileceği ifade, korku tonu, karakterin doğal Türkçesi). Her itiraz önce kaynağa karşı çürütülmeye çalışıldı; yalnız ayakta kalanlar uygulandı.
 
@@ -201,9 +201,30 @@ Tek mesaj: Binanın yaşı bir ipucudur, hüküm değildir. Durumu beton, donat�
 5. S2B05: Ayrı "zemin" etiketi.
 6. Tüm bölümler: TASLAK filigranı yalnız onaydan sonra kaldırılır.
 
+## Seslendirme ve videolar (04.12.2026)
+
+Sesler: Elif — Gökçe Deniz (eleven_v4), Nermin — Belma (eleven_v4), Hasan — Doğa (eleven_multilingual_v2). Her satır 2 take üretildi, scribe_v1 ile metne çevrildi, metinle en iyi eşleşen take seçildi; -45 dB sessizlik kırpıldı, loudnorm I=-16. Dosyalar `public/audio/s2/<ID>/`, manifest `public/audio/s2/manifest.json`.
+
+| Bölüm | Sesli süre | Dikey | Yatay |
+|---|---|---|---|
+| S2B01 · Yumuşak kat nedir? | 45,7 sn | `videolar/sezon2/S2B01-Yumusak-Kat-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S2B02 · Lisansı doğrulayın | 43,5 sn | `videolar/sezon2/S2B02-Lisansi-Dogrulayin-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S2B03 · "Gözle tespit" olmaz | 43,8 sn | `videolar/sezon2/S2B03-Gozle-Tespit-Olmaz-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S2B04 · Güçlendirme nasıl yapılır? | 44,7 sn | `videolar/sezon2/S2B04-Guclendirme-Nasil-Yapilir-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S2B05 · Eski bina riskli, yeni bina sağlam mı? | 37,9 sn | `videolar/sezon2/S2B05-Eski-Bina-Yeni-Bina-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+
+Kapaklar (60. kare): `videolar/sezon2/<ID>-dikey-kapak.png` ve `-yatay-kapak.png`.
+
+### Dinlerken bakılacaklar
+- **S2B02 L6–L8 "unvan":** metne çeviri üç satırda da "ünvan" yazdı. TDK yazımı "unvan"; seslendirmenin "unvan" mı "ünvan" mı dediğini kulakla kontrol edin.
+- **S2B04 L7 "kolon":** ilk iki take'te "konon" duyuluyordu; yeniden üretildi, yeni take metne çeviride doğru. Yine de dinleyin.
+- **S2B05 L2 "kırk":** metne çeviri "40" yazdı (yalnız yazım farkı).
+- S2B03 L11 ve S2B05 L10 aynı cümle; aynı ses dosyası kullanıldı.
+- Elif ve Nermin'de "bina" vurgusu (Sezon 1'de v2 modelinde sorun olmuştu; burada v4).
+
 ## Paylaşım öncesi
 
 - Gürkan Bey'in onay listeleri (S2B01: 4, S2B02: 5, S2B03: 5, S2B04: 5, S2B05: 5 soru) ve firmanın F1–F6 maddeleri kapatılmalı.
 - Yerel kopya/ayna ile kontrol edilen bütün mevzuat metinleri birincil siteden (mevzuat.gov.tr, resmigazete.gov.tr, csb.gov.tr) yeniden karşılaştırılmalı.
-- Seslendirme, onaylanan metinle üretilmeli (Sezon 2 için henüz ses yok).
+- Seslendirme 04.12.2026 metniyle üretildi. Onay sürecinde bir satır değişirse yalnız o satır yeniden seslendirilir (manifest metinle eşleşir; eşleşmeyen satır sessiz kalır).
 - Kaynak durumları "doğrulanmalı" → "doğrulandı" yalnız Gürkan Bey'in onayından sonra değiştirilir.
