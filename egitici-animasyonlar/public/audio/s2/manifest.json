@@ -1,1 +1,330 @@
-{}
+{
+ "S2B01-Yumusak-Kat": [
+  {
+   "by": "hasan",
+   "text": "Elif Hanım, dükkânın önü hep cam. Bu, binayı etkiler mi?",
+   "file": "audio/s2/S2B01-Yumusak-Kat/01-hasan.mp3",
+   "sec": 3.84
+  },
+  {
+   "by": "elif",
+   "text": "Etkileyebilir. Binaya içeriden bakalım.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/02-elif.mp3",
+   "sec": 2.978
+  },
+  {
+   "by": "elif",
+   "text": "Üst katlarda kolonların arası duvarla dolu; bu katlar daha rijit.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/03-elif.mp3",
+   "sec": 4.754
+  },
+  {
+   "by": "elif",
+   "text": "Zemin katta ise yalnız vitrin camı var; bu kat daha esnek kalır.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/04-elif.mp3",
+   "sec": 4.754
+  },
+  {
+   "by": "elif",
+   "text": "Depremde zorlanma bu açık katta toplanabilir.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/05-elif.mp3",
+   "sec": 3.318
+  },
+  {
+   "by": "elif",
+   "text": "Katlar arası belirgin rijitlik farkına yumuşak kat denir.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/06-elif.mp3",
+   "sec": 4.049
+  },
+  {
+   "by": "elif",
+   "text": "Tespitte duvarların yeri ve kat yükseklikleri kaydedilir.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/07-elif.mp3",
+   "sec": 3.971
+  },
+  {
+   "by": "elif",
+   "text": "Gerekirse bu fark, güçlendirmeyle giderilebilir.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/08-elif.mp3",
+   "sec": 3.422
+  },
+  {
+   "by": "hasan",
+   "text": "Demek dükkân var diye bina kötü sayılmaz; incelemek gerek.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/09-hasan.mp3",
+   "sec": 3.448
+  },
+  {
+   "by": "elif",
+   "text": "Binanızda böyle bir durum var mı? Birlikte bakalım.",
+   "file": "audio/s2/S2B01-Yumusak-Kat/10-elif.mp3",
+   "sec": 3.344
+  }
+ ],
+ "S2B02-Lisansi-Dogrulayin": [
+  {
+   "by": "hasan",
+   "text": "Elif Hanım, tespit için teklif geldi. Ne dersiniz?",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/01-hasan.mp3",
+   "sec": 3.396
+  },
+  {
+   "by": "elif",
+   "text": "Önce şuna bakalım: kuruluşun lisansı var mı?",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/02-elif.mp3",
+   "sec": 3.213
+  },
+  {
+   "by": "hasan",
+   "text": "Broşürde lisanslı yazıyor. Yetmez mi?",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/03-hasan.mp3",
+   "sec": 2.691
+  },
+  {
+   "by": "elif",
+   "text": "Yazması yetmez. Resmî listeden doğrulanır.",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/04-elif.mp3",
+   "sec": 3.37
+  },
+  {
+   "by": "elif",
+   "text": "Kanuna göre malikler, tespiti lisanslı bir kuruluşa yaptırır.",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/05-elif.mp3",
+   "sec": 4.389
+  },
+  {
+   "by": "elif",
+   "text": "Önce kuruluşun tam unvanını yazılı olarak alın.",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/06-elif.mp3",
+   "sec": 3.5
+  },
+  {
+   "by": "elif",
+   "text": "Sonra unvanı, Kentsel Dönüşüm Başkanlığının listesinde arayın.",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/07-elif.mp3",
+   "sec": 4.31
+  },
+  {
+   "by": "elif",
+   "text": "Sözleşmedeki unvanın da aynı olduğuna bakın.",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/08-elif.mp3",
+   "sec": 3.004
+  },
+  {
+   "by": "elif",
+   "text": "Lisans iptal edilebilir; listeye imzadan hemen önce bakın.",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/09-elif.mp3",
+   "sec": 4.31
+  },
+  {
+   "by": "hasan",
+   "text": "Tamam, toplantıdan önce kontrol ederiz.",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/10-hasan.mp3",
+   "sec": 2.064
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s2/S2B02-Lisansi-Dogrulayin/11-elif.mp3",
+   "sec": 1.855
+  }
+ ],
+ "S2B03-Gozle-Tespit-Olmaz": [
+  {
+   "by": "nermin",
+   "text": "Elif Hanım, komşumuz \"bu bina sağlam\" dedi. Rahat mıyız?",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/01-nermin.mp3",
+   "sec": 3.944
+  },
+  {
+   "by": "elif",
+   "text": "Riskli yapı tespiti dışarıdan bakarak yapılmaz.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/02-elif.mp3",
+   "sec": 3.318
+  },
+  {
+   "by": "nermin",
+   "text": "Ya biri \"çürük\" deseydi?",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/03-nermin.mp3",
+   "sec": 1.802
+  },
+  {
+   "by": "elif",
+   "text": "O da bir görüş olur, tespit değil.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/04-elif.mp3",
+   "sec": 2.325
+  },
+  {
+   "by": "elif",
+   "text": "Tespit, lisanslı bir kuruluşun binada ölçtüğü verilere dayanır.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/05-elif.mp3",
+   "sec": 4.519
+  },
+  {
+   "by": "elif",
+   "text": "Önce rölöve alınır; kolon, kiriş ve duvarlar ölçülür.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/06-elif.mp3",
+   "sec": 4.519
+  },
+  {
+   "by": "elif",
+   "text": "Betonarme binada betondan karot numunesi alınıp test edilir.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/07-elif.mp3",
+   "sec": 4.284
+  },
+  {
+   "by": "elif",
+   "text": "Kolonlardaki donatı da tespit edilir.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/08-elif.mp3",
+   "sec": 2.351
+  },
+  {
+   "by": "elif",
+   "text": "Sonra bu verilerle bina analiz edilir.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/09-elif.mp3",
+   "sec": 2.952
+  },
+  {
+   "by": "nermin",
+   "text": "Demek tespit, bakışla değil ölçümle yapılıyor.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/10-nermin.mp3",
+   "sec": 3.657
+  },
+  {
+   "by": "elif",
+   "text": "Binanızın durumunu birlikte netleştirelim.",
+   "file": "audio/s2/S2B03-Gozle-Tespit-Olmaz/11-elif.mp3",
+   "sec": 2.638
+  }
+ ],
+ "S2B04-Guclendirme-Nasil-Yapilir": [
+  {
+   "by": "hasan",
+   "text": "Elif Hanım, binayı güçlendirmek nasıl oluyor?",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/01-hasan.mp3",
+   "sec": 2.377
+  },
+  {
+   "by": "elif",
+   "text": "Tek bir yöntem yok. Önce içeriden bakalım.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/02-elif.mp3",
+   "sec": 3.187
+  },
+  {
+   "by": "elif",
+   "text": "Bazen kolon, yeni bir betonarme katmanla sarılır.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/03-elif.mp3",
+   "sec": 3.631
+  },
+  {
+   "by": "elif",
+   "text": "Bazen de iki kolon arasına yeni bir perde eklenir.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/04-elif.mp3",
+   "sec": 3.657
+  },
+  {
+   "by": "elif",
+   "text": "Mantolamada kolon, donatılı yeni bir betonla sarılır.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/05-elif.mp3",
+   "sec": 3.84
+  },
+  {
+   "by": "elif",
+   "text": "Perde eklemede, temelden başlayan betonarme bir duvar yapılır.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/06-elif.mp3",
+   "sec": 4.389
+  },
+  {
+   "by": "elif",
+   "text": "Lifli polimer sargıda kolon, lifli bir tabakayla sarılır.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/07-elif.mp3",
+   "sec": 4.31
+  },
+  {
+   "by": "hasan",
+   "text": "Peki bizim binaya hangisi?",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/08-hasan.mp3",
+   "sec": 1.332
+  },
+  {
+   "by": "elif",
+   "text": "Önce bina incelenir, zayıf noktaları belirlenir.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/09-elif.mp3",
+   "sec": 3.474
+  },
+  {
+   "by": "elif",
+   "text": "Hangi yöntemin uygun olduğuna mühendislik analizi karar verir.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/10-elif.mp3",
+   "sec": 3.892
+  },
+  {
+   "by": "elif",
+   "text": "Binanıza uygun yolu birlikte inceleyelim.",
+   "file": "audio/s2/S2B04-Guclendirme-Nasil-Yapilir/11-elif.mp3",
+   "sec": 2.612
+  }
+ ],
+ "S2B05-Eski-Bina-Yeni-Bina": [
+  {
+   "by": "nermin",
+   "text": "Elif Hanım, yeni bina sağlamdır, değil mi?",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/01-nermin.mp3",
+   "sec": 2.534
+  },
+  {
+   "by": "nermin",
+   "text": "Kızımın dairesi yepyeni. Bizim bina kırk yaşında.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/02-nermin.mp3",
+   "sec": 3.239
+  },
+  {
+   "by": "elif",
+   "text": "Yaş bir ipucu, ama tek başına hüküm değil.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/03-elif.mp3",
+   "sec": 3.291
+  },
+  {
+   "by": "elif",
+   "text": "Yenisi de, eskisi de yerinde incelenerek anlaşılır.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/04-elif.mp3",
+   "sec": 3.762
+  },
+  {
+   "by": "elif",
+   "text": "Asıl durumun çoğu içeride, dışarıdan görünmez.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/05-elif.mp3",
+   "sec": 3.5
+  },
+  {
+   "by": "elif",
+   "text": "Betonun dayanımı, donatı ve taşıyıcı sistem burada.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/06-elif.mp3",
+   "sec": 3.736
+  },
+  {
+   "by": "elif",
+   "text": "Zemin ve yapım işçiliği de sonucu etkiler.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/07-elif.mp3",
+   "sec": 2.873
+  },
+  {
+   "by": "nermin",
+   "text": "Demek yaşına bakıp karar verilmez.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/08-nermin.mp3",
+   "sec": 2.299
+  },
+  {
+   "by": "elif",
+   "text": "Evet. Bunu yerinde yapılan inceleme gösterir.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/09-elif.mp3",
+   "sec": 3.318
+  },
+  {
+   "by": "elif",
+   "text": "Binanızın durumunu birlikte netleştirelim.",
+   "file": "audio/s2/S2B05-Eski-Bina-Yeni-Bina/10-elif.mp3",
+   "sec": 2.638
+  }
+ ]
+}
