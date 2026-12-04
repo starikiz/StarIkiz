@@ -222,6 +222,13 @@ Kapaklar (60. kare): `videolar/sezon2/<ID>-dikey-kapak.png` ve `-yatay-kapak.png
 - S2B03 L11 ve S2B05 L10 aynı cümle; aynı ses dosyası kullanıldı.
 - Elif ve Nermin'de "bina" vurgusu (Sezon 1'de v2 modelinde sorun olmuştu; burada v4).
 
+### Yatay videolarda kadraj (kod değiştirilmedi, karar bekliyor)
+
+- S2B02 açılış yakın planı: Elif sol kenarda yarım görünüyor.
+- S2B03 açılış yakın planı: Nermin Teyze ortada, Elif kadraj dışında kalıyor.
+- Tahta sahnelerinde ikinci karakter sol alt köşede kısmen görünüyor. Sezon 1 yatay videolarında da aynı düzen var, bu bilinen stil.
+- Dikey videolarda bu sorun yok. Düzeltme istenirse yatay kamera ayarı değiştirilip yatay videolar yeniden render edilir.
+
 ## Paylaşım öncesi
 
 - Gürkan Bey'in onay listeleri (S2B01: 4, S2B02: 5, S2B03: 5, S2B04: 5, S2B05: 5 soru) ve firmanın F1–F6 maddeleri kapatılmalı.
