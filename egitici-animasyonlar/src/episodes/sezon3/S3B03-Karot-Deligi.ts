@@ -162,7 +162,7 @@ export const s3e03: Episode2 = {
         {at: 'L4-0.2', frame: 'medium', move: 'ease', dur: 0.9},
       ],
       callouts: [
-        {at: 'L1+1.4', until: 'L2+0.2', anchor: 'rebarScanner', text: 'donatı tarayıcı', side: 'right'},
+        {at: 'L1+1.4', until: 'L2+0.2', anchor: 'rebarScanner', text: 'donatı tarayıcısı', side: 'right'},
         {at: 'L2+0.5', until: 'L3-0.15', anchor: 'coreSample', text: 'karot numunesi', side: 'right'},
       ],
       lines: [

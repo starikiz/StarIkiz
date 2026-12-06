@@ -48,7 +48,8 @@ import type {Episode2} from '../../types';
 
 // Sokak kesiti (src/sets/bina-cephesi/geometry.ts): bodrum döşemesi y 1646, radye temel altı y 1680; altı zemin.
 const FOUNDATION = {x: 1290, y: 1664};
-const SOIL = {x: 1450, y: 1712};
+// x 1450 Nermin'in eteğine düşüyordu (video kontrolü 06.12.2026) → zemin bandının karakterin sağında kalan kısmı
+const SOIL = {x: 1570, y: 1712};
 const BUILDING_LOOK = {x: 1200, y: 1250};
 
 export const s3e05: Episode2 = {
@@ -143,7 +144,9 @@ export const s3e05: Episode2 = {
       camera: [
         {at: 0, frame: {v: 'ikili', h: 'orta'}, move: 'cut'},
         // temel kesiti dikeyde `ikili`de alt yazının arkasında kalıyordu (S2B05 kontrol karesi) → aynı serbest kadraj: temel alt yazının üstünde
-        {at: 'L1-0.3', frame: {v: {x: 1110, y: 1470, zoom: 1.0}, h: 'genis'}, move: 'ease', dur: 1.2},
+        // yatay `genis`te temel/zemin kesiti ve etiketleri alt yazının arkasında kalıyordu (video kontrolü 06.12.2026, ~13–21 sn)
+        //    → yatay kadraj aşağı kaydırıldı: kesit alt yazının üstünde, karakterlerin yalnız bacakları alt yazıya denk gelir
+        {at: 'L1-0.3', frame: {v: {x: 1110, y: 1470, zoom: 1.0}, h: {x: 1200, y: 1480, zoom: 0.8}}, move: 'ease', dur: 1.2},
       ],
       setKeys: [{at: 0.4, xray: 1, dur: 1.4}],
       callouts: [

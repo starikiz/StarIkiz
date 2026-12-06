@@ -253,6 +253,25 @@ Kapaklar 60. kareden alındı: `videolar/sezon3/<ID>-dikey-kapak.png` ve `-yatay
 - **Kapanış cümleleri:** B01–B03 aynı cümleyle, B04–B05 başka bir aynı cümleyle bitiyor (F1/F2). Art arda izlendiğinde tekrar rahatsız ediyorsa firmanın kararı.
 - Elif ve Nermin'de "bina" vurgusu (v4 modelinde Sezon 2'de sorun yoktu).
 
+### Video kontrolü (06.12.2026)
+
+On videonun her biri için konuşma satırlarının ortası ve sahne geçişleri tam çözünürlükte tek tek incelendi. Ses ayrıca sessizlik analiziyle kontrol edildi. Bulunan her yeni sorun ikinci bir kontrolcü tarafından komşu karelerle yeniden doğrulandı.
+
+**Ses:** Bütün videolarda ses alt yazıyla uyumlu, satır ortasında kesilme ya da üst üste binme yok. Her video son satırdan sonra yaklaşık 1 sn sessiz kapanış kartıyla bitiyor. Ses seviyesi -16,9 ile -17,1 LUFS arasında, bölümler arasında tutarlı. TASLAK · ONAYSIZ filigranı incelenen bütün karelerde var.
+
+**Düzeltildi, videolar yeniden render edildi:**
+- S3B04 yatay (~13–18 sn, "Sonradan eklenen kat…"): yatay `bina` kadrajı iki karakterin yüzünü de alt yazının arkasına itiyordu. Yatay kamera artık geniş planda kalıyor; en üst kat ve çatı bu planda da görünüyor.
+- S3B05 yatay (~13–21 sn, sokak kesiti): alt yazı kutusu temel/zemin kesitinin ve iki etiketin tam üstündeydi. Yazım aşamasında satırın bölünmesi bunu çözmemişti. Yatay kadraj aşağı kaydırıldı, kesit artık alt yazının üstünde.
+- S3B05 dikey ve yatay: "zemin" etiketinin ucu Nermin'in eteğine düşüyordu. Uç, zemin bandının karakterin sağında kalan kısmına taşındı.
+- S3B03 raf etiketi: "donatı tarayıcı" yerine "donatı tarayıcısı" yazıldı (tamlama).
+
+**Açık, Özlem Hanım'ın kararına (kod değiştirilmedi):**
+- **Kol pozu geçişi (S3B02 ~18 ve ~29 sn, S3B05 ~30,5 sn; dikey ve yatay):** Tahta sahnelerinde Elif "gösterme" pozundan "açıklama" pozuna çapraz solmayla geçiyor. Geçişin ortasındaki birkaç karede iki poz üst üste görünüyor, Elif bir an üç kollu gibi duruyor. Bu, tahta sahnelerinin ortak motor davranışı, Sezon 1–2'de de olması muhtemel. Düzeltme motorda yapılır ve bütün sezonların yeniden render edilmesini gerektirir.
+- S3B04 yatay tahta sahnesi (~32,6 sn): Hasan Bey konuşurken kamera geniş tahta planına dönüyor, alt yazı yüzünü (gözler, ağız) yarı saydam olarak örtüyor.
+- S3B03 yatay (~15,6–16,0 sn): ofis sahnesinin açılışında, kamera rafa kaymadan önceki yarım saniyede sol alttaki Nermin'in yüzü alt yazının arkasında kalıyor.
+- S3B05 dikey ve S3B01 dikey ("Proje yoksa?", ~31 sn): balonlar pano başlığını kısmen örtüyor ("N PANOSU" / "İLAN PANOS"). Bu, 5. maddedeki S3B01 sorununun tekrarı.
+- Küçük notlar: S3B01'de Hasan Bey "Belgeler var ama dağınık." derken elindeki klasör düzenli görünüyor. S3B01'de Hasan konuşurken Elif'in "mutlu" ifadesinde ağzı açık. S3B01 dikey kapanışta Elif uyluk hizasından kesik. S3B02 yatay açılışta balon Nermin'in topuzunu örtüyor. S3B03 yatay raf planında sağ kenarda tahtanın başlığı "Ka" olarak kesik görünüyor. S3B05 dikey girişte Nermin'in eli kadrajın sol kenarında kesik.
+
 ## Paylaşım öncesi
 
 - Gürkan Bey'in onay soruları (S3B01: 3, S3B02: 5, S3B03: 4, S3B04: 6, S3B05: 4 soru) ve firmanın F1–F6 maddeleri kapatılmalı.

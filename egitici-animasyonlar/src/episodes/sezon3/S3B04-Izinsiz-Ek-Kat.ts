@@ -113,8 +113,8 @@ export const s3e04: Episode2 = {
         {at: 0, frame: {v: 'ikili', h: 'orta'}, move: 'cut'},
         // kesit açılırken bina tam boy: dikeyde `ikili` bütün binayı zaten gösterir (S2B04 notu: dikey `bina` yüzleri alt yazıya itiyor)
         {at: 'L2+0.6', frame: {v: 'ikili', h: 'genis'}, move: 'slow', dur: 2.4},
-        // L4: yatayda bina kadrajı (üst kat + çatı), dikeyde ikili sabit (çatı kadrajın üst kısmında)
-        {at: 'L4-0.2', frame: {v: 'ikili', h: 'bina'}, move: 'ease', dur: 1.2},
+        // L4: yatay `bina` kadrajı karakterleri alt yazının arkasına itiyordu (video kontrolü 06.12.2026, ~15 sn: iki yüz de örtülü)
+        //    → yatay `genis`te kalır; en üst kat ve çatı `genis`te zaten görünür. Dikey ikili sabit.
       ],
       setKeys: [{at: 'L2+0.6', xray: 1, dur: 1.6}],
       callouts: [{at: 'L4+0.6', anchor: TOP_FLOOR, text: 'en üst kat', side: 'left'}],
