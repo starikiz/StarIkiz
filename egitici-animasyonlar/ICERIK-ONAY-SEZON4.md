@@ -18,7 +18,7 @@ Rakam, tarih, eşik ya da madde numarası ekrana konmadı (şiddet ölçeğinin 
 | F6 | S4B05 kendin-yap uyarısı: Hasan'ın "Yani bunları kendimiz söküp atmıyoruz." satırı ve paylaşım metnindeki "Bu işlere proje olmadan girişilmemeli" | S4B05 | Jürinin zorunlu satırı ve firma pratik tavsiyesi; her bina için bunu doğrudan söyleyen bir madde okunmadı ([MÜH]). Teknik sınırı S4B05 soru 3'te. |
 | F7 | Etiketler: S4B01 "#DepremGüvenliği" (06.12.2026 denetiminde yalın "#Deprem" yerine), S4B02 "#Mantolama" ve "#Güçlendirme", S4B03 "#Tadilat" ve "#TaşıyıcıSistem" | S4B01, S4B02, S4B03 | Yalın "#Deprem" canlı afet haber akışında kullanılan bir etiket olduğu için değişti (S1B01 ile aynı etiket seçildi). Öbür etiketler yazım aşamasında firma kararına bırakıldı. |
 
-## Süreler (planlayıcıdan, dikey; sesli süreler sonra eklenecek)
+## Süreler (planlayıcıdan, dikey; sesli süreler "Seslendirme ve videolar" bölümünde)
 
 | Bölüm | Süre |
 |---|---|
@@ -369,6 +369,47 @@ Konuşma satırları değişmedi; süre aynı kaldı (37,9 sn).
 12. Nötr ifadeler (Sezon 3'teki karot dersi): S4B03 kesitinde Nermin düşünceli, S4B04'te Nermin çıkarım ve kapanışta nötr, S4B05 kapanışında Elif ve Hasan gülümsemiyor. Sahneler fazla soğuk okunuyor mu?
 13. Tüm bölümler: TASLAK filigranı yalnız onaydan sonra kaldırılır.
 
+## Seslendirme ve videolar (06.12.2026)
+
+Sesler önceki sezonlarla aynı: Elif — Gökçe Deniz (eleven_v4), Nermin — Belma (eleven_v4), Hasan — Doğa (eleven_multilingual_v2). Tek istisna S4B03 L5, Nermin'in "Yani kolona bakmak yetmiyor." satırı. Sezon 3'te eleven_v4 "kolon"u "kolön" diye okuduğu için bu satır aynı sesle eleven_multilingual_v2'de üretildi; tını farkı varsa kulakla kontrol edin. Her satır için 2 take üretildi ve scribe_v1 ile metne çevrildi. 49 satırın 48'inde seçilen take metinle birebir eşleşti. Kalan satır S4B02 L3 "Aynı ad, iki ayrı iş.": metne çeviri bunu "Aynı at" diye yazdı. Sözcük sonundaki d'nin t gibi okunması Türkçede olağan, yine de dinleyin. Sonra -45 dB sessizlik kırpıldı ve loudnorm I=-16 uygulandı. Dosyalar `public/audio/s4/<ID>/` altında, manifest `public/audio/s4/manifest.json`.
+
+| Bölüm | Satır | Sesli süre | Dikey | Yatay |
+|---|---|---|---|---|
+| S4B01 · Depremde çok sallandık: binamız zayıf mı? | 10 | 40,5 sn | `videolar/sezon4/S4B01-Cok-Sallandik-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S4B02 · Mantolama yaptırdık: binamız güçlendi mi? | 9 | 40,2 sn | `videolar/sezon4/S4B02-Mantolama-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S4B03 · Bu duvar kaldırılabilir mi? | 11 | **42,8 sn** | `videolar/sezon4/S4B03-Duvar-Kaldirilir-Mi-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S4B04 · Üst kattayım: tespit beni de ilgilendirir mi? | 9 | 35,6 sn | `videolar/sezon4/S4B04-Tespit-Binanin-Tamami-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S4B05 · Güçlendirme hep bir şey eklemek mi? | 10 | 38,0 sn | `videolar/sezon4/S4B05-Binayi-Hafifletmek-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+
+Kapaklar 60. kareden alındı: `videolar/sezon4/<ID>-dikey-kapak.png` ve `-yatay-kapak.png`. Ses seviyesi -16,8 ile -17,4 LUFS arasında.
+
+**S4B03 sesli hâliyle 42,8 sn.** 42 sn hedefini 0,8 sn aşıyor, 45 sn sınırının altında. Kısaltma istenirse en uzun satırı L4 (4,4 sn, "Kolon şurada. Tuğla duvar da depremde binayı etkileyebilir.").
+
+### "Kolon" telaffuz ölçümü
+"Kolon" geçen dört satırda ünlünün ikinci formantı (F2) ölçüldü: S4B02 L5 "kolonlar", S4B02 L6 "kolon", S4B03 L4 "Kolon" (Elif) ve S4B03 L5 "kolona" (Nermin). Medyan F2 değerleri 1095–1300 Hz arasında. Sezon 3'teki hatalı "kolönu" kaydı 1574 Hz, doğru kayıtlar 950–1100 Hz idi. "ö"ye kayma görülmedi. Yine de kulakla dinleyin.
+
+### Video kontrolü (06.12.2026)
+On videonun her biri için konuşma satırlarının ortası, sahne geçişleri ve kart/tahta maddelerinin belirdiği anlar tam çözünürlükte tek tek incelendi. Ses ayrıca sessizlik analiziyle kontrol edildi. Yeni bulunan her orta ya da yüksek önemli sorun iki bağımsız kontrolcüye çürütülmek üzere verildi.
+
+**Ses:** Bütün videolarda konuşma aralıkları alt yazıyla en fazla 0,15 sn farkla uyumlu. Satır ortasında kesilme ya da üst üste binme yok. Her video son satırdan sonra yaklaşık 1 sn sessiz kapanış kartıyla bitiyor. Kart ve tahta maddeleri ilgili cümle söylenirken beliriyor; S4B01 kart işaretleri 13,4 / 16,4 / 18,8 / 20,7 sn'de, ilgili sözcüklerle birlikte geliyor. TASLAK · ONAYSIZ filigranı bütün karelerde var. Siyah kare, yazım hatası ya da uzuv çizim hatası yok.
+
+**Düzeltildi, video yeniden render edildi:**
+- S4B04 (~8,9 sn, L3 "İlgilendirir. Bina tek parça çalışır."): Elif cevaba başlarken kamera hâlâ Nermin'in yakın planındaydı. Dikeyde Elif yarım yüzle kenarda kalıyor, yatayda sol kenarda gövdesiz bir el görünüyordu. Kamera artık L2 biter bitmez geri açılıyor, Elif'in el hareketi 0,5 sn sonra başlıyor.
+
+**Çürütülen bulgular:**
+- S4B05 kapanış kartında Elif'in gülümsemesi. Bu, ortak kapanış kartının sabit ifadesi; "nötr kapanış" kuralı hikâyenin son satırları için.
+- S4B04 Nermin yakın planına geçişte Elif'in yarım görünmesi. Bu yalnız 0,5 sn süren bir kamera kayması.
+
+**Açık, Özlem Hanım'ın kararına (düşük önemli, kod değiştirilmedi):**
+- S4B02 tahta (~27,9–28,7 sn): 1. ve 2. maddeler sahne açılışındaki sessiz aralıkta, sesli karşılığı olmadan özet olarak beliriyor; 3. madde cümleyle birlikte geliyor.
+- S4B02 kesit (~13 ve ~24,5 sn): Elif'in işaret eden eli etiketin bağlandığı noktayı değil, onun altını gösteriyor ("kolon" etiketinde asma kat yerine vitrin katı).
+- S4B02 yatay sokak: sol üstteki başlık, arka plan kutusu olmadığı için açık renkli binaların üstünde düşük kontrastlı kalıyor.
+- Yatay tahta sahneleri (S4B02 L8, S4B05 L8–L9): alt yazı kutusu Elif'in göğsünü ve ellerini örtüyor, yüz açık. 7. maddede S4B03 için yazılan durumun aynısı.
+- S4B03 kesit (~14–19 sn): yatayda iki karakter belden aşağısı kadraj dışında; bölüm notu "boydan" diyor. Dikeyde alt yazı Nermin'in göğsünü ve açtığı kollarını örtüyor, yüz açık.
+- S4B03 dikey giriş (~10–12,6 sn): Elif kollarını açınca parmak uçları kadrajın sol kenarına değiyor.
+- S4B05 yatay, Hasan'ın tepki planı (~24 sn): sağ üstte tahtanın üst kenarından anlamsız harf parçaları görünüyor.
+- Dikey kapanış kartında Elif'in alt kenardan kesik olması bütün bölümlerde aynı (motor, 5. madde).
+
 ## Paylaşım öncesi
 
 - Gürkan Bey'in onay soruları (S4B01: 6, S4B02: 5, S4B03: 5, S4B04: 6, S4B05: 4 soru) ve firmanın F1–F7 maddeleri kapatılmalı.
@@ -376,5 +417,5 @@ Konuşma satırları değişmedi; süre aynı kaldı (37,9 sn).
 - Ayna, ikincil kaynak ve yerel kopyayla kontrol edilen bütün mevzuat metinleri birincil siteden (mevzuat.gov.tr, resmigazete.gov.tr, csb.gov.tr) yeniden karşılaştırılmalı: TBDY-2018 (PDF bu oturumda yeniden indirilemedi, Sezon 3'teki erişim kaydı sorunu açık), 6306 Uygulama Yönetmeliği konsolide metni, BEP (2025 değişikliği), 3194 md. 21 ve KMK md. 18–19, 19/2. USGS'nin güncel ölçek tablosu ve AFAD'ın birincil metni de okunmalı.
 - SEZON4-ONERILER.md'de eski ifadeler duruyor (S4B03 "Kararı yerinde mühendis verir" ve "Yığma binada duvarlar taşıyıcıdır"; S4B04 eski başlık "Benim katım sağlam: tespit beni ilgilendirir mi?"). Onayda bu dosyadaki güncel metin esas alınır.
 - Kaynak durumları "doğrulanmalı" → "doğrulandı" yalnız Gürkan Bey'in onayından sonra değiştirilir.
-- Süreler planlayıcıdan. Seslendirmeden sonra sesli süreler ölçülmeli; S4B03 (41,7 sn) ve S4B01 (41,0 sn) 42 sn sınırına çok yakın. S4B01 kart maddelerinin zamanları (L1+3.0, L2+1.9) gerçek kayda göre yeniden ayarlanmalı. Onay sürecinde bir satır değişirse süre yeniden ölçülür.
+- Seslendirme 06.12.2026 metniyle üretildi. Onay sürecinde bir satır değişirse yalnız o satır yeniden seslendirilir (manifest metinle eşleşir; eşleşmeyen satır sessiz kalır) ve süre yeniden ölçülür. S4B03 sesli hâliyle 42,8 sn. S4B01 kart işaretleri gerçek kayıtla kontrol edildi, cümleyle uyumlu.
 - Kontrol kareleri geçici scratchpad klasöründe; saklanacaksa kalıcı bir yere taşınmalı.

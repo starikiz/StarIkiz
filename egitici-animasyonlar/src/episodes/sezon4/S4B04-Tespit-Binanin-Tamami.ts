@@ -132,7 +132,7 @@ export const s4e04: Episode2 = {
           arms: 'rest',
           keys: [
             {at: 'L2+0.6', expr: 'neutral', exprDur: 14},
-            {at: 'L3', arms: 'explain'},
+            {at: 'L3+0.5', arms: 'explain'},
             {at: 'L3.end', arms: 'rest'},
           ],
         },
@@ -140,7 +140,7 @@ export const s4e04: Episode2 = {
       camera: [
         {at: 0, frame: 'doorArrival', move: 'cut'},
         {at: 'L2-0.2', frame: {v: NERMIN_V_CLOSE, h: 'nerminMedium'}, move: 'slow', dur: 2.6},
-        {at: 'L3-0.3', frame: 'doorArrival', move: 'ease', dur: 1.0},
+        {at: 'L2.end', frame: 'doorArrival', move: 'ease', dur: 1.0}, // video kontrolü (06.12.2026): L3-0.3'te açılınca Elif cevaba yarım kadrajda başlıyordu (yatayda gövdesiz el)
       ],
       // Kapı Elif girerken açılır ve açık kalır (eşikteki Elif'in önünden kanat geçmesin).
       setKeys: [{at: 0, doorOpen: 1, dur: 0.5}],
