@@ -1,1 +1,306 @@
-{}
+{
+ "S4B01-Cok-Sallandik": [
+  {
+   "by": "nermin",
+   "text": "Dünkü depremde beşinci katta çok sallandık. Binamız zayıf mı?",
+   "file": "audio/s4/S4B01-Cok-Sallandik/01-nermin.mp3",
+   "sec": 4.023
+  },
+  {
+   "by": "hasan",
+   "text": "Biz zemin katta az hissettik. Demek ki bina sağlam.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/02-hasan.mp3",
+   "sec": 3.187
+  },
+  {
+   "by": "elif",
+   "text": "İkiniz de aynı binadasınız ama farklı hissettiniz.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/03-elif.mp3",
+   "sec": 3.605
+  },
+  {
+   "by": "elif",
+   "text": "Sarsıntıyı depremin büyüklüğü, uzaklığı ve yerin zemini etkiler.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/04-elif.mp3",
+   "sec": 4.911
+  },
+  {
+   "by": "elif",
+   "text": "Kaçıncı katta olduğunuz ve binanın kendi özellikleri de etkiler.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/05-elif.mp3",
+   "sec": 4.232
+  },
+  {
+   "by": "nermin",
+   "text": "Yani sırf çok sallandık diye zayıf diyemeyiz.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/06-nermin.mp3",
+   "sec": 3.161
+  },
+  {
+   "by": "hasan",
+   "text": "Az hissetmek de sağlam demek değilmiş.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/07-hasan.mp3",
+   "sec": 2.038
+  },
+  {
+   "by": "elif",
+   "text": "Yeni bir çatlak görürseniz, bir mühendise baktırın.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/08-elif.mp3",
+   "sec": 3.265
+  },
+  {
+   "by": "elif",
+   "text": "Binayı his değil, yerinde inceleme anlatır.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/09-elif.mp3",
+   "sec": 3.37
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s4/S4B01-Cok-Sallandik/10-elif.mp3",
+   "sec": 1.855
+  }
+ ],
+ "S4B02-Mantolama": [
+  {
+   "by": "hasan",
+   "text": "Elif Hanım, cepheye mantolama yaptırdık. Bina artık güçlendi, değil mi?",
+   "file": "audio/s4/S4B02-Mantolama/01-hasan.mp3",
+   "sec": 4.989
+  },
+  {
+   "by": "hasan",
+   "text": "İlanlarda da “mantolamalı” diye yazıyor.",
+   "file": "audio/s4/S4B02-Mantolama/02-hasan.mp3",
+   "sec": 2.09
+  },
+  {
+   "by": "elif",
+   "text": "Aynı ad, iki ayrı iş.",
+   "file": "audio/s4/S4B02-Mantolama/03-elif.mp3",
+   "sec": 2.351
+  },
+  {
+   "by": "elif",
+   "text": "Cephe mantolaması ısı yalıtımıdır, kendi faydası var.",
+   "file": "audio/s4/S4B02-Mantolama/04-elif.mp3",
+   "sec": 3.892
+  },
+  {
+   "by": "elif",
+   "text": "Binayı taşıyan sistem içeride: kolonlar, kirişler.",
+   "file": "audio/s4/S4B02-Mantolama/05-elif.mp3",
+   "sec": 4.284
+  },
+  {
+   "by": "elif",
+   "text": "Güçlendirmede yapılan mantolamada ise kolon, yeni donatı ve betonla sarılır.",
+   "file": "audio/s4/S4B02-Mantolama/06-elif.mp3",
+   "sec": 5.512
+  },
+  {
+   "by": "hasan",
+   "text": "Yani yalıtım ayrı, güçlendirme ayrı.",
+   "file": "audio/s4/S4B02-Mantolama/07-hasan.mp3",
+   "sec": 2.011
+  },
+  {
+   "by": "elif",
+   "text": "Güçlendirme gerekip gerekmediğini mühendislik incelemesi gösterir.",
+   "file": "audio/s4/S4B02-Mantolama/08-elif.mp3",
+   "sec": 4.258
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s4/S4B02-Mantolama/09-elif.mp3",
+   "sec": 1.855
+  }
+ ],
+ "S4B03-Duvar-Kaldirilir-Mi": [
+  {
+   "by": "nermin",
+   "text": "Elif Hanım, bu duvar kalksa salon mutfakla birleşir.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/01-nermin.mp3",
+   "sec": 3.422
+  },
+  {
+   "by": "nermin",
+   "text": "Usta \"bir günlük iş\" dedi. Kaldırabilir miyiz?",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/02-nermin.mp3",
+   "sec": 3.239
+  },
+  {
+   "by": "elif",
+   "text": "Geçen sefer burada çatlağa bakmıştık. Bu kez soru başka.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/03-elif.mp3",
+   "sec": 3.944
+  },
+  {
+   "by": "elif",
+   "text": "Kolon şurada. Tuğla duvar da depremde binayı etkileyebilir.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/04-elif.mp3",
+   "sec": 4.389
+  },
+  {
+   "by": "nermin",
+   "text": "Yani kolona bakmak yetmiyor.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/05-nermin.mp3",
+   "sec": 1.515
+  },
+  {
+   "by": "elif",
+   "text": "Taşıyıcı beton perde de sıvanınca duvar gibi görünür.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/06-elif.mp3",
+   "sec": 3.709
+  },
+  {
+   "by": "elif",
+   "text": "Yığma binada ise yükü duvarlar taşır.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/07-elif.mp3",
+   "sec": 3.161
+  },
+  {
+   "by": "elif",
+   "text": "Bu yüzden duvarı yerinde mühendis incelemeli.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/08-elif.mp3",
+   "sec": 3.082
+  },
+  {
+   "by": "nermin",
+   "text": "Yani önce mühendis, sonra usta.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/09-nermin.mp3",
+   "sec": 2.769
+  },
+  {
+   "by": "elif",
+   "text": "Önce bakarız. Kalkıp kalkamayacağı sonra belli olur.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/10-elif.mp3",
+   "sec": 3.736
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s4/S4B03-Duvar-Kaldirilir-Mi/11-elif.mp3",
+   "sec": 1.855
+  }
+ ],
+ "S4B04-Tespit-Binanin-Tamami": [
+  {
+   "by": "nermin",
+   "text": "Elif Hanım, benim dairem beşinci katta, sağlam görünüyor.",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/01-nermin.mp3",
+   "sec": 3.657
+  },
+  {
+   "by": "nermin",
+   "text": "Merak ediyorum, tespit beni de ilgilendirir mi?",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/02-nermin.mp3",
+   "sec": 2.952
+  },
+  {
+   "by": "elif",
+   "text": "İlgilendirir. Bina tek parça çalışır.",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/03-elif.mp3",
+   "sec": 3.056
+  },
+  {
+   "by": "elif",
+   "text": "Binanın yükü çatıdan temele kadar iner.",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/04-elif.mp3",
+   "sec": 3.082
+  },
+  {
+   "by": "elif",
+   "text": "Sizin katınızın yükü de alttaki katlardan geçer.",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/05-elif.mp3",
+   "sec": 3.37
+  },
+  {
+   "by": "elif",
+   "text": "Tespit de daire için değil, bina için yapılır.",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/06-elif.mp3",
+   "sec": 3.553
+  },
+  {
+   "by": "nermin",
+   "text": "Yani tespit hepimizi ilgilendiriyor.",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/07-nermin.mp3",
+   "sec": 2.638
+  },
+  {
+   "by": "elif",
+   "text": "Evet. Sonuç bütün bina için çıkar.",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/08-elif.mp3",
+   "sec": 3.082
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s4/S4B04-Tespit-Binanin-Tamami/09-elif.mp3",
+   "sec": 1.855
+  }
+ ],
+ "S4B05-Binayi-Hafifletmek": [
+  {
+   "by": "hasan",
+   "text": "Elif Hanım, güçlendirme deyince hep yeni beton mu eklenir?",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/01-hasan.mp3",
+   "sec": 3.37
+  },
+  {
+   "by": "elif",
+   "text": "Her zaman değil. Bazen bina hafifletilir.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/02-elif.mp3",
+   "sec": 3.318
+  },
+  {
+   "by": "elif",
+   "text": "Depremde binaya gelen etki, binanın kütlesiyle de ilgilidir.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/03-elif.mp3",
+   "sec": 4.31
+  },
+  {
+   "by": "elif",
+   "text": "Ağır bir çatı, daha hafif bir çatıyla değiştirilebilir.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/04-elif.mp3",
+   "sec": 3.736
+  },
+  {
+   "by": "elif",
+   "text": "Çatıdaki su deposu zemine indirilebilir.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/05-elif.mp3",
+   "sec": 2.873
+  },
+  {
+   "by": "elif",
+   "text": "Ağır parapetler de hafifletilebilir.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/06-elif.mp3",
+   "sec": 2.403
+  },
+  {
+   "by": "hasan",
+   "text": "Yani bunları kendimiz söküp atmıyoruz.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/07-hasan.mp3",
+   "sec": 2.116
+  },
+  {
+   "by": "elif",
+   "text": "Hayır. Neyin, nasıl hafifletileceğini proje belirler.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/08-elif.mp3",
+   "sec": 4.31
+  },
+  {
+   "by": "elif",
+   "text": "Yetip yetmediğini de analiz gösterir.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/09-elif.mp3",
+   "sec": 2.638
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s4/S4B05-Binayi-Hafifletmek/10-elif.mp3",
+   "sec": 1.855
+  }
+ ]
+}
