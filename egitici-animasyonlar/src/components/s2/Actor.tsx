@@ -359,7 +359,11 @@ export const actorAt = (a: ResolvedActor, f: number, ctx: LookCtx): ActorState =
   // dönüşün hemen ardından (açılma bitti) eski kolun hayaleti gösterilmez: değişim dönüşün içinde gerçekleşti
   const armsInTurn = flipPrev !== flip && Math.abs(ar.since - flipSince) <= 3;
   const poseInTurn = flipPrev !== flip && Math.abs(pose.since - flipSince) <= 3;
-  const gA = armsInTurn ? 0 : ghostOp(ar.since, 4);
+  // Kol değişiminde eski kolun hayaleti ÇİZİLMEZ: tüm karakter saydam üst üste bindiği için geçiş karelerinde üç kol görünüyordu
+  // (Sezon 3 video kontrolü, 06.12.2026). Kol, gesture()'ın ön sıkışmasının en dar anında tek karede değişir; ardından gelen
+  // yaylanma geçişi taşır. (armsInTurn yalnız dönüş sırasında kolun ne zaman değiştiğini belirler.)
+  void armsInTurn;
+  const gA = 0;
   const gP = poseInTurn ? 0 : ghostOp(pose.since, 6);
   const ghostMax = Math.max(gA, gP);
   const ext = stepTrack(a.ext, a.ext0, f).v;
