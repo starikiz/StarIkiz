@@ -5,6 +5,7 @@ import {episode2Frames} from './components/s2/plan';
 import {episodes} from './episodes';
 import {demoEpisode, episodes2} from './episodes/sezon1';
 import {episodesS2} from './episodes/sezon2';
+import {episodesS3} from './episodes/sezon3';
 import {FPS, HEIGHT, WIDTH} from './theme';
 import type {Episode2} from './types';
 
@@ -44,6 +45,7 @@ export const RemotionRoot: React.FC = () => (
     ))}
     {episodes2.map(s2Compositions)}
     {episodesS2.map(s2Compositions)}
+    {episodesS3.map(s2Compositions)}
     {s2Compositions(demoEpisode)}
   </>
 );
