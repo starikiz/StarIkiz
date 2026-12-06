@@ -34,6 +34,12 @@
 //          İmar Kanunu'ndaki adlardır; Kanun metni bu oturumda OKUNMADI (mevzuat.gov.tr zaman aşımı) → terimler Gürkan Bey teyidine.
 //          Kapanış "Sorularınız için bize yazın." (S2B02) — firmaca teyit.
 //
+// BAĞIMSIZ DENETİM (06.12.2026; iletişim merceği, iki çürütme denemesi): Sahne 1 L1 kancası incelemeyi anar ve "malik toplantısı"
+// → "kat malikleri" (izleyici her apartman toplantısına bu dosyayı götürmesi gerektiğini sanmasın; L4'teki "inceleme" önceden kurulur);
+// Sahne 2 L2 ara söz düzeltildi ve "girsin" → "ekleyin"; L3'e kartla ve "her belgede varsa" kuralıyla uyumlu "varsa" eklendi;
+// paylaşım metnindeki "Kişisel bilgileri (malik listesi gibi) … dikkatli olun." cümlesi çıkarıldı (J2: malik listesi bölümde bilerek
+// yok; belirsiz uyarı ikinci bir konu açıyordu). Yeni iddia eklenmedi.
+//
 // BİLEREK KULLANILMAYANLAR: "zorunlu belge" dili; belgelerin nereden (belediye arşivi, tapu müdürlüğü) ve nasıl alınacağı (kurum
 // süreçleri doğrulanmadı); malik listesi / iletişim listesi (KVKK, J2); toplantı ve karar nisapları (KMK; bu bölümün konusu değil).
 import type {Episode2} from '../../types';
@@ -47,7 +53,9 @@ export const s3e01: Episode2 = {
   status: 'taslak',
   scenes: [
     // ── 1) APARTMAN GİRİŞİ · kanca: toplantı duyurusu, "ne hazırlayalım?" ─────────────────────────────────────────────────
-    // L1 (Hasan) soru — iddia yok. L2 "Binanın belgelerini tek dosyada toplayın." → [FİRMA] tavsiye.
+    // L1 (Hasan) soru — iddia yok. Bağımsız denetimde (06.12.2026) "Elif Hanım, malik toplantısı var." → "Elif Hanım, kat malikleri bina
+    //    incelemesini konuşacak." oldu: toplantının konusu (inceleme) kancada kurulur, L4'teki "incelemeyi" havada kalmaz; "malik toplantısı"
+    //    doğal söyleyiş değildi. Şüphecinin önerisi seçildi ("bina incelemesi için toplanacak" incelemenin toplantıda yapılacağı gibi okunabilirdi). L2 "Binanın belgelerini tek dosyada toplayın." → [FİRMA] tavsiye.
     // L3 (Hasan) "Belgeler var ama dağınık." — kurgusal, iddia yok (klasör: arms 'prop').
     // L4 "Tek dosya, incelemeyi de ortak kararı da kolaylaştırır." → [TBDY] §15.2.1.1 (proje ve raporlar incelemede bilgi kaynağı);
     //    "ortak karar" kısmı [FİRMA] (malikler aynı belgelere bakar) — Gürkan Bey onayı.
@@ -91,7 +99,7 @@ export const s3e01: Episode2 = {
       // Etiket yok: "toplantı duyurusu" etiketi her iki yerleşimde de pano başlığını ve Elif'in baretini örtüyordu (kontrol kareleri f60, f180);
       // panodaki genel DUYURU kâğıdı ve diyalog yeterli.
       lines: [
-        {by: 'hasan', text: 'Elif Hanım, malik toplantısı var. Ne hazırlayalım?', to: 'elif', bubble: 'Ne hazırlayalım?'},
+        {by: 'hasan', text: 'Elif Hanım, kat malikleri bina incelemesini konuşacak. Ne hazırlayalım?', to: 'elif', bubble: 'Ne hazırlayalım?'},
         {by: 'elif', text: 'Binanın belgelerini tek dosyada toplayın.'},
         {by: 'hasan', text: 'Belgeler var ama dağınık.'},
         {by: 'elif', text: 'Tek dosya, incelemeyi de ortak kararı da kolaylaştırır.', to: 'hasan'},
@@ -101,8 +109,12 @@ export const s3e01: Episode2 = {
 
     // ── 2) KONTROL KARTI · binanın dosyası (sırayla işaretlenir) ───────────────────────────────────────────────────────
     // L1 "Proje ve yapı ruhsatı varsa ekleyin." → [FİRMA]; projelerin incelemede kullanıldığı [TBDY] §15.2.1.1, §15.2.4.1.
-    // L2 "Yapı kullanma izni, yani iskân varsa o da girsin." → [FİRMA] (terim teyidi: 3194, okunmadı).
-    // L3 "Önceki inceleme raporları da işe yarar." → [TBDY] §15.2.1.1 ("binaların projelerinden ve raporlarından").
+    // L2 "Varsa yapı kullanma iznini, yani iskânı da ekleyin." → [FİRMA] (terim teyidi: 3194, okunmadı). Bağımsız denetimde (06.12.2026)
+    //    "Yapı kullanma izni, yani iskân varsa o da girsin." bu hâle geldi: ara söz kapanmıyordu ("iskân varsa" tek öbek okunuyordu),
+    //    "o da girsin" belirsizdi; L1/L4'teki "ekleyin" kalıbına uyuldu (şüphecinin önerisi; "iskân, varsa" kuruluşundan daha akıcı).
+    // L3 "Önceki inceleme raporu varsa o da işe yarar." → [TBDY] §15.2.1.1 ("binaların projelerinden ve raporlarından"). Bağımsız denetimde
+    //    (06.12.2026) "Önceki inceleme raporları da işe yarar." bu hâle geldi: kart "(varsa)" diyor, seslendirme raporun var olduğunu
+    //    varsayıyordu ("her belgede varsa" kuralı). Şüphecinin önerisi seçildi: L2 de "Varsa…" ile başladığından art arda tekrar önlendi.
     // L4 "Bir de tapudaki ada ve parsel bilgisini ekleyin." → [FİRMA] + [J2] (malik listesi yerine ada-parsel).
     {
       type: 'insert',
@@ -120,8 +132,8 @@ export const s3e01: Episode2 = {
       lead: 0.5,
       lines: [
         {by: 'elif', text: 'Proje ve yapı ruhsatı varsa ekleyin.'},
-        {by: 'elif', text: 'Yapı kullanma izni, yani iskân varsa o da girsin.'},
-        {by: 'elif', text: 'Önceki inceleme raporları da işe yarar.'},
+        {by: 'elif', text: 'Varsa yapı kullanma iznini, yani iskânı da ekleyin.'},
+        {by: 'elif', text: 'Önceki inceleme raporu varsa o da işe yarar.'},
         {by: 'elif', text: 'Bir de tapudaki ada ve parsel bilgisini ekleyin.'},
       ],
       tail: 0.7,
@@ -177,7 +189,7 @@ export const s3e01: Episode2 = {
     'Varsa mimari ve statik proje ile yapı ruhsatı, varsa yapı kullanma izin belgesi (iskân), varsa daha önce yapılmış inceleme raporları ' +
     've tapudaki ada-parsel bilgisi bu dosyaya girebilir. Mühendislik incelemesinde binanın projeleri ve raporları da bilgi kaynağıdır; ' +
     'proje bulunamasa da inceleme yapılır, bina yerinde ölçülür. Bu liste pratik bir öneridir; hangi belgenin gerektiğini ' +
-    'işin türü belirler. Kişisel bilgileri (malik listesi gibi) toplantıda paylaşmadan önce dikkatli olun. Görseller temsilîdir.',
+    'işin türü belirler. Görseller temsilîdir.',
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#ApartmanYönetimi', '#KatMalikleri', '#KentselDönüşüm'],
   sources: [
     {
@@ -191,6 +203,7 @@ export const s3e01: Episode2 = {
       claim: 'Dosyaya girebilecek belgeler: varsa proje ve yapı ruhsatı, varsa yapı kullanma izni (iskân), varsa önceki inceleme raporları, tapudaki ada-parsel bilgisi.',
       source:
         'Firma pratik tavsiyesi; hiçbir belge "zorunlu" diye sunulmadı. Malik listesi yerine ada-parsel bilgisi: SEZON1-ONERILER.md havuz 11 jüri notu (KVKK). ' +
+        'Bağımsız denetimde (06.12.2026) seslendirmede her belgeye "varsa" eklendi (L2, L3); paylaşım metnindeki malik listesi uyarısı çıkarıldı (malik listesi bölümde bilerek yok). ' +
         '"Yapı ruhsatı" / "yapı kullanma izin belgesi" terimleri: 3194 sayılı İmar Kanunu (metin bu oturumda okunmadı; teyit gerekli).',
       status: 'doğrulanmalı',
     },

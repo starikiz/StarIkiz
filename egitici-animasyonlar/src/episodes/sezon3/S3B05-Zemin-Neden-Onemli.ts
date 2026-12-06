@@ -34,11 +34,16 @@
 //          okunamadı (csb.gov.tr TLS/503). Cümle: S2B05 kaynak notu (önceki oturumun ÇŞB ek-2 yerel kopyası) + WebSearch özetinde ÇŞB
 //          "1-genel" eğitim sunumu (webdosya.csb.gov.tr; AÇILAMADI): aynı cümle "(RYTEİE (2013)'ten farklı)" notuyla; ayrıca sahada etüt
 //          yapılamıyorsa zemin sınıfının daha önce yapılmış/temsil eden en yakın bölgedeki etütlere göre belirleneceği → İKİNCİL.
+//          Bağımsız denetimde (06.12.2026) caption'daki "(zemin sınıfı zemin etüdüyle, bazı durumlarda mevcut etütlerden belirlenir)"
+//          parantezi çıkarıldı: kesin hüküm gibi duruyordu, dayanağı yalnız bu ikincil kaynaktı; "ayrıca etüt gerekmez" diye de
+//          okunabilirdi. [RYT] artık kamuya açık metinde hiçbir cümlenin dayanağı değil; tespit hesabı iddiasını [RYT-D] taşır.
 //  [FİRMA] Nermin'in çıkarımı; kapanış "Binanızın durumunu birlikte netleştirelim." (S1B01, S2B03, S2B05) — firmaca teyit.
 //
 // BİLEREK KULLANILMAYANLAR: zemin sınıfı harfleri, Vs30 / SPT / cu eşikleri, "üst 30 m", sıvılaşma ve şev, katsayı değerleri,
-// "kötü zemindeki bina riskli" hükmü, Balıkesir'e özel zemin bilgisi (kaynak yok), "zemin etüdü her tespitte yeniden yapılır" (RYTEİE
-// mevcut etütlere izin veriyor olabilir — ikincil kaynak; paylaşım metninde "ya da mevcut etütler" diye ihtiyatla).
+// "kötü zemindeki bina riskli" hükmü, Balıkesir'e özel zemin bilgisi (kaynak yok), "zemin etüdü her tespitte yeniden yapılır" ve
+// "mevcut etütlerden belirlenebilir" (RYTEİE mevcut etütlere izin veriyor olabilir — yalnız ikincil kaynak; bağımsız denetimde
+// (06.12.2026) caption'dan da çıkarıldı), "güçlendirmede temel yeniden tasarlanır" (§16.1.1 bunu söylemez — bağımsız denetimde
+// (06.12.2026) tahta ve caption'dan çıkarıldı).
 import type {Episode2} from '../../types';
 
 // Sokak kesiti (src/sets/bina-cephesi/geometry.ts): bodrum döşemesi y 1646, radye temel altı y 1680; altı zemin.
@@ -156,10 +161,14 @@ export const s3e05: Episode2 = {
 
     // ── 3) OFİS · tahta: zemin bilgisi nerede kullanılır? ───────────────────────────────────────────────────────────────
     // L1 / madde 1 "Yönetmelik zemini sınıflara ayırır; sınıfı zemin etüdü belirler." → [TBDY] §16.4.1, Tablo 16.1, §16.2.1.1, §16.2.2.
+    //    Tahta maddesi "Sınıfını zemin etüdü belirler" bağımsız denetimde (06.12.2026) "Zemin sınıfını etüt belirler" oldu: başlıkla
+    //    ("Zemin bilgisi") birlikte "zemin bilgisinin sınıfı" diye okunuyordu; tahta konuşmasız da anlaşılsın.
     // L2 / madde 2 "Riskli yapı tespitinde de hesap, bu zemin sınıfıyla yapılır." → [RYT-D] §3.8 (zemin sınıfı katsayıları tespit
-    //    hesabında); [RYT] (zemin sınıfı zemin etüdüyle belirlenir — ikincil/önceki oturum).
+    //    hesabında). [RYT] (zemin sınıfı etüdle / mevcut etütlerden belirlenir — ikincil) bu satırın dayanağı sayılmaz.
     // L3 / madde 3 "Güçlendirme ya da yeni bina projesinde de zemin verisi kullanılır." → [TBDY] §16.1.1 (yeni binalar ve güçlendirilecek
-    //    mevcut binalar), §16.2.2.2 (geoteknik rapor: temel tasarımına öneriler).
+    //    mevcut binalar), §16.2.2.2 (geoteknik rapor: temel tasarımına öneriler). Tahta maddesi "Projede temel ona göre çözülür"
+    //    bağımsız denetimde (06.12.2026) "Projede de kullanılır" oldu: konuşmadan güçlüydü ("güçlendirmede temele mutlaka müdahale
+    //    edilir" diye okunabilirdi; §16.1.1 bunu söylemez), "çözülür" jargondu, "ona" tahtada belirsizdi.
     // L4 (Nermin) çıkarım — yeni iddia yok.
     {
       type: 'board',
@@ -169,9 +178,9 @@ export const s3e05: Episode2 = {
         title: 'Zemin bilgisi',
         layout: 'bullets',
         items: [
-          {text: 'Sınıfını zemin etüdü belirler', at: 'L1+0.3'},
+          {text: 'Zemin sınıfını etüt belirler', at: 'L1+0.3'},
           {text: 'Tespit hesabında kullanılır', at: 'L2+0.3'},
-          {text: 'Projede temel ona göre çözülür', at: 'L3+0.3'},
+          {text: 'Projede de kullanılır', at: 'L3+0.3'},
         ],
       },
       visitor: {
@@ -200,12 +209,13 @@ export const s3e05: Episode2 = {
       lines: [{by: 'elif', text: 'Binanızın durumunu birlikte netleştirelim.'}],
     },
   ],
+  // Caption bağımsız denetimde (06.12.2026): 4. cümledeki "mevcut etütler" parantezi çıkarıldı (yalnız ikincil kaynak, örtük güvence
+  // riski); 5. cümle "temel, zemin verisine göre tasarlanır" → L3 ile aynı ihtiyatlı ifade "zemin verisi kullanılır".
   caption:
     'Bir binanın deprem davranışını yalnız betonu ve donatısı değil, oturduğu zemin de etkiler. Bina yükünü temeliyle zemine aktarır; ' +
     'deprem de binaya zeminden ulaşır ve zeminin cinsi bu etkiyi değiştirebilir. Türkiye Bina Deprem Yönetmeliği zeminleri sınıflara ayırır; ' +
     'sınıf, arazi ve laboratuvar çalışmalarını içeren zemin araştırmasıyla belirlenir. Riskli yapı tespitinde de hesap bu zemin sınıfıyla ' +
-    'yapılır (zemin sınıfı zemin etüdüyle, bazı durumlarda mevcut etütlerden belirlenir). Güçlendirme ya da yeni bina projesinde temel, ' +
-    'zemin verisine göre tasarlanır. Görseller temsilîdir.',
+    'yapılır. Güçlendirme ya da yeni bina projesinde de zemin verisi kullanılır. Görseller temsilîdir.',
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#ZeminEtüdü', '#DepremYönetmeliği', '#KentselDönüşüm'],
   sources: [
     {
@@ -226,15 +236,17 @@ export const s3e05: Episode2 = {
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Riskli yapı tespitinde de hesap zemin sınıfıyla yapılır (zemin sınıfı zemin etüdüyle belirlenir).',
+      claim: 'Riskli yapı tespitinde de hesap bu zemin sınıfıyla yapılır.',
       source:
         'RYTEİE-2019 §3.8 (Değişik: RG 21/6/2019-30808; zemin sınıfına göre yerel zemin etki katsayıları) — JMO\'nun 21/6/2019 değişikliğini aktaran belgesi (jmo.org.tr PDF, 06.12.2026 okundu; RG ile karşılaştırılmadı). ' +
-        '"Zemin sınıfı, zemin etüdü ile belirlenecektir" ve mevcut etütlerden yararlanma: S2B05 notundaki önceki oturum kopyası + ÇŞB eğitim sunumu (yalnız WebSearch özeti, açılamadı) — ikincil.',
+        'Bağımsız denetimde (06.12.2026) "zemin etüdüyle, bazı durumlarda mevcut etütlerden belirlenir" ayrıntısı caption\'dan çıkarıldı: dayanağı yalnız S2B05 notundaki önceki oturum kopyası + ÇŞB eğitim sunumu (yalnız WebSearch özeti, açılamadı) — ikincil; kamuya açık metinde kullanılmıyor.',
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Güçlendirme ya da yeni bina projesinde de zemin verisi kullanılır; temel zemine göre tasarlanır.',
-      source: 'TBDY-2018 §16.1.1 (yeni binalar ve güçlendirilecek mevcut binalar için zemin araştırmaları ve temel tasarımı bu Bölüme göre), §16.2.2.2 (geoteknik rapor, temel tasarımına öneriler).',
+      claim: 'Güçlendirme ya da yeni bina projesinde de zemin verisi kullanılır.',
+      source:
+        'TBDY-2018 §16.1.1 (yeni binalar ve güçlendirilecek mevcut binalar için zemin araştırmaları ve temel tasarımı bu Bölüme göre), §16.2.2.2 (geoteknik rapor, temel tasarımına öneriler). ' +
+        'Bağımsız denetimde (06.12.2026) tahtadaki "Projede temel ona göre çözülür" ve caption\'daki "temel, zemin verisine göre tasarlanır" bu ihtiyatlı ifadeye indirildi: §16.1.1 her güçlendirmede temelin yeniden tasarlanacağını söylemez.',
       status: 'doğrulanmalı',
     },
     {

@@ -1,0 +1,56 @@
+[
+ {
+  "by": "hasan",
+  "text": "Elif Hanım, en üst kat projede yokmuş. Bu kat binayı etkiler mi?",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/01-hasan.mp3",
+  "sec": 4.598
+ },
+ {
+  "by": "elif",
+  "text": "Etkileyebilir. Binaya içeriden bakalım.",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/02-elif.mp3",
+  "sec": 2.978
+ },
+ {
+  "by": "elif",
+  "text": "Statik hesap, projedeki katlara göre yapılır.",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/03-elif.mp3",
+  "sec": 3.239
+ },
+ {
+  "by": "elif",
+  "text": "Sonradan eklenen kat, o hesapta olmayan bir yük getirir.",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/04-elif.mp3",
+  "sec": 3.997
+ },
+ {
+  "by": "elif",
+  "text": "İncelemede binanın kat adedi ve kat yükseklikleri ölçülür.",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/05-elif.mp3",
+  "sec": 4.284
+ },
+ {
+  "by": "elif",
+  "text": "Sahadaki durum, varsa projeyle karşılaştırılır.",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/06-elif.mp3",
+  "sec": 3.605
+ },
+ {
+  "by": "elif",
+  "text": "Analiz, binanın bugünkü hâline göre yapılır.",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/07-elif.mp3",
+  "sec": 3.265
+ },
+ {
+  "by": "hasan",
+  "text": "Yani kimin yaptığına değil, binanın ne taşıdığına bakılıyor.",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/08-hasan.mp3",
+  "sec": 3.291
+ },
+ {
+  "by": "elif",
+  "text": "Binanızın durumunu birlikte netleştirelim.",
+  "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/09-elif.mp3",
+  "sec": 2.638
+ }
+]

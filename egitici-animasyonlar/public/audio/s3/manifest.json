@@ -1,1 +1,318 @@
-{}
+{
+ "S3B01-Toplanti-Dosyasi": [
+  {
+   "by": "hasan",
+   "text": "Elif Hanım, kat malikleri bina incelemesini konuşacak. Ne hazırlayalım?",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/01-hasan.mp3",
+   "sec": 4.127
+  },
+  {
+   "by": "elif",
+   "text": "Binanın belgelerini tek dosyada toplayın.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/02-elif.mp3",
+   "sec": 2.664
+  },
+  {
+   "by": "hasan",
+   "text": "Belgeler var ama dağınık.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/03-hasan.mp3",
+   "sec": 1.306
+  },
+  {
+   "by": "elif",
+   "text": "Tek dosya, incelemeyi de ortak kararı da kolaylaştırır.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/04-elif.mp3",
+   "sec": 4.284
+  },
+  {
+   "by": "elif",
+   "text": "Proje ve yapı ruhsatı varsa ekleyin.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/05-elif.mp3",
+   "sec": 2.691
+  },
+  {
+   "by": "elif",
+   "text": "Varsa yapı kullanma iznini, yani iskânı da ekleyin.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/06-elif.mp3",
+   "sec": 3.736
+  },
+  {
+   "by": "elif",
+   "text": "Önceki inceleme raporu varsa o da işe yarar.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/07-elif.mp3",
+   "sec": 3.161
+  },
+  {
+   "by": "elif",
+   "text": "Bir de tapudaki ada ve parsel bilgisini ekleyin.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/08-elif.mp3",
+   "sec": 3.291
+  },
+  {
+   "by": "hasan",
+   "text": "Ya proje hiç bulunamazsa?",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/09-hasan.mp3",
+   "sec": 1.358
+  },
+  {
+   "by": "elif",
+   "text": "İnceleme yine yapılır; bina yerinde ölçülür.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/10-elif.mp3",
+   "sec": 3.5
+  },
+  {
+   "by": "hasan",
+   "text": "Tamam, toplantıya dosyayla gideriz.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/11-hasan.mp3",
+   "sec": 1.933
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s3/S3B01-Toplanti-Dosyasi/12-elif.mp3",
+   "sec": 1.855
+  }
+ ],
+ "S3B02-Rapor-Nasil-Okunur": [
+  {
+   "by": "nermin",
+   "text": "Elif Hanım, tespit raporumuz geldi. Nereden başlayayım?",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/01-nermin.mp3",
+   "sec": 3.37
+  },
+  {
+   "by": "nermin",
+   "text": "Ben hemen sonuca bakacaktım.",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/02-nermin.mp3",
+   "sec": 1.881
+  },
+  {
+   "by": "elif",
+   "text": "Sonuç önemli. Ama önce dört noktaya bakalım.",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/03-elif.mp3",
+   "sec": 3.448
+  },
+  {
+   "by": "elif",
+   "text": "Önce bina kimliği: adres ve bina kodu sizin binanız mı?",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/04-elif.mp3",
+   "sec": 4.389
+  },
+  {
+   "by": "elif",
+   "text": "Sonra raporu hazırlayan lisanslı kuruluş ve mühendisler.",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/05-elif.mp3",
+   "sec": 3.971
+  },
+  {
+   "by": "elif",
+   "text": "Sahada neler incelenmiş? Betonarme binada rölöve, beton numunesi, donatı.",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/06-elif.mp3",
+   "sec": 6.034
+  },
+  {
+   "by": "elif",
+   "text": "En son sonuç. Rapor ayrıca müdürlükte incelenir.",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/07-elif.mp3",
+   "sec": 4.101
+  },
+  {
+   "by": "elif",
+   "text": "Eksik yoksa, riskli çıkan bina tapuya bildirilir.",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/08-elif.mp3",
+   "sec": 3.579
+  },
+  {
+   "by": "nermin",
+   "text": "Tamam, sonuca atlamadan sırayla bakacağım.",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/09-nermin.mp3",
+   "sec": 2.664
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s3/S3B02-Rapor-Nasil-Okunur/10-elif.mp3",
+   "sec": 1.855
+  }
+ ],
+ "S3B03-Karot-Deligi": [
+  {
+   "by": "nermin",
+   "text": "Elif Hanım, tespit için kolondan karot alınacakmış.",
+   "file": "audio/s3/S3B03-Karot-Deligi/01-nermin.mp3",
+   "sec": 3.239
+  },
+  {
+   "by": "nermin",
+   "text": "Kolonu delmek binayı zayıflatmaz mı?",
+   "file": "audio/s3/S3B03-Karot-Deligi/02-nermin.mp3",
+   "sec": 2.456
+  },
+  {
+   "by": "elif",
+   "text": "Haklı bir soru. Karot da bu yüzden kontrollü yapılır.",
+   "file": "audio/s3/S3B03-Karot-Deligi/03-elif.mp3",
+   "sec": 3.579
+  },
+  {
+   "by": "elif",
+   "text": "Önce kolon taranır, donatının yeri bulunur.",
+   "file": "audio/s3/S3B03-Karot-Deligi/04-elif.mp3",
+   "sec": 3.161
+  },
+  {
+   "by": "elif",
+   "text": "Numune, mümkün olduğunca donatıdan uzak bir noktadan alınır.",
+   "file": "audio/s3/S3B03-Karot-Deligi/05-elif.mp3",
+   "sec": 4.206
+  },
+  {
+   "by": "elif",
+   "text": "Numunenin basınç dayanımı laboratuvarda deneyle ölçülür.",
+   "file": "audio/s3/S3B03-Karot-Deligi/06-elif.mp3",
+   "sec": 3.892
+  },
+  {
+   "by": "elif",
+   "text": "Kolonda kalan boşluk, onarım harcıyla doldurulur.",
+   "file": "audio/s3/S3B03-Karot-Deligi/07-elif.mp3",
+   "sec": 3.396
+  },
+  {
+   "by": "nermin",
+   "text": "Yani rastgele delinmiyor, sonra da kapatılıyor.",
+   "file": "audio/s3/S3B03-Karot-Deligi/08-nermin.mp3",
+   "sec": 3.187
+  },
+  {
+   "by": "elif",
+   "text": "Sorularınız için bize yazın.",
+   "file": "audio/s3/S3B03-Karot-Deligi/09-elif.mp3",
+   "sec": 1.855
+  }
+ ],
+ "S3B04-Izinsiz-Ek-Kat": [
+  {
+   "by": "hasan",
+   "text": "Elif Hanım, en üst kat projede yokmuş. Bu kat binayı etkiler mi?",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/01-hasan.mp3",
+   "sec": 4.598
+  },
+  {
+   "by": "elif",
+   "text": "Etkileyebilir. Binaya içeriden bakalım.",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/02-elif.mp3",
+   "sec": 2.978
+  },
+  {
+   "by": "elif",
+   "text": "Statik hesap, projedeki katlara göre yapılır.",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/03-elif.mp3",
+   "sec": 3.239
+  },
+  {
+   "by": "elif",
+   "text": "Sonradan eklenen kat, o hesapta olmayan bir yük getirir.",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/04-elif.mp3",
+   "sec": 3.997
+  },
+  {
+   "by": "elif",
+   "text": "İncelemede binanın kat adedi ve kat yükseklikleri ölçülür.",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/05-elif.mp3",
+   "sec": 4.284
+  },
+  {
+   "by": "elif",
+   "text": "Sahadaki durum, varsa projeyle karşılaştırılır.",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/06-elif.mp3",
+   "sec": 3.605
+  },
+  {
+   "by": "elif",
+   "text": "Analiz, binanın bugünkü hâline göre yapılır.",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/07-elif.mp3",
+   "sec": 3.265
+  },
+  {
+   "by": "hasan",
+   "text": "Yani kimin yaptığına değil, binanın ne taşıdığına bakılıyor.",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/08-hasan.mp3",
+   "sec": 3.291
+  },
+  {
+   "by": "elif",
+   "text": "Binanızın durumunu birlikte netleştirelim.",
+   "file": "audio/s3/S3B04-Izinsiz-Ek-Kat/09-elif.mp3",
+   "sec": 2.638
+  }
+ ],
+ "S3B05-Zemin-Neden-Onemli": [
+  {
+   "by": "nermin",
+   "text": "Elif Hanım, tespitte zemine de bakılıyor mu?",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/01-nermin.mp3",
+   "sec": 2.717
+  },
+  {
+   "by": "nermin",
+   "text": "Ben yalnız betona bakılır sanıyordum.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/02-nermin.mp3",
+   "sec": 2.508
+  },
+  {
+   "by": "elif",
+   "text": "Binanın davranışını yalnız beton ve donatı değil, zemin de etkiler.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/03-elif.mp3",
+   "sec": 4.833
+  },
+  {
+   "by": "elif",
+   "text": "Bina, yükünü temeliyle zemine aktarır.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/04-elif.mp3",
+   "sec": 3.109
+  },
+  {
+   "by": "elif",
+   "text": "Deprem de binaya zeminden gelir.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/05-elif.mp3",
+   "sec": 2.586
+  },
+  {
+   "by": "elif",
+   "text": "Zeminin cinsi bu etkiyi değiştirebilir.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/06-elif.mp3",
+   "sec": 2.847
+  },
+  {
+   "by": "elif",
+   "text": "Yönetmelik zemini sınıflara ayırır; sınıfı zemin etüdü belirler.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/07-elif.mp3",
+   "sec": 4.859
+  },
+  {
+   "by": "elif",
+   "text": "Riskli yapı tespitinde de hesap, bu zemin sınıfıyla yapılır.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/08-elif.mp3",
+   "sec": 4.023
+  },
+  {
+   "by": "elif",
+   "text": "Güçlendirme ya da yeni bina projesinde de zemin verisi kullanılır.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/09-elif.mp3",
+   "sec": 4.545
+  },
+  {
+   "by": "nermin",
+   "text": "Demek binanın bastığı yer de hesaba giriyor.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/10-nermin.mp3",
+   "sec": 2.717
+  },
+  {
+   "by": "elif",
+   "text": "Binanızın durumunu birlikte netleştirelim.",
+   "file": "audio/s3/S3B05-Zemin-Neden-Onemli/11-elif.mp3",
+   "sec": 2.638
+  }
+ ]
+}

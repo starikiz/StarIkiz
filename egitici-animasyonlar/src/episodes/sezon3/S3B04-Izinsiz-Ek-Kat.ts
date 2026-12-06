@@ -4,10 +4,20 @@
 // TEK MESAJ: Projede olmayan bir kat, binaya statik hesapta yer almayan bir yük getirir. İncelemede binanın kat adedi ve kat
 // yükseklikleri ölçülür, sahadaki durum (varsa) projeyle karşılaştırılır ve analiz binanın bugünkü hâline göre yapılır.
 //
-// HİKÂYE: Sokakta Hasan Bey binaya bakar: "en üst kat projede yokmuş, sonradan yapılmış" (kanca) → Elif binaya içeriden bakar
-// (kesit açılır): statik hesap projedeki katlara göre yapılmıştır → kamera üst kata çıkar: sonradan eklenen kat, o hesapta olmayan
-// bir yük getirir → ofiste tahtada: tespitte ne yapılır (3 madde) → Hasan: "kimin yaptığına değil, binanın ne taşıdığına bakılıyor"
-// → nötr kapanış.
+// HİKÂYE: Sokakta Hasan Bey binaya bakar: "en üst kat projede yokmuş; bu kat binayı etkiler mi?" (kanca) → Elif: "Etkileyebilir",
+// binaya içeriden bakar (kesit açılır): statik hesap projedeki katlara göre yapılır → kamera üst kata çıkar: sonradan eklenen kat,
+// o hesapta olmayan bir yük getirir → ofiste tahtada: incelemede ne yapılır (3 madde) → Hasan: "kimin yaptığına değil, binanın ne
+// taşıdığına bakılıyor" → nötr kapanış.
+//
+// BAĞIMSIZ DENETİM (06.12.2026) — uygulanan üç değişiklik:
+//  · Kanca: "en üst kat projede yokmuş, sonradan yapılmış" + baloncuk "Sonradan mı?" → "en üst kat projede yokmuş. Bu kat binayı
+//    etkiler mi?" + "Etkiler mi?"; Elif "Etkileyebilir. Binaya içeriden bakalım." (S1B05/S2B01 kanca kalıbı). Ses ile baloncuk
+//    tutarsızdı, soru yoktu; "sonradan yapılmış" da "kim yaptı" çerçevesine kapı aralıyordu.
+//  · "Statik hesap, projedeki katlara göre yapılmıştır." → "… yapılır." ("-mıştır" bu binada hesabın var olduğunu ve projeye uyduğunu
+//    kesin bildiriyordu; eski binada hesap/proje bulunamayabilir — S3B01. Caption zaten genelleme kipinde.)
+//  · Tahta "Tespitte ne yapılır?" → "İncelemede ne yapılır?", L1 "Tespitte …" → "İncelemede …": 2. ve 3. madde TBDY Bölüm 15'e
+//    (mevcut binalardan bilgi toplama) dayanıyor; RYTEİE-2019'daki karşılıkları doğrulanamadı. "Tespit" sözcüğü 6306 riskli yapı
+//    tespitine bağlanıyordu (Sezon 2 açık sorusu, ICERIK-ONAY-SEZON2.md S2B01 soru 2). Caption zaten "Mevcut bina incelemesinde" diyor.
 //
 // MARKA/İÇERİK KURALLARI: Kimse suçlanmaz (katı kimin yaptığı konuşulmaz; Hasan Bey yalnız bilgiyi aktarır); "izinsiz/kaçak" sözcüğü
 // seste yok, yalnız bölüm başlığında. Ceza, yıkım, para cezası, imar affı/yapı kayıt belgesi YOK. "Bina riskli olur" gibi hüküm YOK:
@@ -58,10 +68,13 @@ export const s3e04: Episode2 = {
   status: 'taslak',
   scenes: [
     // ── 1) SOKAK · kanca + kesit: proje hesabı ve sonradan eklenen kat ────────────────────────────────────────────────
-    // L1 (Hasan) — kurgusal bilgi aktarımı, iddia yok, suçlama yok.
-    // L2 "Binaya içeriden bakalım." — geçiş, iddia yok.
-    // L3 "Statik hesap, projedeki katlara göre yapılmıştır." → [TBDY] §4.7.1 (deprem hesabına katların kütlesi girer: mt = Σ mi);
-    //    projenin hesabı projede çizilen binaya aittir (tanım gereği). Gürkan Bey: ifade düzeyi uygun mu (soru 1).
+    // L1 (Hasan) — kurgusal soru, iddia yok, suçlama yok. Bağımsız denetimde (06.12.2026) "…, sonradan yapılmış." + baloncuk "Sonradan mı?"
+    //    → "… Bu kat binayı etkiler mi?" + "Etkiler mi?" oldu (ses–baloncuk tutarsızlığı; kanca sorusu; "kim yaptı" çerçevesi kapandı).
+    // L2 "Etkileyebilir. Binaya içeriden bakalım." — geçiş; "Etkileyebilir" ihtiyatlı → [DÜ] (ek kat mevcut sistemi etkiler, analiz
+    //    gerektirir). Bağımsız denetimde "Etkileyebilir." eklendi (S2B01 ile aynı biçim).
+    // L3 "Statik hesap, projedeki katlara göre yapılır." → [TBDY] §4.7.1 (deprem hesabına katların kütlesi girer: mt = Σ mi);
+    //    projenin hesabı projede çizilen binaya aittir (tanım gereği). Bağımsız denetimde (06.12.2026) "yapılmıştır" → "yapılır" oldu
+    //    (genelleme kipi; bu binada hesabın varlığı kesinmiş gibi okunmasın). Gürkan Bey: ifade düzeyi uygun mu (soru 1).
     // L4 "Sonradan eklenen kat, o hesapta olmayan bir yük getirir." → [TBDY] §4.7.1 (kütle hesaba girer; projede olmayan katın kütlesi
     //    proje hesabında yoktur); [DÜ] (ek kat mevcut sistemi etkiler, değerlendirme analizi gerektirir).
     {
@@ -106,19 +119,23 @@ export const s3e04: Episode2 = {
       setKeys: [{at: 'L2+0.6', xray: 1, dur: 1.6}],
       callouts: [{at: 'L4+0.6', anchor: TOP_FLOOR, text: 'en üst kat', side: 'left'}],
       lines: [
-        {by: 'hasan', text: 'Elif Hanım, en üst kat projede yokmuş, sonradan yapılmış.', to: 'elif', bubble: 'Sonradan mı?'},
-        {by: 'elif', text: 'Binaya içeriden bakalım.'},
-        {by: 'elif', text: 'Statik hesap, projedeki katlara göre yapılmıştır.', pause: 0.5},
+        {by: 'hasan', text: 'Elif Hanım, en üst kat projede yokmuş. Bu kat binayı etkiler mi?', to: 'elif', bubble: 'Etkiler mi?'},
+        {by: 'elif', text: 'Etkileyebilir. Binaya içeriden bakalım.'},
+        {by: 'elif', text: 'Statik hesap, projedeki katlara göre yapılır.', pause: 0.5},
         {by: 'elif', text: 'Sonradan eklenen kat, o hesapta olmayan bir yük getirir.'},
       ],
       tail: 0.7,
     },
 
-    // ── 2) OFİS · tahta: tespitte ne yapılır? ─────────────────────────────────────────────────────────────────────────
-    // L1 / madde 1 "Tespitte binanın kat adedi ve kat yükseklikleri ölçülür." → [RYT] §4.1.2 / §5.1.1 (önceki oturum notu);
+    // ── 2) OFİS · tahta: incelemede ne yapılır? ───────────────────────────────────────────────────────────────────────
+    // Başlık ve L1 bağımsız denetimde (06.12.2026) "Tespitte" → "İncelemede" oldu: madde 2–3 TBDY Bölüm 15'e dayanıyor, RYTEİE-2019
+    //    karşılığı doğrulanamadı; "tespit" sözcüğü sahneyi 6306 riskli yapı tespitinin adımı gibi sunuyordu. Gürkan Bey soru 3.
+    // L1 / madde 1 "İncelemede binanın kat adedi ve kat yükseklikleri ölçülür." → [RYT] §4.1.2 / §5.1.1 (önceki oturum notu);
     //    [TBDY] §15.2.4.1 (her kattaki elemanlar ve yükseklikler rölövede).
     // L2 / madde 2 "Sahadaki durum, varsa projeyle karşılaştırılır." → [TBDY] §15.2.1.2 ("evvelce yapılmış olan değişiklik … belirlenmesi",
     //    "varsa projesine uygunluğunun kontrolü"). RYTEİE'de aynı ifade bu oturumda doğrulanamadı → Gürkan Bey soru 2.
+    //    (RYTEİE-2013 §3.1.2'de proje ile yerinde kontrol edilen taşıyıcı sistemin uyumu bilgi düzeyini belirliyordu — yerel kopya,
+    //    yürürlükte olmayan sürüm; 2019 metnindeki karşılığı doğrulanmalı.)
     // L3 / madde 3 "Analiz, binanın bugünkü hâline göre yapılır." → [TBDY] §15.2.1.1, §15.2.4.1 (hesap modeli rölöveden); [RYT] ÇŞB
     //    sunumu özeti ("doğruya en yakın şekilde temsil edecek model" — ikincil).
     // L4 (Hasan) çıkarım → [FİRMA] tutum; yeni teknik iddia yok.
@@ -127,7 +144,7 @@ export const s3e04: Episode2 = {
       transition: 'dip',
       time: 'day',
       board: {
-        title: 'Tespitte ne yapılır?',
+        title: 'İncelemede ne yapılır?',
         layout: 'bullets',
         items: [
           {text: 'Kat adedi ve yükseklikleri ölçülür', at: 'L1+0.3'},
@@ -146,7 +163,7 @@ export const s3e04: Episode2 = {
         ],
       },
       lines: [
-        {by: 'elif', text: 'Tespitte binanın kat adedi ve kat yükseklikleri ölçülür.'},
+        {by: 'elif', text: 'İncelemede binanın kat adedi ve kat yükseklikleri ölçülür.'},
         {by: 'elif', text: 'Sahadaki durum, varsa projeyle karşılaştırılır.'},
         {by: 'elif', text: 'Analiz, binanın bugünkü hâline göre yapılır.', to: 'hasan'},
         {by: 'hasan', text: 'Yani kimin yaptığına değil, binanın ne taşıdığına bakılıyor.', to: 'elif'},
@@ -171,23 +188,26 @@ export const s3e04: Episode2 = {
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#EkKat', '#RiskliYapıTespiti', '#KentselDönüşüm'],
   sources: [
     {
-      claim: 'Statik hesap projedeki katlara göre yapılmıştır; sonradan eklenen kat o hesapta olmayan bir yük getirir.',
+      claim: 'Statik hesap projedeki katlara göre yapılır; sonradan eklenen kat o hesapta olmayan bir yük getirir (kanca cevabı "Etkileyebilir.").',
       source:
         'TBDY-2018 §4.7.1.1–4.7.1.2, Denk. (4.19)–(4.20): deprem yükü hesabında "binanın … toplam kütlesi" mt = Σ mi (kat kütleleri) kullanılır — RG 18/3/2018-30364 Mük. eki, ayna alomaliye.com PDF (06.12.2026). ' +
         'Dilek & Ülger (2024), Niğde Ömer Halisdemir Üniv. Müh. Bil. Derg. 13(1):359–369, doi 10.28948/ngumuh.1331711, öz: "ek yapılar yine mevcut yapısal performans değerlendirme analizlerini gerektirmektedir" (dergipark tam metin). ' +
-        '"Projedeki katlara göre" ifadesi firma anlatımıdır — Gürkan Bey onayı gerekli.',
+        '"Projedeki katlara göre" ifadesi firma anlatımıdır — Gürkan Bey onayı gerekli. ' +
+        'Bağımsız denetimde (06.12.2026) "yapılmıştır" → "yapılır" oldu (genelleme kipi; eski binada hesap/proje bulunamayabilir — S3B01).',
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Tespitte binanın kat adedi ve kat yükseklikleri ölçülür.',
+      claim: 'İncelemede binanın kat adedi ve kat yükseklikleri ölçülür.',
       source:
         'RYTEİE-2019 §4.1.2 / §5.1.1 ("Binanın kat adedi ve tüm kat yükseklikleri ölçülerek rölövede belirtilecektir.") — S2B01 notundaki önceki oturum kopyası (ÇŞB ek-2, 15.11.2026); bu oturumda csb.gov.tr erişilemedi. ' +
-        'TBDY-2018 §15.2.4.1 (rölöve: her kattaki elemanlar, yükseklikler).',
+        'TBDY-2018 §15.2.4.1 (rölöve: her kattaki elemanlar, yükseklikler). ' +
+        'Bağımsız denetimde (06.12.2026) "Tespitte" → "İncelemede" oldu (tahta başlığı da): madde 2–3 TBDY Bölüm 15\'e dayanıyor; etiket #RiskliYapıTespiti ile birlikteliği Gürkan Bey\'e soruldu.',
       status: 'doğrulanmalı',
     },
     {
       claim: 'Sahadaki durum, varsa projeyle karşılaştırılır (sonradan yapılmış değişiklikler belirlenir).',
-      source: 'TBDY-2018 §15.2.1.2 ("evvelce yapılmış olan değişiklik ve/veya onarımların belirlenmesi … binanın varsa projesine uygunluğunun kontrolü") — ayna alomaliye.com PDF. RYTEİE\'deki karşılığı bu oturumda doğrulanamadı.',
+      source: 'TBDY-2018 §15.2.1.2 ("evvelce yapılmış olan değişiklik ve/veya onarımların belirlenmesi … binanın varsa projesine uygunluğunun kontrolü") — ayna alomaliye.com PDF. RYTEİE\'deki karşılığı bu oturumda doğrulanamadı. ' +
+        'RYTEİE-2013 §3.1.2\'de proje ile yerinde kontrol edilen taşıyıcı sistemin uyumu bilgi düzeyini belirliyordu (yerel kopya fao151376.txt, yürürlükte olmayan sürüm); RYTEİE-2019 metnindeki karşılığı doğrulanmalı (Ek-2 indirme denemesi 06.12.2026: sunucu sertifika zinciri doğrulanamadı).',
       status: 'doğrulanmalı',
     },
     {

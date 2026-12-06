@@ -3,8 +3,10 @@
 // Yazım rehberi: ../sezon1/README-SCHEMA.md
 //
 // TEK MESAJ: Riskli yapı tespit raporu teslim alınınca, sonuca atlamadan önce birkaç temel noktaya bakılır: bina kimliği (adres ve bina
-// kodu) doğru mu, raporu hangi lisanslı kuruluş ve mühendisler hazırlamış, sahada neler ölçülmüş, sonuç ve raporun müdürlükteki
-// inceleme durumu.
+// kodu) doğru mu, raporu hangi lisanslı kuruluş ve mühendisler hazırlamış, sahada neler incelenmiş (betonarme binada rölöve, beton
+// numunesi, donatı tespiti; yığmada yöntem farklı), en son sonuç; rapor ayrıca müdürlükte incelenir (inceleme raporun bir alanı değil,
+// rapor gönderildikten sonra işleyen süreç — bağımsız denetimde (06.12.2026) eski "sonuç ve raporun müdürlükteki inceleme durumu"
+// ifadesinden düzeltildi).
 //
 // HİKÂYE: Nermin Teyze evinde, kanepede gözlüğüyle raporu okumaya hazırlanır: "tespit raporumuz geldi, nereden başlayayım? Ben hemen
 // sonuca bakacaktım." (kanca) → Elif: "sonuç önemli, ama önce dört noktaya bakalım" → ofiste tahtada dört madde (kontrol listesi) +
@@ -15,6 +17,10 @@
 // incelemesi ve tapu bildirimi anlatılır. "Raporunuzu birlikte okuyalım" CTA'sı KULLANILMADI (firma onayı ister). Rapor sayfası,
 // form alanı, yazılım ekranı, kurum logosu GÖSTERİLMEZ (raporun gerçek alan düzeni doğrulanmadı; uydurma alan adı yok).
 // Ekranda "onay" sözcüğü yerine Yönetmelikteki fiil kullanıldı: rapor "incelenir".
+// BAĞIMSIZ DENETİM (06.12.2026): tahta başlığı "Raporda 4 nokta" → "Rapor gelince 4 nokta" oldu (eski başlık müdürlük incelemesini
+// rapordaki bir alan gibi gösteriyordu; inceleme md. 7/4'e göre rapor gönderildikten sonraki süreçtir). L3 "Sahada ne ölçülmüş: …"
+// → "Sahada neler incelenmiş? Betonarme binada rölöve, beton numunesi, donatı." oldu (beton numunesi ve donatı tespiti RYTEİE'de
+// betonarme bina adımlarıdır, yığma ayrı §7; numune alınır/donatı tespit edilir, "ölçülmez"). Kaynak notu md. 6/4-(d) düzeltildi.
 //
 // KAYNAKLAR (06.12.2026'da bu bölüm için okundu):
 //  [Y7]    6306 Uygulama Yönetmeliği md. 7 (Değişik: RG 21/5/2024-32552), 4/2/2026 (RG 33158) sonrası konsolide metin — AYNA
@@ -30,12 +36,17 @@
 //            (+ Ek-6 tutanak yapıya asılır, maliklere e-Devlet üzerinden bildirilir, muhtarlıkta ilan — ekranda yok).
 //          · md. 3/1-(d) (Değişik: 32552): "Müdürlük: Kentsel Dönüşüm Müdürlüğünü".
 //          · md. 6/2–6/3: tespitte görev alan mühendislerin şartları (Başkanlık eğitimi ve başarı belgesi); lisanslı kuruluşta en az bir
-//            inşaat mühendisi görevlendirilir; md. 6/4-(d) mühendislerin elektronik imzası. → "kuruluş ve mühendisler".
+//            inşaat mühendisi görevlendirilir; md. 6/4-(d) lisans başvurusunda mühendislerin şart belgeleri ve e-imza edinme beyanı
+//            (raporun e-imzalı olduğu bu bentte yazmıyor; bağımsız denetimde (06.12.2026) eski "mühendislerin elektronik imzası"
+//            notundan düzeltildi). → "kuruluş ve mühendisler".
 //  [K3/1]  6306 s. Kanun md. 3/1 (tespit Başkanlıkça lisanslandırılan kuruluşlara yaptırılır) — S2B02 kaynak notundaki yerel konsolide
 //          kopya (16.11.2026); bu oturumda mevzuat.gov.tr erişilemedi. Uyg. Yön. md. 7/2-(a) aynı konsolide .doc'ta okundu.
-//  [RYT]   RYTEİE-2019 (Ek-2) §4.1: rölöve, beton numunesi (karot), donatı tespiti — BU OTURUMDA OKUNAMADI (csb.gov.tr TLS/503);
-//          S2B03 kaynak notundan (önceki oturumun 15.11.2026 yerel kopyası). Raporun bu verileri hangi bölümde/biçimde gösterdiği
-//          DOĞRULANMADI → ekranda yalnız "sahada ne ölçülmüş, bakın" denir (Gürkan Bey soru 2).
+//  [RYT]   RYTEİE-2019 (Ek-2) §4.1 (az katlı betonarme), §5.1 (orta katlı betonarme; S2B03 notu §5.1.1): rölöve, beton numunesi
+//          (karot), donatı tespiti. Yığma binalar §7'de ayrı (7.1.1: rölöve yığma duvarlar üzerinden). Tam metin BU OTURUMDA
+//          OKUNAMADI (csb.gov.tr TLS/503); S2B03 kaynak notu (önceki oturumun 15.11.2026 yerel kopyası) + 4.1.10 ve 7.1.1 ifadeleri
+//          TMMOB JMO 2019 değişiklik metninden (İKİNCİL KAYNAK) okundu. Raporun bu verileri hangi bölümde/biçimde gösterdiği
+//          DOĞRULANMADI → ekranda yalnız "sahada neler incelenmiş, bakın" denir (Gürkan Bey soru 2). Bağımsız denetimde (06.12.2026)
+//          betonarme/yığma ayrımı eklendi; "ölçülmüş" yerine "incelenmiş"/"tespit" (numune alınır, donatı tespit edilir).
 //  [FİRMA] "Önce dört noktaya bakın" sıralaması bir okuma önerisidir (mevzuat sırası değil). Kapanış "Sorularınız için bize yazın."
 //          (S2B02) — firmaca teyit.
 //
@@ -99,13 +110,18 @@ export const s3e02: Episode2 = {
       tail: 0.5,
     },
 
-    // ── 2) OFİS · tahta: raporda dört nokta (kontrol listesi) ──────────────────────────────────────────────────────────
+    // ── 2) OFİS · tahta: rapor gelince dört nokta (kontrol listesi) ──────────────────────────────────────────────────────────
     // L1 / madde 1 "Önce bina kimliği: adres ve bina kodu sizin binanız mı?" → [Y7] md. 7/3 (UAVT adresi ve bina kodu raporda zorunlu).
     // L2 / madde 2 "Sonra raporu hazırlayan lisanslı kuruluş ve mühendisler." → [K3/1]; [Y7] md. 6/2–6/4 (mühendis şartları, en az bir
     //    inşaat mühendisi). "İmza" sözcüğü bilerek yok: rapordaki imza biçimi (e-imza) ekranda iddia edilmedi.
-    // L3 / madde 3 "Sahada ne ölçülmüş: rölöve, beton numunesi, donatı." → [RYT] §4.1 (önceki oturum notu) — okuma önerisi biçiminde.
+    // L3 / madde 3 "Sahada neler incelenmiş? Betonarme binada rölöve, beton numunesi, donatı." → [RYT] §4.1/§5.1 (betonarme; yığma
+    //    için §7 ayrı) — okuma önerisi biçiminde. Bağımsız denetimde (06.12.2026) eski "Sahada ne ölçülmüş: rölöve, beton numunesi,
+    //    donatı." bu satır oldu (liste bütün binalar için kural gibi okunuyordu; yığma binanın maliki raporu eksik sanabilirdi). Tahta
+    //    "Sahada ölçülen veriler" → "Sahada toplanan veriler".
     // L4 / madde 4 "En son sonuç. Rapor ayrıca müdürlükte incelenir." → [Y7] md. 7/4 (rapor Müdürlükte/yetki devrinde İdarede incelenir;
-    //    eksik varsa kuruluşa iade). "Müdürlük" = Kentsel Dönüşüm Müdürlüğü (md. 3/1-d); paylaşım metninde açık adı.
+    //    eksik varsa kuruluşa iade). "Müdürlük" = Kentsel Dönüşüm Müdürlüğü (md. 3/1-d); paylaşım metninde açık adı. İnceleme raporun
+    //    alanı değil, sonraki süreç → tahta başlığı bağımsız denetimde (06.12.2026) "Raporda 4 nokta" → "Rapor gelince 4 nokta" oldu;
+    //    madde 4 "Sonuç ve müdürlük incelemesi" ve L4 aynı kaldı.
     // L5 "Eksik yoksa, riskli çıkan bina tapuya bildirilir." → [Y7] md. 7/4 (birebir anlam; yalnız riskli olan yapılar bildirilir).
     // L6 (Nermin) çıkarım — yeni iddia yok.
     {
@@ -113,12 +129,12 @@ export const s3e02: Episode2 = {
       transition: 'dip',
       time: 'day',
       board: {
-        title: 'Raporda 4 nokta',
+        title: 'Rapor gelince 4 nokta',
         layout: 'checklist',
         items: [
           {text: 'Adres ve bina kodu', at: 'L1+0.3'},
           {text: 'Kuruluş ve mühendisler', at: 'L2+0.3'},
-          {text: 'Sahada ölçülen veriler', at: 'L3+0.3'},
+          {text: 'Sahada toplanan veriler', at: 'L3+0.3'},
           {text: 'Sonuç ve müdürlük incelemesi', at: 'L4+0.3'},
         ],
       },
@@ -135,7 +151,7 @@ export const s3e02: Episode2 = {
       lines: [
         {by: 'elif', text: 'Önce bina kimliği: adres ve bina kodu sizin binanız mı?'},
         {by: 'elif', text: 'Sonra raporu hazırlayan lisanslı kuruluş ve mühendisler.'},
-        {by: 'elif', text: 'Sahada ne ölçülmüş: rölöve, beton numunesi, donatı.'},
+        {by: 'elif', text: 'Sahada neler incelenmiş? Betonarme binada rölöve, beton numunesi, donatı.'},
         {by: 'elif', text: 'En son sonuç. Rapor ayrıca müdürlükte incelenir.'},
         {by: 'elif', text: 'Eksik yoksa, riskli çıkan bina tapuya bildirilir.', to: 'nermin'},
         {by: 'nermin', text: 'Tamam, sonuca atlamadan sırayla bakacağım.', to: 'elif'},
@@ -151,8 +167,8 @@ export const s3e02: Episode2 = {
     'Riskli yapı tespit raporunuz geldi mi? Sonuca atlamadan önce dört noktaya bakın: ' +
     '1) Bina kimliği: raporda binanın Ulusal Adres Veri Tabanındaki adresi ve bina kodu yer almalıdır; sizin binanız mı? ' +
     '2) Raporu hazırlayan lisanslı kuruluş ve tespitte görev alan mühendisler. ' +
-    '3) Sahada neler ölçülmüş: rölöve, beton numunesi (karot), donatı tespiti. ' +
-    '4) Sonuç ve inceleme durumu: rapor, Kentsel Dönüşüm Müdürlüğünde (yetki devri varsa idarede) incelenir; eksik varsa düzeltilmek üzere ' +
+    '3) Sahada neler incelenmiş: betonarme binalarda rölöve, beton numunesi (karot) ve donatı tespiti; yığma binalarda yöntem farklıdır. ' +
+    '4) Sonuç. Rapor ayrıca Kentsel Dönüşüm Müdürlüğünde (yetki devri varsa idarede) incelenir; eksik varsa düzeltilmek üzere ' +
     'kuruluşa iade edilir, eksik yoksa riskli bulunan yapı tapu kütüğüne işlenmek üzere tapu müdürlüğüne bildirilir. ' +
     'Bu sıralama bir okuma önerisidir. Görseller temsilîdir.',
   hashtags: ['#Balıkesir', '#YapıGüvenliği', '#RiskliYapıTespiti', '#KentselDönüşüm', '#KatMalikleri'],
@@ -168,13 +184,16 @@ export const s3e02: Episode2 = {
       claim: 'Raporu hazırlayan lisanslı kuruluşa ve tespitte görev alan mühendislere bakılır.',
       source:
         '6306 s. Kanun md. 3/1 (tespit lisanslı kuruluşlara yaptırılır; S2B02 notundaki yerel konsolide kopya); Uyg. Yön. md. 6/2 (mühendis şartları, Başkanlık eğitimi ve başarı belgesi), ' +
-        'md. 6/3 (en az bir inşaat mühendisi), md. 6/4-(d) (mühendislerin elektronik imzası) — ayna alomaliye.com .doc. Bakma önerisi: firma.',
+        'md. 6/3 (en az bir inşaat mühendisi), md. 6/4-(d) (lisans başvurusunda: mühendislerin şartları sağladıklarına ilişkin belgeler ve e-imza edinmiş olduklarına dair yazılı beyanları; ' +
+        'raporun e-imzalı olduğu bu bentte yazmıyor — bağımsız denetimde (06.12.2026) eski "mühendislerin elektronik imzası" notundan düzeltildi) — ayna alomaliye.com .doc. Bakma önerisi: firma.',
       status: 'doğrulanmalı',
     },
     {
-      claim: 'Sahada nelerin ölçüldüğüne bakılır: rölöve, beton numunesi, donatı.',
+      claim: 'Sahada nelerin incelendiğine bakılır: betonarme binada rölöve, beton numunesi, donatı tespiti; yığma binalarda yöntem farklıdır.',
       source:
-        'RYTEİE-2019 (Uyg. Yön. Ek-2) §4.1 (rölöve, beton numunesi, donatı tespiti) — S2B03 kaynak notu (önceki oturumun ÇŞB ek-2 yerel kopyası, 15.11.2026); bu oturumda csb.gov.tr erişilemedi. ' +
+        'RYTEİE-2019 (Uyg. Yön. Ek-2) §4.1 (az katlı betonarme), §5.1 (orta katlı betonarme; S2B03 notu §5.1.1) — S2B03 kaynak notu (önceki oturumun ÇŞB ek-2 yerel kopyası, 15.11.2026); ' +
+        'yığma binalar §7 ayrı (7.1.1: rölöve, yığma duvar). 4.1.10 ve 7.1.1 ifadeleri TMMOB JMO 2019 değişiklik metninden okundu (ikincil kaynak); bu oturumda csb.gov.tr erişilemedi. ' +
+        'Bağımsız denetimde (06.12.2026) eski "Sahada nelerin ölçüldüğüne bakılır: rölöve, beton numunesi, donatı." iddiası betonarme/yığma ayrımıyla bu hâle geldi. ' +
         'Bu verilerin raporda nasıl gösterildiği doğrulanmadı; bakma önerisi firmadır.',
       status: 'doğrulanmalı',
     },
