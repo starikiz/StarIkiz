@@ -239,7 +239,7 @@ Sesler Sezon 2 ile aynı: Elif — Gökçe Deniz (eleven_v4), Nermin — Belma (
 |---|---|---|---|---|
 | S3B01 · Toplantıdan önce binanın dosyası | 12 | 42,4 sn | `videolar/sezon3/S3B01-Toplanti-Dosyasi-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
 | S3B02 · Tespit raporu nasıl okunur? | 10 | 42,4 sn | `videolar/sezon3/S3B02-Rapor-Nasil-Okunur-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
-| S3B03 · Karot deliği binayı zayıflatır mı? | 9 | 35,7 sn | `videolar/sezon3/S3B03-Karot-Deligi-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
+| S3B03 · Karot deliği binayı zayıflatır mı? | 9 | 35,5 sn | `videolar/sezon3/S3B03-Karot-Deligi-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
 | S3B04 · İzinsiz ek kat ne getirir? | 9 | 39,1 sn | `videolar/sezon3/S3B04-Izinsiz-Ek-Kat-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
 | S3B05 · Zemin neden incelenir? | 11 | **45,6 sn** | `videolar/sezon3/S3B05-Zemin-Neden-Onemli-dikey-TASLAK.mp4` | `…-yatay-TASLAK.mp4` |
 
@@ -253,6 +253,14 @@ Kapaklar 60. kareden alındı: `videolar/sezon3/<ID>-dikey-kapak.png` ve `-yatay
 - **Kapanış cümleleri:** B01–B03 aynı cümleyle, B04–B05 başka bir aynı cümleyle bitiyor (F1/F2). Art arda izlendiğinde tekrar rahatsız ediyorsa firmanın kararı.
 - Elif ve Nermin'de "bina" vurgusu (v4 modelinde Sezon 2'de sorun yoktu).
 
+### Diğer sezonlarda şüpheli "kolon" telaffuzları (ölçümle, kulakla doğrulanmadı)
+
+Bütün sezonlardaki 23 "kolon" geçen satırda aynı F2 ölçümü yapıldı. Elif'te "o" için olağan değer 1100–1350 Hz. Şu iki satır belirgin biçimde yüksek, yani "ö"ye kayma olabilir:
+- **S1B05 L3** "Duvar kolonu yandan tutar; …" ("kolonu", F2 1575 Hz)
+- **S2B03 L8** "Kolonlardaki donatı da tespit edilir." ("Kolonlardaki", F2 1531 Hz)
+
+Bu iki satır dinlenip hata doğrulanırsa yalnız o satırlar yeniden seslendirilir. Hasan Bey'in erkek sesinde bu ölçüm güvenilir sonuç vermedi; onun satırları kulakla kontrol edilmeli (S1B03 L1, S1B05 L1).
+
 ### Video kontrolü (06.12.2026)
 
 On videonun her biri için konuşma satırlarının ortası ve sahne geçişleri tam çözünürlükte tek tek incelendi. Ses ayrıca sessizlik analiziyle kontrol edildi. Bulunan her yeni sorun ikinci bir kontrolcü tarafından komşu karelerle yeniden doğrulandı.
@@ -264,9 +272,10 @@ On videonun her biri için konuşma satırlarının ortası ve sahne geçişleri
 - S3B05 yatay (~13–21 sn, sokak kesiti): alt yazı kutusu temel/zemin kesitinin ve iki etiketin tam üstündeydi. Yazım aşamasında satırın bölünmesi bunu çözmemişti. Yatay kadraj aşağı kaydırıldı, kesit artık alt yazının üstünde.
 - S3B05 dikey ve yatay: "zemin" etiketinin ucu Nermin'in eteğine düşüyordu. Uç, zemin bandının karakterin sağında kalan kısmına taşındı.
 - S3B03 raf etiketi: "donatı tarayıcı" yerine "donatı tarayıcısı" yazıldı (tamlama).
+- **Kol pozu geçişi, "üç kollu Elif" (06.12.2026 geri bildirimi):** Kol pozu değişirken eski pozun bütün karakteri 4 kare boyunca saydam olarak üstte çiziliyordu, bu yüzden geçiş anında üç kol görünüyordu (S3B02 ~18 ve ~29 sn, S3B05 ~30,5 sn). Hayalet kaldırıldı: kol artık vücudun küçük ön sıkışmasının en dar anında tek karede değişiyor, ardından gelen yaylanma geçişi taşıyor. Düzeltme ortak karakter motorunda yapıldı. Bu yüzden Sezon 1, 2 ve 3'ün bütün sesli videoları yeniden render edildi; içerik ve ses değişmedi.
+- **S3B03 L2 "Kolonu delmek binayı zayıflatmaz mı?" (06.12.2026 geri bildirimi):** Nermin "kolönu" diyordu. Ünlünün ikinci formantı (F2) ölçüldü. Eski kayıtta F2 1574 Hz'ydi, yani ön ünlü ("ö"); normal "o" için beklenen yaklaşık 1000 Hz. eleven_v4 modeli üç yeni denemenin üçünde de aynı hatayı yaptı (1608–1708 Hz). eleven_multilingual_v2 dört denemenin dördünde doğru söyledi; F2 945 Hz olan kayıt seçildi. Bu satır, aynı ses (Belma) ama farklı model; tını farkı varsa kulakla kontrol edin. Satır 0,24 sn kısaldı, S3B03 sesli hâliyle 35,5 sn. L1'deki "kolondan" zaten doğruydu (F2 961 Hz).
 
 **Açık, Özlem Hanım'ın kararına (kod değiştirilmedi):**
-- **Kol pozu geçişi (S3B02 ~18 ve ~29 sn, S3B05 ~30,5 sn; dikey ve yatay):** Tahta sahnelerinde Elif "gösterme" pozundan "açıklama" pozuna çapraz solmayla geçiyor. Geçişin ortasındaki birkaç karede iki poz üst üste görünüyor, Elif bir an üç kollu gibi duruyor. Bu, tahta sahnelerinin ortak motor davranışı, Sezon 1–2'de de olması muhtemel. Düzeltme motorda yapılır ve bütün sezonların yeniden render edilmesini gerektirir.
 - S3B04 yatay tahta sahnesi (~32,6 sn): Hasan Bey konuşurken kamera geniş tahta planına dönüyor, alt yazı yüzünü (gözler, ağız) yarı saydam olarak örtüyor.
 - S3B03 yatay (~15,6–16,0 sn): ofis sahnesinin açılışında, kamera rafa kaymadan önceki yarım saniyede sol alttaki Nermin'in yüzü alt yazının arkasında kalıyor.
 - S3B05 dikey ve S3B01 dikey ("Proje yoksa?", ~31 sn): balonlar pano başlığını kısmen örtüyor ("N PANOSU" / "İLAN PANOS"). Bu, 5. maddedeki S3B01 sorununun tekrarı.
